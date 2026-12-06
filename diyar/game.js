@@ -698,7 +698,7 @@ function monAi(m,dt){if(m.dead)return;
   if(want&&!m.agro&&!m.hit&&!inDg&&!m.boss){m.nt=(m.nt||0)+dt;if(m.nt<.55)want=false;else m.agro=1}else if(!want&&!(m.hit>0))m.nt=0;
   if(m.hit>0&&ok)m.agro=1;if(m.agro&&(dist>Math.max(260,ar*2.2)||!ok))m.agro=0;
   var chase=want;if(chase&&!inDg)chasers++;
-  if(!inDg&&(m.home||hyp(m.x-m.sx,m.y-m.sy)>(m.boss?520:290))){m.hit=0;m.agro=0;m.nt=0;chase=false;if(!m.home&&m.sp0===undefined){m.home=1}}
+  if(!inDg&&(m.home||hyp(m.x-m.sx,m.y-m.sy)>(m.boss?520:m.oi?640:290))){m.hit=0;m.agro=0;m.nt=0;chase=false;if(!m.home&&m.sp0===undefined){m.home=1}}
   /* eve dönüş: kamptan çok uzaklaşan canavar hızla döner ve canını yeniler */if(m.home&&!inDg){var hx0=m.sx-m.x,hy0=m.sy-m.y,hd0=hyp(hx0,hy0);if(hd0<24){m.home=0;m.hp=m.max}else{moveE(m,hx0/hd0*sp*1.6*dt,hy0/hd0*sp*1.6*dt);m.hp=Math.min(m.max,m.hp+m.max*.25*dt);return}}
   if(chase){if(dist>m.sz+18){moveE(m,dx/dist*sp*dt,dy/dist*sp*dt)}else{m.atkT-=dt;if(m.atkT<=0){m.atkT=1.15;if(m.dmg>0){if(tg)YDG.hurtR(tg.id,m.dmg,m.lv);else hurt(m.dmg*Y.lvIn(P.lv,m.lv))}}}}
   else{m.wt-=dt;if(m.wt<=0){m.wt=1.5+Math.random()*2;var a=Math.random()*6.28;m.wx=Math.cos(a);m.wy=Math.sin(a);if(hyp(m.x-m.sx,m.y-m.sy)>(inDg?120:70)){var hx=m.sx-m.x,hy=m.sy-m.y,hh=hyp(hx,hy)||1;m.wx=hx/hh;m.wy=hy/hh}}

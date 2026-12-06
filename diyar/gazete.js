@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=18;
+var SAYI=19;
 var HABER=[
+ {d:'6 Aralık',k:'Ordu',h:'Ork kampları artık acemilere dokunmuyor',s:'Gözcüler bildiriyor: Ork Savaş Reisleri 8. seviyenin altındaki maceracıları rakip saymıyor, pusulada kilit işaretiyle görünüyor. Genç savaşçılara karşı dalgalar küçüldü, kampın kenarında bekleyenler ise artık orkların hışmından kaçamıyor.'},
  {d:'5 Aralık',k:'Manşet',h:'Her gün bir ödül, her dosta bir hediye',s:'Menüde iki yenilik: 📅 Günlük Giriş Ödülü her gün altın, iksir ve elmas veriyor; 7. gün Destansı Sandık! Gün kaçırsan da ilerlemen silinmiyor. 🤝 Arkadaşını Davet Et ile kodunu paylaş: arkadaşın başlarken girerse 5.000 altın ve 50 elmas kazanır, 15. seviyeye ulaşınca sen de 15.000 altın ve 150 elmas alırsın.'},
  {d:'5 Aralık',k:'Duyuru',h:'Hata Avcıları, menüde sizi bir düğme bekliyor',s:'Menüye "🐞 Hata bildir" eklendi: ne olduğunu yaz, sürüm ve cihaz bilgisi kendiliğinden eklenir. Bağlı değilsen bildirimin saklanır, dünyaya girince gönderilir. Ayrıca simgelerin bazen boş görünmesi, Ork Kampı pusulasının pencerelerin üstüne çıkması ve dikey ekranda duyuruların üst üste binmesi düzeltildi.'},
  {d:'4 Aralık',k:'Manşet',h:'Diyar BETA\'ya geçti!',s:'Alfa dönemi bitti. Kayıp Kent Esthar, Ork Savaş Kampları, animasyonlu kahramanlar ve Kartopu Savaşı ile Diyar artık beta. Günlük ödüller ve fetihler gerçek saate bağlandı: telefonun saatini değiştirmek işe yaramıyor, Esthar fetihleri sunucuda kayıtlı. Hata bulursan sohbetten yaz, Hata Avcıları ödüllendirilecek.'},
@@ -69,5 +70,5 @@ function html(){var top=HABER[0],rest=HABER.slice(1),F='';
   rest.forEach(function(n){h+='<div style="padding:8px 0;border-bottom:1px solid rgba(43,35,24,.25)"><div style="font-size:.64rem;font-weight:700;letter-spacing:.12em;color:#8a3b2a" class="gk">'+esc(n.k==='Manşet'?'Geçen sayıdan':n.k).toUpperCase()+'</div><div style="font-size:.95rem;font-weight:800;line-height:1.2;margin:1px 0 2px">'+esc(n.h)+'</div><div style="font-size:.78rem;line-height:1.35;opacity:.85">'+esc(n.s)+'</div></div>'});
   return h+'</div><div style="text-align:center;font-size:.7rem;font-style:italic;opacity:.7;margin-top:8px">Haber panosu her güncellemede yenilenir.</div></div>'}
 function seen(){try{localStorage.setItem(KEY,String(SAYI))}catch(e){}}
-window.YGZ={near:near,collect:collect,html:html,seen:seen,unread:unread,title:function(){return'📜 Diyar Gazetesi'}};
+window.YGZ={haber:function(){return HABER.slice()},sayi:SAYI,near:near,collect:collect,html:html,seen:seen,unread:unread,title:function(){return'📜 Diyar Gazetesi'}};
 })();

@@ -2,13 +2,13 @@
    Her 3 saatte bir haritanın başka bir yerine bir ork savaş kampı kurulur (zaman bloğuna bağlı: herkes aynı yeri görür).
    Kamp: kazık çit, çadırlar, ateş, kafatası totemi. Yaklaşınca 3 dalga gelir:
      1) Ork Akıncıları  2) Ork Zorbaları + Akıncılar  3) Ork Savaş Reisi (boss) + korumaları
-   Orklar oyuncunun seviyesine göre güçlenir; her seviyeden oyuncu katılabilir.
+   Orklar oyuncunun seviyesine göre güçlenir; kamp Sv 8'de açılır (altında orklar saldırmaz), Sv 15 altında dalgalar küçüktür.
    Ekranın üstünde pusula: kampa uzaklık ve yön. Kamp yıkılınca altın, XP, kristal, sandık; günün ilk zaferi ek ödül.
    Durum: P.or = {n: toplam zafer, w: yıkılan son blok, d: gün, dn: o gün ilk ödül alındı mı}
    Çizim: yeni ork sprite'ları (tinyrpg.js, YTR) — Zorba koyu deri, Reis kızıl savaş boyalı. */
 (function(){
 'use strict';
-var TS=48,BLOCK=3*3600e3,D=null,Y=null,G=null,P=null,S={id:-1,c:null,wv:0,over:0,ms:[],t:0,boss:null},hud=null,lastHud='',annT=0;
+var TS=48,BLOCK=3*3600e3,MINLV=8,lockT=-1,D=null,Y=null,G=null,P=null,S={id:-1,c:null,wv:0,over:0,ms:[],t:0,boss:null},hud=null,lastHud='',annT=0;
 var MT={
  orkakinci:{n:'Ork Akıncı',c:'#6aa84f',hm:1.3,dm:1.15,sp:128,sz:17,xp:1.8,g:2},
  orkzorba:{n:'Ork Zorba',c:'#5d7a6a',hm:3.4,dm:1.6,sp:82,sz:22,xp:3.2,g:3.2},
@@ -33,8 +33,9 @@ function spawn(type,n,ring,mul){var c=S.c,lv=plv()+(type==='orkreis'?2:type==='o
     if(type==='orkreis'){m.n='👑 Ork Savaş Reisi';m.boss=1;S.boss=m}
     G.mons.push(m);S.ms.push(m)}}
 function wave(k){S.wv=k;S.t=0;
-  if(k===1){spawn('orkakinci',6,4);D.banner('⚔ ORK SAVAŞ KAMPI','1. dalga: Ork Akıncıları!')}
-  else if(k===2){spawn('orkzorba',3,5);spawn('orkakinci',4,6);D.banner('⚔ 2. DALGA','Ork Zorbaları geliyor!')}
+  var sm=P.lv<15;
+  if(k===1){spawn('orkakinci',sm?4:6,4);D.banner('⚔ ORK SAVAŞ KAMPI','1. dalga: Ork Akıncıları!')}
+  else if(k===2){spawn('orkzorba',sm?2:3,5);spawn('orkakinci',sm?2:4,6);D.banner('⚔ 2. DALGA','Ork Zorbaları geliyor!')}
   else if(k===3){spawn('orkreis',1,2,1);spawn('orkzorba',2,4);D.banner('👑 ORK SAVAŞ REİSİ','Kampın lideri savaşa girdi!');try{if(window.YF)YF.shake(10,.5)}catch(e){}}
   try{if(window.YSes&&YSes.sfx)YSes.sfx('boss',100)}catch(e){}}
 function alive(){return S.ms.filter(function(m){return!m.dead})}
@@ -55,8 +56,10 @@ function tick(dt){if(!api())return;reg();var id=bid();
   var _ag=window.YAK&&YAK.gate&&YAK.gate();if(_ag&&S.c&&!S.wv&&Math.hypot(S.c.x-_ag.x,S.c.y-_ag.y)<TS*12){S.c=pick(id);if(!S.c){ui();return}}
   if(G.mode!=='world'||!S.c){ui();return}
   var d=Math.hypot(G.px-S.c.x,G.py-S.c.y);
-  if(!S.over){if(d<TS*16)hush();
-    if(S.wv===0&&d<TS*9&&G.dead<=0)wave(1);
+  var low=P.lv<MINLV&&!S.wv;
+  if(low&&d<TS*12&&lockT!==S.id){lockT=S.id;D.say('🛡 Ork Savaş Kampı seni henüz rakip saymıyor. Seviye '+MINLV+' olunca orklar meydan okumanı kabul eder.','sys')}
+  if(!S.over&&!low){if(d<TS*16)hush();
+    if(S.wv===0&&d<TS*7&&G.dead<=0)wave(1);
     else if(S.wv>0){S.t+=dt;var a=alive();
       if(d>TS*30){clearMons();D.say('Ork kampından uzaklaştın, orklar toparlandı. Geri dönüp yeniden saldırabilirsin.','sys')}
       else if(a.length===0&&!S.pend){if(S.wv<3){S.pend=1;setTimeout(function(){S.pend=0;if(!S.over&&S.wv>0&&alive().length===0)wave(S.wv+1)},1800)}else{S.wv=4;win()}}}}
@@ -66,11 +69,11 @@ function kill(m){if(!m||!m.oi)return;if(m.type==='orkreis'){try{if(window.YF){YF
 function dirTxt(){if(!S.c||!Y)return'';var a=Math.atan2(S.c.y-(G?G.py:Y.CY*TS),S.c.x-(G?G.px:Y.CX*TS)),i=Math.round(((a+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8;return['doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı','kuzey','kuzeydoğu'][i]}
 function mk(){if(hud)return;var st=document.createElement('style');st.textContent='#orhud{position:fixed;left:50%;top:calc(86px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:29;display:none;align-items:center;gap:8px;padding:5px 12px 5px 8px;border-radius:12px;background:linear-gradient(#3a1d12ee,#22100aee);border:1.5px solid #c8743a;color:#ffe0c0;font:700 12px "Chakra Petch",system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}#orhud .ar{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;font-size:14px;color:#ffb36b;transition:transform .2s}#orhud .bar{width:70px;height:6px;border-radius:3px;background:#0006;overflow:hidden}#orhud .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3d,#ffb36b)}';document.head.appendChild(st);
   hud=document.createElement('div');hud.id='orhud';document.body.appendChild(hud)}
-function ui(){if(!hud)mk();var pb=document.getElementById('poib');if(!S.c||!G||G.mode!=='world'||!P){hud.style.display='none';return}var cov=(pb&&pb.classList.contains('on'))||document.querySelector('.pan.on');
+function ui(){if(!hud)mk();var pb=document.getElementById('poib');if(!S.c||!G||G.mode!=='world'||!P){hud.style.display='none';return}var cov=(pb&&pb.classList.contains('on'))||document.querySelector('.pan.on')||['tut','ygt','ydv','yshop'].some(function(i){var e=document.getElementById(i);return e&&e.offsetParent!==null&&(i!=='tut'||e.classList.contains('big'))});
   var d=Math.hypot(G.px-S.c.x,G.py-S.c.y),html;
   if(S.over){if(d>TS*40){hud.style.display='none';return}html='🔥 Ork kampı yıkıldı · yenisi '+left()+' sonra'}
   else if(S.wv>0&&S.wv<4){var a=alive(),wv=Math.floor(S.wv);html='⚔ Dalga '+wv+'/3 · '+a.length+' ork kaldı';if(S.boss&&!S.boss.dead){var p=Math.max(0,S.boss.hp/S.boss.max);html+=' · Reis <span class="bar"><i style="width:'+Math.round(p*100)+'%"></i></span>'}}
-  else{var ang=Math.atan2(S.c.y-G.py,S.c.x-G.px)*180/Math.PI;html='<span class="ar" style="transform:rotate('+Math.round(ang)+'deg)">➤</span>Ork Savaş Kampı · '+Math.round(d/TS*2)+' m · '+dirTxt()}
+  else{var ang=Math.atan2(S.c.y-G.py,S.c.x-G.px)*180/Math.PI;html='<span class="ar" style="transform:rotate('+Math.round(ang)+'deg)">➤</span>Ork Savaş Kampı · '+(P.lv<MINLV?'🔒 Sv '+MINLV+'+ · ':'')+Math.round(d/TS*2)+' m · '+dirTxt()}
   if(html!==lastHud){hud.innerHTML=html;lastHud=html}hud.style.display=cov?'none':'flex'}
 function left(){var r=BLOCK-(rnow()%BLOCK),h=Math.floor(r/3600e3),m=Math.floor(r%3600e3/60e3);return(h?h+' sa ':'')+m+' dk'}
 /* ---- kamp çizimi (dünya koordinatında; game.js çizim kancası) ---- */
