@@ -23,12 +23,12 @@ RICH = {
   intro='Yaxest Tavla, tam kurallı tavlayı tarayıcında ücretsiz oynatır. Arkadaşınla oda kurabilir ya da Kolay, Orta ve Zor seviyedeki botla oynayabilirsin.',
   steps=['Oda kur, kodu arkadaşına gönder ya da botla oyna seçeneğiyle hemen başla.', 'Sırası gelen zar atar. Zarların her biri ayrı bir hamledir; mümkünse ikisinin de oynanması gerekir.', 'Taşlarını kendi iç sahana toplayıp ardından tahtadan çıkar.', '15 taşın tamamını ilk çıkaran oyunu kazanır.'],
   tips=['Önde giden taşlarını tek bırakma, rakip vurabilir.', 'İç sahana erken kapı kur: kapalı noktalar rakibin ilerlemesini engeller.', 'Zarın tamamını oynama kuralını unutma, bazen küçük zar tek seçenek olur.'],
-  faq=[('Tavla ücretsiz mi?', 'Evet, indirmeden ve kayıt olmadan oynanır.'), ('Botla oynanır mı?', 'Evet, üç zorluk seviyesi vardır.'), ('Telefonda çalışır mı?', 'Evet, mobil tarayıcıda dokunmatik olarak oynanır.')]),
+  faq=[('Tavla ücretsiz mi?', 'Evet, indirmeden tarayıcıda hemen oynanır.'), ('Botla oynanır mı?', 'Evet, üç zorluk seviyesi vardır.'), ('Telefonda çalışır mı?', 'Evet, mobil tarayıcıda dokunmatik olarak oynanır.')]),
  'pisti': dict(h='Pişti Oyna: Ücretsiz Online Pişti', t='Ücretsiz online pişti oyna | Yaxest Pişti',
   intro='Yaxest Pişti, 2 kişilik klasik Türk kart oyununu tarayıcıda ücretsiz oynatır. Arkadaşınla ya da botla oynayabilirsin.',
   steps=['Oda kur ya da botla oyna ile başla.', 'Her oyuncu 4 kart alır, masaya 4 kart açılır.', 'Elindeki bir kartı masaya at. Üstteki kartla aynı değerdeyse ya da vale ise masadaki kartları toplarsın.', 'Masada tek kart varken onu yakalarsan pişti yapar, ekstra puan alırsın. Destede kart bitince puanlar sayılır.'],
   tips=['Valeni boşuna harcama: masa kalabalıkken topla.', 'Masada tek kart kalmasından kaçın, rakip piştiye gidebilir.', 'Rakibin hangi kartları topladığını aklında tut.'],
-  faq=[('Pişti ücretsiz mi?', 'Evet, tamamen ücretsizdir.'), ('Kaç kişiyle oynanır?', '2 kişilik oynanır; arkadaşınla ya da botla.'), ('Kayıt gerekir mi?', 'Hayır, hesap isteğe bağlıdır.')]),
+  faq=[('Pişti ücretsiz mi?', 'Evet, tamamen ücretsizdir.'), ('Kaç kişiyle oynanır?', '2 kişilik oynanır; arkadaşınla ya da botla.'), ('Rakip bulamazsam?', 'Bot rakip olur; istersen oda kurup arkadaşını çağırırsın.')]),
  'satranc': dict(h='Satranç Oyna: Ücretsiz Online Satranç', t='Ücretsiz online satranç oyna | Yaxest Satranç',
   intro='Yaxest Satranç, tam kurallı (rok, geçerken alma ve piyon terfisi dahil) ücretsiz online satrançtır. Arkadaşınla oda kurabilir ya da botla oynayabilirsin.',
   steps=['Oda kur, kodu paylaş ya da botla oyna ile başla.', 'Beyaz başlar. Taşlarını sırayla oynarsın; yasal olmayan hamleler engellenir.', 'Rakibin şahını kaçacak yeri kalmadan tehdit edersen şah mat yaparsın.', 'Pat, üç kez tekrar ve yetersiz materyal gibi beraberlik durumları da tanınır.'],
@@ -48,7 +48,7 @@ RICH = {
   intro='Yaxest Stüdyo, garajda oyun yapıp e-spor ve metaverse\'e uzandığın ücretsiz bir tycoon oyunudur.',
   steps=['Dokunarak ilk geliri topla.', 'Ekip ve ofis al, yükselt.', 'Görevleri tamamla.', 'Yeniden Doğuş yap ve daha hızlı büyü.'],
   tips=['Önce ucuz yükseltmeleri tamamla.', 'Çevrimdışı kazancı kullan.', 'Altın fırsatları kaçırma.'],
-  faq=[('Ücretsiz mi?', 'Evet.'), ('Kayıt gerekir mi?', 'Hayır.'), ('Mobilde oynanır mı?', 'Evet.')]),
+  faq=[('Ücretsiz mi?', 'Evet.'), ('Rekorum saklanır mı?', 'Evet, en iyi skorun cihazında saklanır.'), ('Mobilde oynanır mı?', 'Evet.')]),
  'koloni': dict(h='Koloni Tycoon: Ücretsiz Mars Kolonisi Oyunu', t='Mars kolonisi tycoon, ücretsiz oyna | Yaxest Koloni',
   intro='Yaxest Koloni, Mars\'ta güneş panelinden yıldız gemisine uzanan ücretsiz bir uzay kolonisi tycoon oyunudur.',
   steps=['Dokunarak enerji topla.', 'Yeni tesisler kur ve yükselt.', 'Görevleri tamamla.', 'Yeniden Doğuş ile terraform bonusu kazan.'],
@@ -58,7 +58,7 @@ RICH = {
   intro='Yaxest Şehir, küçük bir dükkândan uzay limanlı metropole uzanan ücretsiz bir şehir kurma tycoon oyunudur.',
   steps=['Dokunarak ilk geliri topla.', 'Yeni binalar kur ve yükselt.', 'Görevleri tamamla.', 'Yeniden Doğuş yap ve şehrini büyüt.'],
   tips=['Gelir artıran binalara öncelik ver.', 'Çevrimdışı kazancı kullan.', 'Altın fırsatları kaçırma.'],
-  faq=[('Ücretsiz mi?', 'Evet.'), ('Kayıt gerekir mi?', 'Hayır.'), ('Telefonda oynanır mı?', 'Evet.')]),
+  faq=[('Ücretsiz mi?', 'Evet.'), ('Rekorum saklanır mı?', 'Evet, en iyi skorun cihazında saklanır.'), ('Telefonda oynanır mı?', 'Evet.')]),
 }
 CAT = {
  'Refleks': ('Refleks oyunu: hızlı karar ver, tek dokunuşla oyna.', ['Ekrana dokunarak oyna; zamanlama her şeydir.', 'Her turda hız ya da zorluk artar.', 'Rekorunu kır, kaydedilir.'], ['Ritmi yakala, panik yapma.', 'Küçük hataları büyütme, devam et.', 'Kısa molalarla rekorun artar.']),
@@ -108,7 +108,7 @@ def page(g):
         c = cat or CAT['Arcade']
         h = f'{g["n"]} nasıl oynanır? Ücretsiz online {g["k"].lower()} oyunu'
         title = f'{g["n"]}: ücretsiz oyna, nasıl oynanır | Yaxest Games'
-        intro = f'{g["n"]}: {g["d"]} Tarayıcıda, indirmeden ve kayıt olmadan ücretsiz oynanır; telefonda da çalışır. {c[0]}'
+        intro = f'{g["n"]}: {g["d"]} Tarayıcıda, indirmeden ücretsiz oynanır; telefonda da çalışır. {c[0]}'
         steps = c[1]; tips = c[2]
         faq = [(f'{g["n"]} ücretsiz mi?', 'Evet, ücretsizdir. İndirme ve kayıt gerekmez.'),
                (f'{g["n"]} telefonda oynanır mı?', 'Evet, mobil tarayıcıda dokunmatik olarak oynanır.'),
@@ -147,7 +147,7 @@ url = BASE + 'rehber/'
 hub = SHELL.format(csp=CSP, title='Ücretsiz online oyun rehberi: nasıl oynanır, ipuçları | Yaxest Games',
     desc='Yaxest Games oyun rehberi: okey, tavla, pişti, satranç, tycoon ve 30\'dan fazla mini oyunun kuralları, ipuçları ve sık sorulan soruları.',
     url=url, base=BASE, ld=json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Yaxest Games oyun rehberi", "url": url}, ensure_ascii=False),
-    body=f'<nav class="bc"><a href="../">Yaxest Games</a> › Rehber</nav>\n<h1>Oyun rehberi</h1>\n<p>Yaxest Games\'teki {len(G)} oyunun kuralları, ipuçları ve sık sorulan soruları. Hepsi ücretsiz, indirmeden ve kayıt olmadan oynanır.</p>\n{sec}', play=E(PLAY))
+    body=f'<nav class="bc"><a href="../">Yaxest Games</a> › Rehber</nav>\n<h1>Oyun rehberi</h1>\n<p>Yaxest Games\'teki {len(G)} oyunun kuralları, ipuçları ve sık sorulan soruları. Hepsi ücretsiz, indirmeden tarayıcıda oynanır.</p>\n{sec}', play=E(PLAY))
 hub = hub.replace('../../', '../').replace('<a href="../" style="font-weight:600;color:#a9a3cf">Rehber</a>', '<a href="./" style="font-weight:600;color:#a9a3cf">Rehber</a>')
 open(f'{ROOT}/rehber/index.html', 'w', encoding='utf-8').write(hub)
 print('ok', len(G), 'rehber sayfası + merkez')

@@ -2,6 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://yaxestgames.com/sitemap.xml
-
-User-agent: *
-Disallow: /admin/

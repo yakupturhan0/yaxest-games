@@ -41,7 +41,7 @@ for g in games:
     if not os.path.exists(p): continue
     url = f'{BASE}{g["id"]}/'
     title = f'{g["n"]}: ücretsiz online oyun | Yaxest Games'
-    desc = f'{g["n"]}: {g["d"]} İndirmeden, kayıt olmadan tarayıcıda ücretsiz oyna. Telefonda da çalışır.'
+    desc = f'{g["n"]}: {g["d"]} Hemen tarayıcıda ücretsiz oyna, indirme yok. Telefonda da çalışır.'
     ld = {"@context": "https://schema.org", "@type": "VideoGame", "name": g['n'], "url": url, "description": g['d'],
           "genre": g['k'], "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer",
           "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": True,
@@ -52,7 +52,7 @@ for g in games:
 # --- ana sayfa
 names = ', '.join(g['n'].replace('Yaxest ', '') for g in games[:8])
 idx_title = 'Yaxest Games | Ücretsiz tarayıcı oyunları, indirmeden oyna'
-idx_desc = f'Yaxest Games: {len(games)} ücretsiz mini oyun. İndirmeden, kayıt olmadan tarayıcıda oyna. {names} ve daha fazlası. Telefonda da çalışır.'
+idx_desc = f'Yaxest Games: piksel RPG Yaxest Diyarı ve {len(games)} ücretsiz mini oyun. Arkadaşlarınla zindan fethet ya da {names} gibi hızlı oyunlarda rekor kır. Tarayıcıda hemen açılır, telefonda da çalışır.'
 ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Yaxest Games", "alternateName": ["Yaxest", "Yaxest Studio"], "url": BASE,
        "inLanguage": "tr", "description": idx_desc},
       {"@context": "https://schema.org", "@type": "Organization", "name": "Yaxest Games", "url": BASE, "logo": BASE + "icon.svg",

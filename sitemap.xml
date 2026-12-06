@@ -43,8 +43,6 @@
 <url><loc>https://yaxestgames.com/hafiza/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/birlestir/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/kostebek/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://yaxestgames.com/hesap-sil/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
-<url><loc>https://yaxestgames.com/pass/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 <url><loc>https://yaxestgames.com/magaza/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/hesap/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/gizlilik.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -91,6 +89,4 @@
 <url><loc>https://yaxestgames.com/rehber/hafiza/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/rehber/birlestir/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://yaxestgames.com/rehber/kostebek/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://yaxestgames.com/diyar/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://yaxestgames.com/hizmet/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
