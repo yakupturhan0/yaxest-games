@@ -40,6 +40,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .logo i{font-style:normal;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--yellow),var(--pink));color:var(--bg);display:grid;place-items:center;font-weight:800;transform:rotate(-6deg)}
 .logo span{color:var(--yellow)}
+/* dar ekranda üst şerit taşmasın: logo yazısı kısalır, menü sabit kalır */.top .in>.logo{min-width:0;flex:1 1 auto}.logo div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo i{flex:none}.top .in>.menu{flex:none}
+@media (max-width:370px){.logo div{display:none}}
 .menu{display:flex;align-items:center;gap:6px}
 .menu a{color:var(--mute);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .menu a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
@@ -119,7 +121,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
 @keyframes drift{from{transform:scale(1.03)}to{transform:scale(1.1) translate(-1.2%,-.8%)}}
 .hin{width:100%;max-width:1120px;margin:0 auto;padding:110px 20px 34px;display:grid;gap:20px;justify-items:start}
 .live{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;color:#e9e4ff;text-decoration:none;font-size:.95rem;padding:8px 14px;border-radius:10px;background:rgba(11,8,32,.55);border:1px solid rgba(255,210,63,.35);backdrop-filter:blur(6px)}
-.live b{color:var(--gold);font-weight:700}.live:hover{border-color:var(--gold)}
+.live b{color:var(--gold);font-weight:700;min-width:0;overflow-wrap:anywhere}
+/* ızgara sütunu içeriğe göre genişlemesin: dar ekranda ve tek aralıklı (Retro) temada taşıyordu */.hin{grid-template-columns:minmax(0,1fr)}.hin>*{min-width:0;max-width:100%}.live{min-width:0}h1.px,.lead{overflow-wrap:break-word}.live:hover{border-color:var(--gold)}
 .live .dot{width:9px;height:9px;flex:none;background:var(--ember);box-shadow:0 0 0 3px rgba(255,106,61,.25);animation:pl 1.8s infinite}
 @keyframes pl{50%{opacity:.35}}
 h1.px{font-family:var(--px);font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem);line-height:1;letter-spacing:.01em;color:#fff4d6;text-shadow:0 4px 0 #2a1208,0 8px 0 rgba(0,0,0,.35),0 0 48px rgba(255,170,70,.28);max-width:17ch}
