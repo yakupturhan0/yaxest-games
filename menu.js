@@ -9,6 +9,7 @@
       var a=Array.prototype.slice.call(arguments);a[0]=c.__ym;return OC.apply(this,a)}
     return OC.apply(this,arguments)}}catch(e){}
   var G=window.YAXEST_GAMES||[];
+  try{if(!window.YOY&&!document.getElementById('yoyjs')){var yj=document.createElement('script');yj.id='yoyjs';yj.src='../oyun.js?v=20261206a';yj.defer=true;document.head.appendChild(yj)}}catch(e){}
   var parts=location.pathname.split('/').filter(Boolean);
   if(parts.length&&/\.html?$/.test(parts[parts.length-1]))parts.pop();
   var cur=parts.pop()||'';
@@ -58,6 +59,7 @@
   var origRAF=window.requestAnimationFrame.bind(window),queue=[],open=false;
   function pause(){window.YMENU=true;window.requestAnimationFrame=function(cb){queue.push(cb);return 0}}
   function resume(){window.YMENU=false;window.requestAnimationFrame=origRAF;var q=queue;queue=[];q.forEach(function(cb){origRAF(cb)})}
+  window.YMENUAPI={pause:function(){if(!window.YMENU)pause()},resume:function(){if(window.YMENU&&!open)resume()}};
   function show(){if(open)return;open=true;pause();panel.classList.add('on');document.getElementById('ymx').focus()}
   function hide(){if(!open)return;open=false;panel.classList.remove('on');resume();btn.focus()}
   var zopen=false;

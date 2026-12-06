@@ -1,0 +1,53 @@
+/* Yaxest Diyarı · giriş ve karakter ekranları (6 Aralık 2026)
+   - Arka plan: gerçek Diyar kasabası (site ana sayfasıyla aynı görüntü), koyulaştırılmış, yavaş kayma.
+   - Dikey telefon: kartın üstünde oyundan bir görüntü şeridi.
+   - Yatay telefon / kısa ekran: kart iki sütun olur (solda başlık + görüntü, sağda form); her şey tek ekrana sığar.
+   - Taşarsa tüm ekran kaydırılır (kart içinde gizli kaydırma yok), üst kısım her zaman erişilebilir. */
+html body .scr{align-items:safe center;justify-content:safe center;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important}
+html body #s-gate,html body #s-char{background:#07040f!important}
+html body #s-gate::before,html body #s-char::before{background:linear-gradient(180deg,rgba(7,4,15,.5),rgba(7,4,15,.86) 70%,#07040f),url(../img/home/diyar-gece-m.webp) center/cover no-repeat!important;inset:-3%!important;filter:blur(2px) saturate(1.1);animation:ekdrift 46s ease-in-out infinite alternate!important}
+@media (min-width:900px){html body #s-gate::before,html body #s-char::before{background:linear-gradient(180deg,rgba(7,4,15,.45),rgba(7,4,15,.85) 70%,#07040f),url(../img/home/diyar-gece.webp) center/cover no-repeat!important}}
+@keyframes ekdrift{to{transform:scale(1.07) translate(-1.5%,-1%)}}
+html body .scr>.card{max-height:none!important;overflow:visible!important;backdrop-filter:blur(6px)}
+
+/* giriş kartı */
+html body #s-gate .card{width:min(94vw,520px);display:grid;grid-template-columns:1fr;padding:0 20px 18px;overflow:hidden!important}
+html body #s-gate .card::before{content:"";display:block;height:clamp(96px,16vh,150px);margin:0 -20px 14px;background:linear-gradient(180deg,transparent 40%,rgba(27,18,10,.95)),url(../img/home/diyar-ork.webp) center 45%/cover no-repeat;border-bottom:1px solid rgba(217,164,65,.35);image-rendering:pixelated}
+html body #s-gate h1{font-size:clamp(1.6rem,6vw,2.3rem)}
+html body #s-gate .sub{margin-bottom:10px}
+
+/* karakter kartı */
+html body #s-char .card{width:min(94vw,760px)}
+
+/* yatay telefon ve kısa ekranlar: iki sütun, sıkı boşluklar */
+@media (orientation:landscape) and (max-height:560px){
+ html body #s-gate .card{width:min(96vw,860px);grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);column-gap:22px;padding:14px 18px 14px 0}
+ html body #s-gate .card::before{grid-column:1;grid-row:3/6;height:auto;min-height:110px;margin:6px 0 0;border:0;border-radius:0 14px 14px 0;background:linear-gradient(90deg,transparent 60%,rgba(27,18,10,.4)),url(../img/home/diyar-ork.webp) center/cover no-repeat}
+ html body #s-gate h1{grid-column:1;grid-row:1;padding-left:18px;font-size:clamp(1.3rem,4.2vw,1.9rem);align-self:end}
+ html body #s-gate .card>.sub{grid-column:1;grid-row:2;padding-left:18px;font-size:.8rem;margin:2px 0 0}
+ html body #s-gate .gtab{grid-column:2;grid-row:1;align-self:end;margin:0}
+ html body #s-gate form{grid-column:2;grid-row:2/6}
+ html body .scr label{margin:6px 0 3px!important;font-size:.74rem!important}
+ html body .scr input{min-height:38px!important}
+ html body .scr .btn{min-height:40px!important}
+ html body .scr .row{margin-top:8px!important}
+ html body #s-char .card{width:min(96vw,900px);padding:12px 16px}
+ html body #s-char h1{font-size:1.4rem}
+ html body #s-char #cnew{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:18px;align-items:start}
+ html body #s-char #cnew>.cprev{grid-column:1;grid-row:1/9;margin:0}
+ html body #s-char #cnew>:not(.cprev){grid-column:2}
+ html body #s-char .cprev canvas{max-height:44vh;width:auto}
+ html body #s-char .cls{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+ html body #s-char .cls button{padding:6px 4px!important;min-height:0}
+ html body #s-char .cls button small{display:none}
+ html body #s-char .cls .ic{font-size:1.2rem}
+ html body #s-char .cls b{font-size:.78rem}
+ html body #s-char .cprev small{font-size:.78rem;line-height:1.35}
+}
+@media (prefers-reduced-motion:reduce){html body #s-gate::before,html body #s-char::before{animation:none!important}}
+body.lowfx #s-gate::before,body.lowfx #s-char::before{animation:none!important;filter:none}
+/* sitenin jeton bildirimi giriş/karakter ekranında başlığın üstüne binmesin: alta al */
+body:has(#s-gate.on) #yx-toast,body:has(#s-char.on) #yx-toast{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}
+/* kasma önlemi: düşük çözünürlük kademesinde tuval keskin büyütülür, HUD'un sürekli dönen süs animasyonları durur */
+body.perf-low #cv{image-rendering:pixelated}
+body.perf-low #hud *,body.perf-low #hud *::before,body.perf-low #hud *::after,body.perf-low #yhb *{animation-iteration-count:1!important;backdrop-filter:none!important}

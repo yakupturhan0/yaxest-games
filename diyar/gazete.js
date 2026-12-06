@@ -3,8 +3,10 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=19;
+var SAYI=20;
 var HABER=[
+ {d:'6 Aralık',k:'Manşet',h:'Esthar\x27ın hikâyesi ilk kez anlatıldı',s:'Diyar\x27a ilk adımını atanlar artık kapıda bir masal dinliyor: ışığın kenti, uyanan Çekirdek ve kubbenin ardında unutulan bekçi. Kaçıranlar lobideki panodan yeniden izleyebilir. Ayrıca yorgun telefonlarda kasabanın sokakları artık takılmadan akıyor.'},
+ {d:'6 Aralık',k:'Kasaba',h:'Kasabanın kapısı yenilendi',s:'Telefonu yan çevirenler artık kapıda yarım kalmıyor: giriş ve karakter ekranları tek bakışta sığıyor. Lobide de kasabanın gece manzarası beliriyor; OYNA düğmesinin altındaki pano günün haberini, ork kampının ne zaman kurulacağını ve şenliğin kaç gün süreceğini fısıldıyor.'},
  {d:'6 Aralık',k:'Ordu',h:'Ork kampları artık acemilere dokunmuyor',s:'Gözcüler bildiriyor: Ork Savaş Reisleri 8. seviyenin altındaki maceracıları rakip saymıyor, pusulada kilit işaretiyle görünüyor. Genç savaşçılara karşı dalgalar küçüldü, kampın kenarında bekleyenler ise artık orkların hışmından kaçamıyor.'},
  {d:'5 Aralık',k:'Manşet',h:'Her gün bir ödül, her dosta bir hediye',s:'Menüde iki yenilik: 📅 Günlük Giriş Ödülü her gün altın, iksir ve elmas veriyor; 7. gün Destansı Sandık! Gün kaçırsan da ilerlemen silinmiyor. 🤝 Arkadaşını Davet Et ile kodunu paylaş: arkadaşın başlarken girerse 5.000 altın ve 50 elmas kazanır, 15. seviyeye ulaşınca sen de 15.000 altın ve 150 elmas alırsın.'},
  {d:'5 Aralık',k:'Duyuru',h:'Hata Avcıları, menüde sizi bir düğme bekliyor',s:'Menüye "🐞 Hata bildir" eklendi: ne olduğunu yaz, sürüm ve cihaz bilgisi kendiliğinden eklenir. Bağlı değilsen bildirimin saklanır, dünyaya girince gönderilir. Ayrıca simgelerin bazen boş görünmesi, Ork Kampı pusulasının pencerelerin üstüne çıkması ve dikey ekranda duyuruların üst üste binmesi düzeltildi.'},
