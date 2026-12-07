@@ -3,7 +3,7 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=20;
+var SAYI=21;
 var HABER=[
  {d:'6 Aralık',k:'Manşet',h:'Esthar\x27ın hikâyesi ilk kez anlatıldı',s:'Diyar\x27a ilk adımını atanlar artık kapıda bir masal dinliyor: ışığın kenti, uyanan Çekirdek ve kubbenin ardında unutulan bekçi. Kaçıranlar lobideki panodan yeniden izleyebilir. Ayrıca yorgun telefonlarda kasabanın sokakları artık takılmadan akıyor.'},
  {d:'6 Aralık',k:'Kasaba',h:'Kasabanın kapısı yenilendi',s:'Telefonu yan çevirenler artık kapıda yarım kalmıyor: giriş ve karakter ekranları tek bakışta sığıyor. Lobide de kasabanın gece manzarası beliriyor; OYNA düğmesinin altındaki pano günün haberini, ork kampının ne zaman kurulacağını ve şenliğin kaç gün süreceğini fısıldıyor.'},

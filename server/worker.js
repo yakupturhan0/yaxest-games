@@ -93,6 +93,7 @@ export class World {
     const pn = new URL(req.url).pathname;
     if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); return new Response('bad', { status: 400 }); }
     const wh = +req.headers.get('x-world') || 0; if (wh && wh !== this.wn) { this.wn = wh; await this.state.storage.put('_wn', wh); }
+    if (pn === '/olcum') { try { await this.omFlush(); } catch (e) {} const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('oy:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
     if (pn === '/who') return new Response(JSON.stringify(this.all().map(w => this.A(w)).filter(a => a.id).map(a => ({ w: this.me(), id: a.id, pk: a.pk, n: a.nick, lv: a.lv, x: Math.round(a.x), y: Math.round(a.y), cg: a.cg || '', ip: a.ip || '', mu: a.mu || 0 }))));
     if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
     if (pn === '/admop') return this.admop(await req.json());
@@ -184,6 +185,7 @@ export class World {
       case 'p': return this.pos(ws, a, m, now);
       case 'c': return this.chat(ws, a, m, now);
       case 'sn': return this.snap(ws, a, m, now);
+      case 'om': return this.olc(ws, a, m, now);
       case 'aa': return this.admAck(ws, a, m);
       case 'em': { if (now - (a.et || 0) < 800) return; const e = int(m.e, 0, 11); this.setA(ws, x => { x.et = now; }); const o = { t: 'em', id: a.id, e }; this.snd(ws, o); this.bc(o, ws); return; }
       case 'sb': { if (now - (a.sbt || 0) < 300) return; const x = int(m.x, 0, 20000), y = int(m.y, 0, 20000), vx = int(m.vx, -700, 700), vy = int(m.vy, -700, 700); this.setA(ws, q => { q.sbt = now; }); this.bc({ t: 'sb', id: a.id, x, y, vx, vy }, ws); return; }
@@ -752,9 +754,30 @@ export class World {
     const list = Object.keys(ix).map(t => ({ tag: t, ...ix[t], lv: lvl(ix[t].xp) })).filter(c => !q || c.tag.toLowerCase().includes(q) || c.n.toLowerCase().includes(q)).sort((x, y) => y.xp - x.xp).slice(0, 10);
     this.snd(ws, { t: 'cs', list });
   }
+
+  /* ---- oyuncu ölçümü: her dünya kendi 'oy:<gün>' kaydını tutar ({pk: [ilk gün, aktif dakika, oturum]}), 60 gün saklanır.
+     Gün = Türkiye gece yarısı. Bellekte toplanır, dakikada bir diske yazılır; yönetici özeti (/adm op:olcum) 5 dünyayı birleştirir. ---- */
+  async olc(ws, a, m, now) {
+    if (!a.pk) return;
+    const st = !!m.s; if (st) { if (a.oms) return; } else if (now - (a.omt || 0) < 50e3) return;
+    this.setA(ws, x => { if (st) x.oms = 1; else x.omt = now; });
+    const day = Math.floor((now + 3 * 36e5) / 864e5), f0 = Math.floor(+m.fd) || 0, fd = f0 >= day - 3650 && f0 <= day ? f0 : 0;
+    if (!this.omb || this.omb.day !== day) { await this.omFlush(); this.omb = { day, p: {}, t: now }; }
+    const P = this.omb.p, e = P[a.pk] || (P[a.pk] = [fd, 0, 0]); if (fd && (!e[0] || fd < e[0])) e[0] = fd; if (st) e[2]++; else e[1]++;
+    if (now - this.omb.t > 60e3) await this.omFlush();
+  }
+  async omFlush() {
+    const B = this.omb; if (!B) return; this.omb = { day: B.day, p: {}, t: Date.now() };
+    const ks = Object.keys(B.p); if (!ks.length) return;
+    const k = 'oy:' + B.day, S = (await this.state.storage.get(k)) || {}; let n = Object.keys(S).length;
+    for (const pk of ks) { const v = B.p[pk], o = S[pk]; if (!o) { if (n >= 20000) continue; n++; S[pk] = v; } else { if (v[0] && (!o[0] || v[0] < o[0])) o[0] = v[0]; o[1] += v[1]; o[2] += v[2]; } }
+    await this.state.storage.put(k, S);
+    try { await this.state.storage.delete('oy:' + (B.day - 61)); } catch (e) {}
+  }
   /* ---- kopmalar ---- */
   async webSocketClose(ws) {
     const a = this.A(ws); if (!a.id) return;
+    try { await this.omFlush(); } catch (e) {}
     try { ws.serializeAttachment({}); } catch (e) {}
     this.bc({ t: 'leave', id: a.id }, ws);
     try {
@@ -787,6 +810,15 @@ export default {
       const live = async l => { let n = 0; for (let i = 1; i <= WORLDS; i++) { try { n += +(await (await D(i).fetch('https://w/live', { method: 'POST', body: JSON.stringify(l) })).text()) || 0; } catch (e) {} } return n; };
       const who = async () => { const out = []; for (let i = 1; i <= WORLDS; i++) { try { out.push(...await (await D(i).fetch('https://w/who')).json()); } catch (e) {} } return out; };
       if (b.op === 'online') return new Response(JSON.stringify({ list: await who() }), { headers: H });
+      if (b.op === 'olcum') { /* oyuncu ölçümü: 5 dünyanın günlük kayıtlarını birleştir; günlük aktif, yeni, dakika, oturum, D1/D7 geri dönüş */
+        const M = {}; for (let i = 1; i <= WORLDS; i++) { try { const o = await (await D(i).fetch('https://w/olcum')).json(); for (const d in o) { const T = M[d] || (M[d] = {}); for (const pk in o[d]) { const v = o[d][pk], e = T[pk]; if (!e) T[pk] = v.slice(0, 3); else { if (v[0] && (!e[0] || v[0] < e[0])) e[0] = v[0]; e[1] += v[1]; e[2] += v[2]; } } } } catch (e) {} }
+        const today = Math.floor((Date.now() + 3 * 36e5) / 864e5), days = Object.keys(M).map(Number).sort((x, y) => x - y), fdOf = {};
+        for (const d of days) for (const pk in M[d]) { const f = M[d][pk][0]; if (f && (!fdOf[pk] || f < fdOf[pk])) fdOf[pk] = f; }
+        const coh = {}; for (const pk in fdOf) (coh[fdOf[pk]] || (coh[fdOf[pk]] = [])).push(pk);
+        const ret = (d, n) => { const c = coh[d] || []; if (!c.length || d + n > today) return null; const t = M[d + n] || {}; return { n: c.length, r: c.filter(k => t[k]).length }; };
+        const gunler = days.map(d => { const T = M[d], ks = Object.keys(T); return { d, aktif: ks.length, yeni: (coh[d] || []).length, dk: ks.reduce((s, k) => s + T[k][1], 0), oturum: ks.reduce((s, k) => s + T[k][2], 0), d1: ret(d, 1), d7: ret(d, 7) }; });
+        const w7 = new Set(); days.filter(d => d > today - 7).forEach(d => Object.keys(M[d]).forEach(k => w7.add(k)));
+        return new Response(JSON.stringify({ today, gunler, haftalik: w7.size }), { headers: H }); }
       const r = await (await D(1).fetch('https://w/admop', { method: 'POST', body: JSON.stringify({ ...b, tok: undefined, by: pl.email }) })).json();
       if (r.live) { r.sent = await live(r.live); delete r.live; }
       if (b.op === 'find') { const on = (await who()).filter(x => x.pk === r.pk)[0]; r.on = on || null; }
