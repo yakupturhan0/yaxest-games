@@ -1,5 +1,5 @@
 # Yaxest Games
-Oyunlar (32): sallan, kaydir, damla, kir, radar, labirent, pota, mermi, nota, zincir, tirman, lazer, bicak, duello, tup, yorunge, ritim, hedef, sayi, yol, isik, renk, balon, karo, kule, kosu, hole, blok, yilan, hafiza, birlestir, kostebek.
+Oyunlar (42): sallan, kaydir, damla, kir, radar, labirent, pota, mermi, nota, zincir, tirman, lazer, bicak, duello, tup, yorunge, ritim, hedef, sayi, yol, isik, renk, balon, karo, kule, kosu, hole, blok, yilan, hafiza, birlestir, kostebek.
 Yeni oyun eklemek: klasör aç (örn. `yeni/index.html`), sayfanın sonuna
 `<script src="../games.js"></script><script src="../menu.js"></script>` ekle ve `games.js` listesine bir satır yaz.
 Ana sayfa ve oyun içi menü listeyi `games.js` içinden okur.
