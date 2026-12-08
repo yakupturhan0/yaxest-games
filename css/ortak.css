@@ -1,0 +1,217 @@
+/* =========================================================
+   Yaxest Games · ortak stiller
+   Tüm site sayfalarında (ana sayfa hariç tutulan bölümler kendi
+   dosyasında) kullanılan renkler, site menüsü, alt bilgi, tablo
+   ve form doğrulama görünümü. Sayfaya özel stiller css/ altındaki
+   kendi dosyalarındadır.
+   ========================================================= */
+
+/* ---------- Renkler ve ölçüler (CSS değişkenleri) ---------- */
+:root {
+  --y-zemin: #0b0820;
+  --y-zemin2: #14102b;
+  --y-kart: #1a1440;
+  --y-yazi: #f6f3ff;
+  --y-soluk: #a9a3cf;
+  --y-cizgi: rgba(255, 255, 255, 0.12);
+  --y-sari: #ffd23f;
+  --y-pembe: #ff5c8a;
+  --y-nane: #3ddbb0;
+  --y-hata: #ff6b7a;
+  --y-radius: 14px;
+}
+
+/* ---------- Ekran okuyucuya özel metin ---------- */
+.gizli-metin {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Site üst bilgisi ve menü (her sayfada aynı) ---------- */
+.yhead {
+  background: rgba(11, 8, 32, 0.92);
+  border-bottom: 1px solid var(--y-cizgi);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  position: relative;
+  z-index: 30;
+}
+
+.yhead-in {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ylogo {
+  color: var(--y-yazi);
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ylogo span {
+  color: var(--y-sari);
+}
+
+.ynav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ynav a {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--y-soluk);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.ynav a:hover {
+  color: var(--y-yazi);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Bulunulan sayfa vurgulanır */
+.ynav a[aria-current="page"] {
+  color: var(--y-zemin);
+  background: var(--y-sari);
+}
+
+/* Dar ekranda menü yatay kaydırılır, satır kırılmaz */
+@media (max-width: 640px) {
+  .yhead-in {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .ynav {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .ynav ul {
+    flex-wrap: nowrap;
+  }
+
+  .ynav a {
+    padding: 7px 10px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Alt bilgi ---------- */
+.yfoot {
+  max-width: 1120px;
+  margin: 48px auto 0;
+  padding: 24px 20px 40px;
+  border-top: 1px solid var(--y-cizgi);
+  color: var(--y-soluk);
+  font-size: 0.9rem;
+}
+
+.yfoot ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.yfoot a {
+  color: var(--y-sari);
+}
+
+/* ---------- Veri tablosu ---------- */
+.ytab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.ytab caption {
+  text-align: left;
+  color: var(--y-soluk);
+  padding: 0 0 10px;
+}
+
+.ytab th,
+.ytab td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--y-cizgi);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ytab thead th {
+  position: sticky;
+  top: 0;
+  background: var(--y-kart);
+  color: var(--y-yazi);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ytab tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ytab tbody tr:hover {
+  background: rgba(255, 210, 63, 0.08);
+}
+
+.ytab tfoot th,
+.ytab tfoot td {
+  border-bottom: 0;
+  border-top: 2px solid var(--y-cizgi);
+  font-weight: 700;
+}
+
+.ytab .sayi {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Form doğrulama görünümü ---------- */
+/* :user-invalid kullanıcı alanla etkileşime girdikten sonra devreye girer */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: var(--y-hata) !important;
+}
+
+.form-hata {
+  color: var(--y-hata);
+  font-weight: 600;
+  margin: 4px 0 0;
+  min-height: 1.2em;
+}
+
+.form-ipucu {
+  color: var(--y-soluk);
+  font-size: 0.85rem;
+  margin: 2px 0 0;
+}
+
+/* ---------- Klavye odağı her yerde görünür ---------- */
+:focus-visible {
+  outline: 3px solid var(--y-sari);
+  outline-offset: 3px;
+}

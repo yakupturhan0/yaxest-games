@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><script>try{if(top!==self)top.location=self.location}catch(e){document.documentElement.style.display="none"}</script>
+<head><script src="js/koruma.js"></script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="copyright" content="© 2026 Yakup Turhan (Yaxest). Tüm hakları saklıdır.">
@@ -27,169 +27,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0820;--bg2:#120d2e;--card:#1a1440;--ink:#f6f3ff;--mute:#a9a3cf;--line:rgba(255,255,255,.1);--pink:#ff5c8a;--yellow:#ffd23f;--mint:#3ddbb0;--blue:#6aa8ff;--cyan:#3df0ff;--r:26px}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.2px);background-size:26px 26px}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -5%,rgba(255,92,138,.18),transparent 60%),radial-gradient(800px 520px at -5% 35%,rgba(61,240,255,.12),transparent 60%),radial-gradient(700px 500px at 60% 105%,rgba(255,210,63,.1),transparent 60%);z-index:0}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
-.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);background:rgba(11,8,32,.72);border-bottom:1px solid var(--line)}
-.top .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-.logo i{font-style:normal;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--yellow),var(--pink));color:var(--bg);display:grid;place-items:center;font-weight:800;transform:rotate(-6deg)}
-.logo span{color:var(--yellow)}
-/* dar ekranda üst şerit taşmasın: logo yazısı kısalır, menü sabit kalır */.top .in>.logo{min-width:0;flex:1 1 auto}.logo div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo i{flex:none}.top .in>.menu{flex:none}
-@media (max-width:370px){.logo div{display:none}}
-.menu{display:flex;align-items:center;gap:6px}
-.menu a{color:var(--mute);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 12px;border-radius:999px;white-space:nowrap}
-.menu a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
-.ylang{min-height:38px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f4f1ff;font-weight:600;font-size:.92rem;font-family:inherit;max-width:120px}
-@keyframes pl{50%{opacity:.35}}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:var(--bg);font:inherit;font-weight:800;padding:14px 26px;min-height:50px;border-radius:999px;text-decoration:none;transition:transform .15s,box-shadow .2s;border:0;cursor:pointer;box-shadow:0 10px 30px -8px rgba(255,210,63,.55)}
-.btn:hover{transform:translateY(-3px)}
-.btn.alt{background:rgba(255,255,255,.07);color:var(--ink);border:1.5px solid rgba(255,255,255,.22);box-shadow:none;backdrop-filter:blur(6px)}
-.bento{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px;margin-top:6px}
-.tile{border-radius:var(--r);padding:24px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(8px);min-width:0}
-.tile h3{font:700 .78rem/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:16px}
-.day{background:linear-gradient(140deg,var(--c,#ff5c8a),#241a5c 78%);color:#fff;text-decoration:none;display:flex;flex-direction:column;gap:8px;border-color:transparent;transition:transform .2s}
-.day:hover{transform:translateY(-4px)}
-.day h3{color:rgba(255,255,255,.8)}
-.day .big{position:absolute;right:-14px;bottom:-26px;font-size:9.5rem;line-height:1;opacity:.28;transform:rotate(-10deg);pointer-events:none}
-.day b.n{font-size:clamp(1.7rem,4vw,2.3rem);letter-spacing:-.03em;line-height:1.05;position:relative}
-.day p{max-width:24ch;color:rgba(255,255,255,.88);position:relative}
-.day .go{margin-top:auto;align-self:flex-start;background:#fff;color:var(--bg);font-weight:800;border-radius:999px;padding:10px 20px;position:relative}
-.day .st{position:relative;font-weight:700;font-size:.9rem;color:rgba(255,255,255,.92);margin-top:6px}
-.pass .ringrow{display:flex;gap:18px;align-items:center}
-.ring{position:relative;width:96px;height:96px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
-.ring .tr{stroke:rgba(255,255,255,.1)}.ring .pg{stroke:var(--yellow);transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;font-weight:800}
-.pass .badge{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.pass .badge small{display:block;font:600 .85rem/1.4 "Bricolage Grotesque",sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:6px;margin-top:18px}
-.stamps span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.95rem;border:1.5px dashed rgba(255,255,255,.22);filter:grayscale(1);opacity:.4;transition:.3s}
-.stamps span.on{filter:none;opacity:1;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 14px -2px var(--c)}
-.rec ul{list-style:none;padding:0;display:grid;gap:8px}
-.rec li a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink);text-decoration:none;transition:background .15s}
-.rec li a:hover{background:rgba(255,255,255,.12)}
-.rec li i{font-style:normal;font-size:1.3rem}.rec li span{flex:1;font-weight:700}.rec li b{color:var(--yellow);font-variant-numeric:tabular-nums}
-.rec .none{color:var(--mute);font-size:.95rem}
-.marquee{margin:56px 0 0;width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;border-block:1px solid var(--line);background:rgba(255,255,255,.03);position:relative;z-index:1;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marquee div{display:flex;gap:42px;width:max-content;padding:16px 0;animation:mq 60s linear infinite;font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:#6d679c;white-space:nowrap}
-.marquee span b{color:var(--c,var(--yellow));margin-right:12px;font-weight:400}
-@keyframes mq{to{transform:translateX(-50%)}}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
-#q{background:rgba(255,255,255,.06);border:1.5px solid var(--line);color:var(--ink);font:inherit;padding:10px 18px;border-radius:999px;min-height:46px;min-width:0;width:220px;margin-left:auto}
-#q:focus{outline:none;border-color:var(--yellow)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:rgba(255,255,255,.06);color:var(--mute);border:1.5px solid var(--line);font:inherit;font-weight:700;padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--yellow);color:var(--bg);border-color:var(--yellow)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-bottom:30px}
-.gc{--c:#ffd23f;position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;padding:12px;min-height:84px;border-radius:16px;text-decoration:none;color:var(--ink);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,#17113a),#120d2e 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .15s,box-shadow .2s}
-.gc:hover,.gc:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--c),0 14px 30px -14px var(--c);outline:none}
-.gi{grid-row:1/3;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:1.9rem;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 50%,#fff));box-shadow:0 8px 18px -10px var(--c)}
-.gt{display:grid;gap:1px;min-width:0}
-.gt b{font-size:1.02rem;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt small{font-size:.78rem;color:var(--mute)}
-.gx{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;align-items:center}.gx:empty{display:none}.gc:has(.gx:empty) .gt{grid-row:1/3}
-.glv,.gb{font-size:.74rem;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
-.glv{background:var(--c);color:#0b0820}
-.gb{background:rgba(255,255,255,.1);color:var(--ink)}
-
-.empty{grid-column:1/-1;color:var(--mute);padding:20px 0}
-.about{border-radius:var(--r);padding:30px;margin:30px 0 56px;display:grid;gap:12px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
-.about h2{font-size:1.7rem;letter-spacing:-.03em}.about p{color:var(--mute);max-width:62ch}.about a{color:var(--yellow)}.about a.btn{color:var(--bg)}.about a.btn.alt{color:var(--ink)}.seo-links a{color:#8c86b6;text-decoration:none}.seo-links a:hover{color:var(--yellow)}.seo-links{padding:0!important;font-size:.82rem!important}
-.kind{display:flex;gap:10px;flex-wrap:wrap}.fm .kind label{display:inline-block}.kind input{position:absolute;opacity:0;width:0;height:0;min-height:0;padding:0;border:0}.kind span{display:inline-block;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;cursor:pointer;color:var(--mute)}.kind input:checked+span{background:var(--yellow);color:var(--bg);border-color:var(--yellow)}.kind input:focus-visible+span{outline:3px solid #fff}.fm input[type=text],.fm input:not([type]){background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;min-height:46px}.fm input{background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;min-height:46px}.fm input:focus{outline:none;border-color:var(--yellow)}.ok{max-width:62ch;border:1.5px solid var(--mint);background:rgba(61,219,176,.1);border-radius:18px;padding:18px 20px;display:grid;gap:10px}.ok b{font-size:1.4rem;color:var(--mint)}.ok p{margin:0}.alt2{font-size:.95rem}.fm{display:grid;gap:12px;max-width:62ch}.fm label{display:grid;gap:6px;color:var(--mute);font-size:.95rem}.fm textarea{background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;resize:vertical;min-height:84px}.fm textarea:focus{outline:none;border-color:var(--yellow)}.fm .btn{width:max-content}
-footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:.95rem}footer a{color:var(--yellow)}
-.hero2{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;background:linear-gradient(160deg,rgba(255,210,63,.14),rgba(255,92,138,.1));transition:transform .2s}.hero2:hover{transform:translateY(-4px)}.hero2 .cav{width:120px;height:120px;margin:-6px auto 0}.hero2 .cav svg{width:100%;height:100%}.hero2 .n{font-size:1.3rem;text-align:center}.hero2 p{text-align:center;color:var(--mute)}.hero2 p b{color:var(--yellow)}.hero2 .go{align-self:center;background:var(--yellow);color:var(--bg);font-weight:800;border-radius:999px;padding:9px 18px;margin-top:4px}.top .yx-chip{margin-left:6px}
-.bento>.diyar{grid-column:1/-1;margin:0}.diyar{display:flex;align-items:center;gap:16px;margin:0 0 28px;padding:20px 24px;border-radius:22px;background:linear-gradient(120deg,rgba(122,92,255,.32),rgba(255,92,138,.2));border:1.5px solid rgba(181,123,255,.5);color:var(--ink);text-decoration:none}.diyar .e{font-size:2.6rem}.diyar b{font-size:1.2rem;display:block}.diyar small{color:var(--mute)}.diyar .go{margin-left:auto;background:var(--yellow);color:var(--bg);font-weight:800;border-radius:999px;padding:9px 18px;white-space:nowrap}@media (max-width:560px){.diyar{flex-wrap:wrap}.diyar .go{margin-left:0}}
-@media (max-width:900px){.bento{grid-template-columns:1fr 1fr}.day,.hero2{grid-column:1/-1}.day{min-height:200px}}
-@media (max-width:560px){.bento{grid-template-columns:1fr}.menu a{display:none}.menu a.yx-chip{display:inline-flex}.menu a.accm{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:.82rem}.menu a.accm:before{content:"👤";margin-right:5px}.menu{gap:6px}.top .in{gap:6px}.top .ylang{max-width:84px;min-height:34px;padding:0 4px;font-size:.78rem}.menu a.accm:before{margin-right:3px}.logo div{font-size:.9rem}.menu a.accm{padding:5px 9px;font-size:.74rem}.menu a.yx-chip{padding:3px 9px;font-size:.82rem}.grid{grid-template-columns:1fr 1fr;gap:8px}.gc{padding:10px;column-gap:10px;min-height:68px}.gi{width:44px;height:44px;font-size:1.5rem;border-radius:12px}.gt b{font-size:.95rem}#q{width:100%;margin-left:0}.tile{padding:20px}}
-@media (max-width:420px){.menu a.accm{font-size:0;padding:5px 9px}.menu a.accm:before{font-size:.95rem;margin:0}.logo div{font-size:.84rem}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-
-/* ---- 2026-12 ana sayfa: Diyar kapısı ---- */
-:root{--gold:#ffd23f;--gold2:#d9a441;--paper:#f1e2bd;--ink2:#3a2414;--ember:#ff6a3d;--frost:#7fd8ff;--px:"Pixelify Sans","Bricolage Grotesque",system-ui,sans-serif}
-.frame{box-shadow:0 0 0 2px #0b0820,0 0 0 4px var(--fc,var(--gold2)),0 14px 30px -12px rgba(0,0,0,.7)}
-.hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:clamp(640px,96vh,900px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
-.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2;transform-origin:55% 45%;animation:drift 38s ease-in-out infinite alternate}
-.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(11,8,32,.95) 0%,rgba(11,8,32,.82) 36%,rgba(11,8,32,.3) 62%,rgba(11,8,32,.05) 100%),linear-gradient(0deg,var(--bg) 2%,rgba(11,8,32,.55) 26%,transparent 46%),linear-gradient(180deg,rgba(11,8,32,.7),transparent 18%)}
-@keyframes drift{from{transform:scale(1.03)}to{transform:scale(1.1) translate(-1.2%,-.8%)}}
-.hin{width:100%;max-width:1120px;margin:0 auto;padding:110px 20px 34px;display:grid;gap:20px;justify-items:start}
-.live{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;color:#e9e4ff;text-decoration:none;font-size:.95rem;padding:8px 14px;border-radius:10px;background:rgba(11,8,32,.55);border:1px solid rgba(255,210,63,.35);backdrop-filter:blur(6px)}
-.live b{color:var(--gold);font-weight:700;min-width:0;overflow-wrap:anywhere}
-/* ızgara sütunu içeriğe göre genişlemesin: dar ekranda ve tek aralıklı (Retro) temada taşıyordu */.hin{grid-template-columns:minmax(0,1fr)}.hin>*{min-width:0;max-width:100%}.live{min-width:0}h1.px,.lead{overflow-wrap:break-word}.live:hover{border-color:var(--gold)}
-.live .dot{width:9px;height:9px;flex:none;background:var(--ember);box-shadow:0 0 0 3px rgba(255,106,61,.25);animation:pl 1.8s infinite}
-@keyframes pl{50%{opacity:.35}}
-h1.px{font-family:var(--px);font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem);line-height:1;letter-spacing:.01em;color:#fff4d6;text-shadow:0 4px 0 #2a1208,0 8px 0 rgba(0,0,0,.35),0 0 48px rgba(255,170,70,.28);max-width:17ch}
-.lead{max-width:44ch;font-size:clamp(1.05rem,2.2vw,1.25rem);color:#ddd7f7;text-shadow:0 2px 14px rgba(11,8,32,.9)}
-.btn.big{font-size:1.12rem;padding:16px 30px;min-height:58px;border-radius:12px;background:var(--gold);box-shadow:0 0 0 2px #0b0820,0 0 0 4px #fff1b8,0 10px 0 -2px #8a5a12,0 18px 34px -10px rgba(255,190,60,.55);animation:glow 3.2s ease-in-out infinite}
-.btn.big:hover{transform:translateY(-2px)}
-@keyframes glow{50%{box-shadow:0 0 0 2px #0b0820,0 0 0 4px #fff1b8,0 10px 0 -2px #8a5a12,0 18px 44px -6px rgba(255,190,60,.8)}}
-.btn.ghost{background:transparent;color:#cfc9f3;border:0;padding-inline:10px;box-shadow:none}
-.btn.ghost:hover{color:#fff}
-.feats{list-style:none;padding:0 20px 46px;margin:0 auto;width:100%;max-width:1120px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feats a{display:grid;grid-template-rows:auto auto 1fr;gap:4px;height:100%;color:var(--ink);text-decoration:none;background:rgba(14,10,38,.82);backdrop-filter:blur(8px);padding:10px 10px 14px;--fc:var(--gold2);box-shadow:0 0 0 2px #0b0820,0 0 0 4px var(--fc),0 14px 30px -12px rgba(0,0,0,.7);transition:transform .18s}
-.feats a:hover,.feats a:focus-visible{transform:translateY(-4px);--fc:var(--gold);outline:none}
-.feats img,.feats i{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;margin-bottom:8px;image-rendering:pixelated}
-.feats b{font-family:var(--px);font-weight:700;font-size:1.15rem;letter-spacing:.01em;padding:0 4px}
-.feats span{color:#b9b3dc;font-size:.9rem;padding:0 4px;line-height:1.4}
-.esthar a{--fc:#5fd9ee}
-.esthar i{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,#0f3b4a,#07131f 60%,#05070f)}
-.esthar i:before{content:"";position:absolute;left:50%;top:-10%;bottom:18%;width:16px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(180,245,255,0),#bff6ff 45%,#5fd9ee);box-shadow:0 0 24px 8px rgba(95,217,238,.55),0 0 70px 20px rgba(95,217,238,.25);animation:pillar 2.8s ease-in-out infinite}
-.esthar i:after{content:"";position:absolute;left:50%;bottom:10%;width:62%;height:26%;transform:translateX(-50%);background:linear-gradient(180deg,#1c4b5a,#0c2430);clip-path:polygon(0 100%,6% 40%,20% 40%,20% 10%,34% 10%,34% 40%,50% 0,66% 40%,80% 40%,80% 20%,94% 20%,100% 100%)}
-@keyframes pillar{50%{opacity:.7;width:12px}}
-.sec{display:grid;gap:4px;margin:64px 0 20px}
-.sec h2{font-family:var(--px);font-weight:700;font-size:clamp(1.8rem,4.2vw,2.6rem);letter-spacing:.01em;line-height:1.05}
-.sec p{color:var(--mute);max-width:60ch}
-.news .sec{margin-top:24px}
-.paper{position:relative;background:var(--paper);color:var(--ink2);padding:22px 26px 20px;--fc:#8a6238;box-shadow:0 0 0 2px #0b0820,0 0 0 4px #8a6238,0 22px 40px -18px rgba(0,0,0,.8);background-image:repeating-linear-gradient(0deg,rgba(58,36,20,.045) 0 1px,transparent 1px 26px)}
-.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px double #6b4a2c;padding-bottom:10px;margin-bottom:16px}
-.mast b{font-family:var(--px);font-size:clamp(1.4rem,3.4vw,2rem);color:#2a1208}
-.mast span{font-weight:700;color:#7a5a3a}
-.pbody{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
-.plead h3{font-family:var(--px);font-weight:700;font-size:clamp(1.45rem,3vw,2rem);line-height:1.1;color:#2a1208;margin:6px 0 10px;max-width:22ch}
-.plead p{font-size:1.02rem;line-height:1.6;max-width:56ch}
-.k{display:inline-block;font-weight:800;font-size:.8rem;color:#fff4d6;background:#8a2f1c;padding:3px 8px}
-.pcols{display:grid;gap:14px;align-content:start;border-left:1px solid rgba(58,36,20,.25);padding-left:22px}
-.pcols article{display:grid;gap:4px;padding-bottom:12px;border-bottom:1px dashed rgba(58,36,20,.3)}
-.pcols article:last-child{border-bottom:0;padding-bottom:0}
-.pcols .k{background:#6b4a2c;justify-self:start}
-.pcols h4{font-size:1.02rem;line-height:1.25;color:#2a1208}
-.pcols p{font-size:.9rem;line-height:1.5;color:#4a3420;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pcols time{font-size:.8rem;color:#8a6a4a}
-.pgo{display:inline-block;margin-top:16px;font-weight:800;color:#8a2f1c;text-decoration:none;border-bottom:2px solid currentColor}
-.pgo:hover{color:#2a1208}
-.proj{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;padding:4px}
-.pj{--c:#ffd23f;position:relative;display:grid;gap:14px;align-content:start;padding:22px;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 16%,#130e33),#0f0b29 70%);box-shadow:0 0 0 2px #0b0820,0 0 0 4px color-mix(in srgb,var(--c) 70%,#0b0820),0 18px 36px -16px color-mix(in srgb,var(--c) 45%,transparent)}
-.pjh{display:flex;gap:14px;align-items:center}
-.pji{font-size:2rem;width:58px;height:58px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 30%,#0b0820);box-shadow:0 0 0 2px var(--c)}
-.pj h3{font-family:var(--px);font-weight:700;font-size:1.35rem;line-height:1.1}
-.pjt{color:var(--c);font-weight:700;font-size:.9rem}
-.pj>p{color:#cfc9f3}
-.stg{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;counter-reset:s}
-.stg li{font-size:.74rem;font-weight:700;color:#7d77a8;padding-top:10px;position:relative}
-.stg li:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:rgba(255,255,255,.1)}
-.stg li.done{color:#cfc9f3}.stg li.done:before{background:color-mix(in srgb,var(--c) 70%,#0b0820)}
-.stg li.now{color:var(--c)}.stg li.now:before{background:var(--c);box-shadow:0 0 12px var(--c);animation:pl 1.8s infinite}
-.fbtn{justify-self:start;border-radius:10px;min-height:46px;padding:10px 18px}
-.fbtn[aria-pressed=true]{border-color:var(--c);color:var(--c)}
-.fnote{font-size:.82rem;color:var(--mute);margin-top:-6px}
-.ftoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:12px 14px 12px 18px;background:#130e33;color:var(--ink);box-shadow:0 0 0 2px #0b0820,0 0 0 4px var(--gold),0 20px 40px -10px rgba(0,0,0,.8)}
-.ftoast .btn{padding:8px 16px;min-height:40px;border-radius:10px}
-.ftoast button.x{background:none;border:0;color:var(--mute);font-size:1.3rem;cursor:pointer;min-width:40px;min-height:40px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-@media (max-width:900px){.feats{grid-template-columns:1fr 1fr}.feats li:last-child{grid-column:1/-1}.feats li:last-child i{aspect-ratio:16/5}.pbody{grid-template-columns:1fr}.pcols{border-left:0;padding-left:0;border-top:1px solid rgba(58,36,20,.25);padding-top:16px}}
-@media (max-width:560px){.hero{min-height:0}.hin{padding:92px 20px 24px;gap:16px}.hero:after{background:linear-gradient(0deg,var(--bg) 6%,rgba(11,8,32,.86) 42%,rgba(11,8,32,.45) 70%,rgba(11,8,32,.75))}.feats{grid-template-columns:1fr;gap:16px;padding-bottom:30px}.feats a{grid-template-columns:42% 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}.feats img,.feats i{grid-row:1/3;margin:0;height:100%;aspect-ratio:auto;min-height:84px}.feats li:last-child i{aspect-ratio:auto}.feats b{font-size:1.05rem}.feats span{font-size:.84rem}.btn.big{width:100%;justify-content:center}.row .btn.alt{flex:1;justify-content:center}.live span:not(.dot){display:none}.live{flex-wrap:nowrap}.live b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.row .btn{white-space:nowrap}.row .btn.ghost{padding-inline:6px}.paper{padding:18px 16px}.sec{margin-top:48px}}
-@media (prefers-reduced-motion:reduce){.hbg img{animation:none;transform:none}}
-</style>
+<link rel="stylesheet" href="css/ortak.css?v=20261208a"><link rel="stylesheet" href="css/ana-sayfa.css?v=20261208a">
 </head>
 <body>
-<div class="top"><div class="in"><a class="logo" href="./"><i>Y</i><div>Yaxest<span>.</span>Games</div></a><div class="menu"><a href="magaza/">Mağaza</a><a class="accm" href="hesap/" aria-label="Hesap">Hesap</a><a href="#haberler">Haberler</a><a href="#projeler">Yakında</a><a href="#oyunlar">Oyunlar</a><a href="#hakkinda">Hakkında</a><a class="yx-chip" href="magaza/" aria-label="Mağaza">🪙 <b data-yx="coins">0</b></a><span id="langslot"></span></div></div></div>
+<header class="top"><div class="in"><a class="logo" href="./"><i>Y</i><div>Yaxest<span>.</span>Games</div></a><nav class="menu" aria-label="Site menüsü"><a href="./" aria-current="page">Ana sayfa</a><a href="oyunlar.html">Oyunlar</a><a href="#haberler">Haberler</a><a href="diyar/">Diyar</a><a href="rehber/">Rehber</a><a href="magaza/">Mağaza</a><a class="accm" href="hesap/" aria-label="Hesap">Hesap</a><a class="yx-chip" href="magaza/" aria-label="Mağaza">🪙 <b data-yx="coins">0</b></a><span id="langslot"></span></nav></div></header>
 <div class="wrap">
 <header class="hero">
 <picture class="hbg"><source media="(max-width:700px)" srcset="img/home/diyar-gece-m.webp"><img src="img/home/diyar-gece.webp" alt="Yaxest Diyarı'nda karlı bir gece: fenerlerle aydınlanan kasaba meydanı ve şenlik ağacı" width="1600" height="900" fetchpriority="high"></picture>
@@ -211,119 +52,37 @@ h1.px{font-family:var(--px);font-weight:700;font-size:clamp(2.6rem,6.6vw,5.4rem)
 <div class="pbody"><article class="plead" id="gzlead"></article><div class="pcols" id="gzcols"></div></div>
 <a class="pgo" href="diyar/">Gazetenin tamamı kasaba meydanında. Diyar'a gir</a></div>
 </section>
-<section class="bento" id="pasaport">
+<aside class="bento" id="pasaport" aria-label="Kişisel panelin">
 <a class="tile day" id="dgame" href="#"><h3>Günün oyunu</h3><span class="big" id="dico"></span><b class="n" id="dname"></b><p id="ddesc"></p><span class="go">Oyna</span><div class="st"><span>🔥</span> <b id="streak">0</b> <span>günlük seri</span></div></a>
 <div class="tile pass"><h3>Yaxest Pasaportu</h3><div class="ringrow"><div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pg" id="pg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/></svg><b id="pn">0</b></div><div class="badge" id="pb"></div></div><div class="stamps" id="stamps"></div></div>
 <a class="tile hero2" href="magaza/" id="mychar"><h3>Karakterin</h3><div class="cav" id="cav"></div><b class="n" id="cnm"></b><p><span>Seviye</span> <b id="clv">1</b> · 🪙 <b data-yx="coins">0</b></p><span class="go">Mağazaya git</span></a>
 <div class="tile rec"><h3>Rekorların</h3><ul id="rec"></ul></div>
-</section>
+</aside>
 <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
 <section id="projeler" aria-labelledby="ph"><div class="sec"><h2 id="ph">Yapım aşamasında</h2><p>Yaxest Studio'nun atölyesinden. Takip et, çıktığında ilk sen gör.</p></div><div class="proj" id="proj"></div></section>
-<main id="oyunlar"><div class="sec"><h2>Tüm oyunlar</h2><p>Bir dakikada başla, rekorunu kır.</p></div>
+<main id="oyunlar"><div class="sec"><h2>Tüm oyunlar</h2><p>Bir dakikada başla, rekorunu kır. <a href="oyunlar.html">Tablo görünümü ve sıralama</a></p></div>
 <div class="bar"><div class="chips" id="chips" role="group" aria-label="Kategori"></div>
 <input id="q" type="search" placeholder="Oyun ara" aria-label="Oyun ara" autocomplete="off"></div>
-<div class="grid" id="grid"></div>
+<ul class="grid" id="grid" aria-label="Oyun listesi"></ul>
 </main>
 <section class="about" id="hakkinda">
 <h2>Yaxest Games kimin?</h2>
 <p>Yaxest Games, Diyarbakır'da Yakup Turhan tarafından geliştirilen bağımsız bir oyun markası. Hedef: tarayıcıda oynanan, kısa ve akılda kalan oyunlar yapmak, sonra bunları mobil oyunlara taşıyıp sağlam bir oyun stüdyosuna dönüşmek.</p>
 <p>Oyun önerin ya da bir hata bildirimin mi var? Aşağıya yaz, en kısa sürede sana dönüş yapacağız.</p>
-<form id="fm" class="fm">
+<form id="fm" class="fm" action="https://formsubmit.co/yakupt196@gmail.com" method="post">
 <div class="kind" role="radiogroup" aria-label="Konu"><label><input type="radio" name="tur" value="ÖNERİ" checked><span>💡 Önerim var</span></label><label><input type="radio" name="tur" value="ŞİKAYET"><span>🐞 Şikayetim var</span></label></div>
-<label>Oyun önerin ya da hata bildirimin<textarea id="fmsg" name="mesaj" rows="3" required maxlength="800" placeholder="Örn: Yeni bir oyun ya da özellik önerisi"></textarea></label>
-<label>Sana dönebilmemiz için iletişim bilgin (isteğe bağlı)<input id="fcon" name="iletisim" maxlength="120" placeholder="Instagram kullanıcı adın ya da e-posta" autocomplete="off"></label>
+<label for="fmsg">Oyun önerin ya da hata bildirimin</label><textarea id="fmsg" name="mesaj" rows="3" required minlength="10" maxlength="800" aria-describedby="fmsg-ip" placeholder="Örn: Yeni bir oyun ya da özellik önerisi"></textarea><p class="form-ipucu" id="fmsg-ip"><span id="fmsg-say">0</span>/800 karakter, en az 10.</p>
+<label for="fcon">Sana dönebilmemiz için iletişim bilgin (isteğe bağlı)</label><input id="fcon" name="iletisim" maxlength="120" pattern="@?[A-Za-z0-9._]{2,30}|[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Instagram kullanıcı adı (örn. @yaxeststudio) ya da e-posta adresi" aria-describedby="fcon-ip" placeholder="@kullaniciadi ya da ornek@mail.com" autocomplete="off"><p class="form-ipucu" id="fcon-ip">Instagram kullanıcı adı ya da e-posta.</p><p class="form-hata" id="fmerr" role="alert"></p>
 <button class="btn" type="submit">Gönder</button>
 </form>
 <div id="fok" class="ok" hidden><b>Teşekkürler!</b><p id="fok1">Mesajın bize ulaştı. En kısa sürede sana dönüş yapacağız.</p><p id="fok3" hidden>Instagram açılıyor... Mesaj kutusu boş gelirse uzun basıp yapıştır, mesajın kopyalandı.</p><p id="fok2" hidden>Mesajın hazır ve kopyalandı. Instagram'da bize göndermen yeterli, en kısa sürede sana dönüş yapacağız.</p><div class="row"><a class="btn" id="figl" href="https://ig.me/m/yaxeststudio" target="_blank" rel="noopener" hidden>Mesajı Instagram'da gönder</a><button class="btn alt" id="fnew" type="button">Yeni mesaj yaz</button></div></div>
 <p class="alt2">Bize Instagram'dan da ulaşabilirsin: <a href="https://www.instagram.com/yaxeststudio/" target="_blank" rel="noopener">@yaxeststudio</a></p>
 <div class="row"><button class="btn" id="inst" type="button" hidden>Telefona ekle</button></div>
 </section>
-<div class="seo-links" role="navigation" aria-label="Tüm oyunlar" style="display:block;max-width:1040px;margin:24px auto 0;padding:0 20px;color:#a9a3cf;font-size:.85rem;line-height:1.9"><a href="moda/">Yaxest Moda</a> · <a href="kafe/">Yaxest Kafe</a> · <a href="maden/">Yaxest Maden</a> · <a href="studyo/">Yaxest Stüdyo</a> · <a href="koloni/">Yaxest Koloni</a> · <a href="sehir/">Yaxest Şehir</a> · <a href="tavla/">Yaxest Tavla</a> · <a href="okey/">Yaxest Okey</a> · <a href="pisti/">Yaxest Pişti</a> · <a href="satranc/">Yaxest Satranç</a> · <a href="sallan/">Yaxest Sallan</a> · <a href="kaydir/">Yaxest Kaydır</a> · <a href="damla/">Yaxest Damla</a> · <a href="kir/">Yaxest Kır</a> · <a href="radar/">Yaxest Radar</a> · <a href="labirent/">Yaxest Labirent</a> · <a href="pota/">Yaxest Pota</a> · <a href="mermi/">Yaxest Mermi</a> · <a href="nota/">Yaxest Nota</a> · <a href="zincir/">Yaxest Zincir</a> · <a href="tirman/">Yaxest Tırman</a> · <a href="lazer/">Yaxest Lazer</a> · <a href="bicak/">Yaxest Bıçak</a> · <a href="duello/">Yaxest Düello</a> · <a href="tup/">Yaxest Tüp</a> · <a href="yorunge/">Yaxest Yörünge</a> · <a href="ritim/">Yaxest Ritim</a> · <a href="hedef/">Yaxest Hedef</a> · <a href="sayi/">Yaxest Sayı</a> · <a href="yol/">Yaxest Yol</a> · <a href="isik/">Yaxest Işık</a> · <a href="renk/">Yaxest Renk</a> · <a href="balon/">Yaxest Balon</a> · <a href="karo/">Yaxest Karo</a> · <a href="kule/">Yaxest Kule</a> · <a href="kosu/">Yaxest Koşu</a> · <a href="hole/">Yaxest Hole</a> · <a href="blok/">Yaxest Blok</a> · <a href="yilan/">Yaxest Yılan</a> · <a href="hafiza/">Yaxest Hafıza</a> · <a href="birlestir/">Yaxest Birleştir</a> · <a href="kostebek/">Yaxest Köstebek</a> · <a href="rehber/">Oyun rehberi</a></div>
+<nav class="seo-links" aria-label="Tüm oyunlar"><a href="moda/">Yaxest Moda</a> · <a href="kafe/">Yaxest Kafe</a> · <a href="maden/">Yaxest Maden</a> · <a href="studyo/">Yaxest Stüdyo</a> · <a href="koloni/">Yaxest Koloni</a> · <a href="sehir/">Yaxest Şehir</a> · <a href="tavla/">Yaxest Tavla</a> · <a href="okey/">Yaxest Okey</a> · <a href="pisti/">Yaxest Pişti</a> · <a href="satranc/">Yaxest Satranç</a> · <a href="sallan/">Yaxest Sallan</a> · <a href="kaydir/">Yaxest Kaydır</a> · <a href="damla/">Yaxest Damla</a> · <a href="kir/">Yaxest Kır</a> · <a href="radar/">Yaxest Radar</a> · <a href="labirent/">Yaxest Labirent</a> · <a href="pota/">Yaxest Pota</a> · <a href="mermi/">Yaxest Mermi</a> · <a href="nota/">Yaxest Nota</a> · <a href="zincir/">Yaxest Zincir</a> · <a href="tirman/">Yaxest Tırman</a> · <a href="lazer/">Yaxest Lazer</a> · <a href="bicak/">Yaxest Bıçak</a> · <a href="duello/">Yaxest Düello</a> · <a href="tup/">Yaxest Tüp</a> · <a href="yorunge/">Yaxest Yörünge</a> · <a href="ritim/">Yaxest Ritim</a> · <a href="hedef/">Yaxest Hedef</a> · <a href="sayi/">Yaxest Sayı</a> · <a href="yol/">Yaxest Yol</a> · <a href="isik/">Yaxest Işık</a> · <a href="renk/">Yaxest Renk</a> · <a href="balon/">Yaxest Balon</a> · <a href="karo/">Yaxest Karo</a> · <a href="kule/">Yaxest Kule</a> · <a href="kosu/">Yaxest Koşu</a> · <a href="hole/">Yaxest Hole</a> · <a href="blok/">Yaxest Blok</a> · <a href="yilan/">Yaxest Yılan</a> · <a href="hafiza/">Yaxest Hafıza</a> · <a href="birlestir/">Yaxest Birleştir</a> · <a href="kostebek/">Yaxest Köstebek</a> · <a href="rehber/">Oyun rehberi</a></nav>
 <footer>© Yaxest Games, Diyarbakır. Oyun ve web geliştirme. · <a href="gizlilik.html">Gizlilik</a></footer>
 </div>
 <script src="games.js"></script><script src="projeler.js?v=20261206a"></script><script src="diyar/gazete.js?v=20261207a"></script><script src="i18n-dict.js"></script><script src="i18n.js"></script><script src="economy.js"></script>
-<script>
-const GAMES=window.YAXEST_GAMES;
-const $=id=>document.getElementById(id);let cat='Hepsi';
-const BK={hedef:['yh2-best'],sayi:['ys-best'],yol:['yy2-best'],isik:['yi-best'],balon:['yb2-best'],karo:['yk3-best'],kule:['ykl-best'],kosu:['yk2-best'],yilan:['yy-best'],hafiza:['yh-best'],birlestir:['yb-best'],kostebek:['yk-best'],yorunge:['yo-best'],moda:['ym-best']};
-const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
-function bestOf(g){const ks=BK[g.id]||['yx-'+g.id+'-best'];if(g.id==='ritim'||g.id==='renk')return 0;for(const k of ks){const v=+ls(k,0);if(v>0)return v}return 0}
-function seen(){try{return JSON.parse(ls('yx-seen','[]'))}catch(e){return[]}}
-function rec(id){try{const a=seen().filter(x=>x!==id);a.unshift(id);localStorage.setItem('yx-seen',JSON.stringify(a.slice(0,80)))}catch(e){}}
-const byId=Object.fromEntries(GAMES.map(g=>[g.id,g]));
-const isGame=h=>/^[a-z]+\/$/.test(h||'')&&byId[h.slice(0,-1)];
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&isGame(a.getAttribute('href')))rec(a.getAttribute('href').slice(0,-1))},true);
-function go(id){rec(id);location.href=id+'/'}
-$('cnt').textContent=GAMES.length;
-const cats=['Hepsi',...new Set(GAMES.map(g=>g.k))];
-$('chips').innerHTML=cats.map(k=>`<button class="chip" type="button" aria-pressed="${k===cat}" data-k="${k}">${k}</button>`).join('');
-const OYN=(()=>{try{return JSON.parse(ls('yx-oyun','{}'))||{}}catch(e){return{}}})();
-const lvOf=id=>{let x=+((OYN[id]||{}).x)||0,l=1;if(!x)return 0;while(l<30&&x>=50+30*l){x-=50+30*l;l++}return l};
-const card=g=>{const b=bestOf(g),lv=lvOf(g.id),sn=seenSet.has(g.id),nm=(window.YT?YT(g.n):g.n).replace('Yaxest ','');return `<a class="gc" style="--c:${g.c}" href="${g.id}/" title="${(window.YT?YT(g.d):g.d).replace(/"/g,'&quot;')}"><span class="gi" aria-hidden="true">${g.i}</span><span class="gt"><b>${nm}</b><small>${window.YT?YT(g.k):g.k}</small></span><span class="gx">${lv?`<span class="glv">Sv ${lv}</span>`:''}${b?`<span class="gb">🏆 ${b}</span>`:''}</span></a>`};
-let seenSet=new Set();
-function calcSeen(){seenSet=new Set(seen());for(const g of GAMES)if(bestOf(g)>0)seenSet.add(g.id)}
-function draw(){calcSeen();const q=$('q').value.trim().toLocaleLowerCase('tr');
-  const l=GAMES.filter(g=>(cat==='Hepsi'||g.k===cat)&&(g.n+' '+g.d+' '+g.k+' '+(window.YT?YT(g.d)+' '+YT(g.k):'')).toLocaleLowerCase('tr').includes(q));
-  $('grid').innerHTML=l.length?l.map(card).join(''):'<p class="empty">Eşleşen oyun yok. Başka bir kelime dene.</p>';
-  panels()}
-function panels(){
-  const n=seenSet.size,T=GAMES.length,lv=[[0,'Misafir'],[1,'Çaylak'],[8,'Kaşif'],[16,'Usta'],[T,'Efsane']];let bi=0;for(let i=0;i<lv.length;i++)if(n>=lv[i][0])bi=i;
-  $('pn').textContent=n;$('pg').style.strokeDashoffset=264*(1-n/T);
-  const nx=lv[bi+1];$('pb').innerHTML='<span>'+lv[bi][1]+'</span><small>'+(nx?(nx[0]-n)+' oyun daha, '+nx[1]+' olursun':'Hepsini keşfettin!')+'</small>';
-  $('stamps').innerHTML=GAMES.map(g=>`<span class="${seenSet.has(g.id)?'on':''}" style="--c:${g.c}" title="${g.n}">${g.i}</span>`).join('');
-  const rc=seen().map(id=>byId[id]).filter(g=>g&&bestOf(g)>0).slice(0,4);
-  $('rec').innerHTML=rc.length?rc.map(g=>`<li><a href="${g.id}/"><i>${g.i}</i><span>${(window.YT?YT(g.n):g.n).replace('Yaxest ','')}</span><b>${bestOf(g)}</b></a></li>`).join(''):'<li class="none">Henüz rekor yok. İlk oyununu oyna!</li>'}
-$('q').oninput=draw;
-$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.k;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
-$('rnd').onclick=()=>go(GAMES[Math.floor(Math.random()*GAMES.length)].id);
-if(window.YI18N){$('langslot').appendChild(YI18N.select());addEventListener('ylang',draw)}
-$('mq').innerHTML=[0,1].map(()=>GAMES.map(g=>`<span style="--c:${g.c}"><b>${g.i}</b>${(window.YT?YT(g.n):g.n).replace('Yaxest ','')}</span>`).join('')).join('');
-(function(){try{var a=JSON.parse(ls('yx-days','[]')),S=new Set(a),d=new Date(),n=0,f=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
-if(!S.has(f(d)))d.setDate(d.getDate()-1);while(S.has(f(d))){n++;d.setDate(d.getDate()-1)}
-var t=new Date(),h=(t.getFullYear()*372+t.getMonth()*31+t.getDate())%GAMES.length,g=GAMES[h];
-$('streak').textContent=n;$('dname').textContent=g.n;$('ddesc').textContent=g.d;$('dico').textContent=g.i;$('dgame').href=g.id+'/';$('dgame').style.setProperty('--c',g.c)}catch(e){}})();
-draw();
-/* Diyar Gazetesi: oyundaki gazete.js'den okunur (her güncellemede kendiliğinden yenilenir) */
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-(function(){const Z=window.YGZ;let H=[];try{H=Z&&Z.haber?Z.haber():[]}catch(e){}
-  if(!H.length){$('haberler').hidden=true;return}
-  $('hlive').textContent=H[0].h;
-  $('gzno').textContent='Sayı '+Z.sayi+', '+H[0].d;
-  $('gzlead').innerHTML='<span class="k">'+esc(H[0].k)+'</span><h3>'+esc(H[0].h)+'</h3><p>'+esc(H[0].s)+'</p>';
-  $('gzcols').innerHTML=H.slice(1,4).map(n=>'<article><span class="k">'+esc(n.k)+'</span><h4>'+esc(n.h)+'</h4><p>'+esc(n.s)+'</p><time>'+esc(n.d)+'</time></article>').join('')})();
-/* Yapım aşamasında: projeler.js */
-(function(){const LP=window.YAXEST_PROJELER||[],box=$('proj');if(!LP.length){$('projeler').hidden=true;return}
-  const ST=['Fikir','Yapımda','Test','Yayında'];
-  const fl=()=>{try{return JSON.parse(ls('yx-follow','[]'))}catch(e){return[]}};
-  const T=x=>window.YT?YT(x):x;
-  function paint(){const F=fl();box.innerHTML=LP.map(p=>{const on=F.includes(p.id),a=Math.max(0,Math.min(3,p.asama|0));
-    const act=a===3&&p.link?'<a class="btn fbtn" href="'+esc(p.link)+'">'+T('Oyna')+'</a>':'<button class="btn alt fbtn" type="button" data-f="'+esc(p.id)+'" aria-pressed="'+on+'">'+(on?T('✓ Takiptesin'):T('🔔 Çıkınca haber ver'))+'</button>'+(on?'<p class="fnote">'+T('Yayına çıktığında bu sitede seni bir duyuru karşılayacak.')+'</p>':'');
-    return '<article class="pj" style="--c:'+esc(p.renk||'#ffd23f')+'"><div class="pjh"><span class="pji" aria-hidden="true">'+esc(p.ikon||'✨')+'</span><div><h3>'+esc(p.ad)+'</h3><p class="pjt">'+esc(p.durum||'')+'</p></div></div><p>'+esc(p.ne)+'</p><ol class="stg" aria-label="'+T('Aşama')+': '+T(ST[a])+'">'+ST.map((t,i)=>'<li class="'+(i<a?'done':i===a?'now':'')+'"'+(i===a?' aria-current="step"':'')+'>'+T(t)+'</li>').join('')+'</ol>'+act+'</article>'}).join('')}
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.dataset.f;let F=fl();F=F.includes(id)?F.filter(x=>x!==id):F.concat(id);try{localStorage.setItem('yx-follow',JSON.stringify(F))}catch(er){}paint();const nb=box.querySelector('[data-f="'+id+'"]');if(nb)nb.focus()});
-  paint();addEventListener('ylang',paint);
-  /* takip edilen proje yayına çıktıysa bir kez duyur */
-  let ok=[];try{ok=JSON.parse(ls('yx-follow-ok','[]'))}catch(e){}
-  const nw=LP.find(p=>(p.asama|0)>=3&&fl().includes(p.id)&&!ok.includes(p.id));
-  if(nw){const t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');
-    t.innerHTML='<span>🎉 <b>'+esc(nw.ad)+'</b> '+T('yayında! Takip ettiğin proje çıktı.')+'</span>'+(nw.link?'<a class="btn" href="'+esc(nw.link)+'">'+T('Oyna')+'</a>':'')+'<button class="x" type="button" aria-label="'+T('Kapat')+'">×</button>';
-    const done=()=>{try{localStorage.setItem('yx-follow-ok',JSON.stringify(ok.concat(nw.id)))}catch(e){}t.remove()};
-    t.querySelector('.x').onclick=done;const lk=t.querySelector('a');if(lk)lk.addEventListener('click',done);document.body.appendChild(t)}})();
-
-/* karakter kartı */
-function myChar(){try{const S=YX.S(),sp=YX.cat.SP.filter(a=>a[0]===S.eq.sp)[0];$('cav').innerHTML=YX.av(S.eq,'h');$('cnm').textContent=S.name||YT(sp?sp[1]:'Pıtık');$('clv').textContent=YX.level()}catch(e){}}
-myChar();addEventListener('yx-eco',myChar);addEventListener('ylang',myChar);
-
-/* öneri formu */
-const FORM_ENDPOINT='https://formsubmit.co/ajax/yakupt196@gmail.com';/* FormSubmit/Formspree adresi eklenirse mesajlar doğrudan e-postaya gelir */
-$('fm').addEventListener('submit',async e=>{e.preventDefault();const tur=(document.querySelector('input[name=tur]:checked')||{}).value||'ÖNERİ';const m0=$('fmsg').value.trim();if(!m0)return;const m='['+tur+'] '+m0;const c=$('fcon').value.trim();let sent=false;
- if(FORM_ENDPOINT){try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Yaxest Games '+m.split(']')[0]+']',_captcha:'false',_template:'table',tur:tur,mesaj:m0,iletisim:c||'-',sayfa:location.href})});const j=await r.json().catch(()=>({}));sent=r.ok&&j.success!=='false'&&j.success!==false}catch(er){}}
- const full=m+(c?'\n\nİletişim: '+c:'');if(!sent){try{navigator.clipboard.writeText(full).catch(()=>{})}catch(er){}}
- $('figl').href='https://ig.me/m/yaxeststudio?text='+encodeURIComponent((m+(c?' | İletişim: '+c:'')).slice(0,600));$('fok1').hidden=!sent;$('fok2').hidden=sent;$('figl').hidden=sent;$('fm').hidden=true;$('fok').hidden=false;try{localStorage.setItem('yx-msg',String(Date.now()))}catch(er){}
-});
-$('fnew').onclick=()=>{$('fmsg').value='';$('fm').hidden=false;$('fok').hidden=true};
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
-$('inst').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true}};
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script>
+<script src="js/rekor.js?v=20261208a"></script><script src="js/ana-sayfa.js?v=20261208a"></script>
 </body>
 </html>

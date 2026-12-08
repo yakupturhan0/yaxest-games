@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="js/koruma.js"></script>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tüm oyunlar tablosu | Yaxest Games</title>
+<meta name="description" content="Yaxest Games'teki 42 ücretsiz tarayıcı oyununun tablosu: kategori, kaç kişiyle oynandığı, açıklama ve senin rekorun. Sırala, süz, oyna.">
+<link rel="canonical" href="https://yaxestgames.com/oyunlar.html">
+<meta name="theme-color" content="#0b0820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ortak.css?v=20261208a">
+<link rel="stylesheet" href="css/oyunlar.css?v=20261208a">
+</head>
+<body>
+<header class="yhead"><div class="yhead-in"><a class="ylogo" href="./">Yaxest<span>.</span>Games</a><nav class="ynav" aria-label="Site menüsü"><ul><li><a href="./">Ana sayfa</a></li><li><a href="oyunlar.html" aria-current="page">Oyunlar</a></li><li><a href="diyar/">Diyar</a></li><li><a href="rehber/">Rehber</a></li><li><a href="magaza/">Mağaza</a></li><li><a href="hesap/">Hesap</a></li></ul></nav></div></header>
+<main class="oy">
+<h1>Tüm oyunlar</h1>
+<p class="oy-giris">Yaxest Games'teki 42 oyunun tamamı. Sütun başlığına tıklayarak sırala, kategoriye göre süz. Rekor sütunu bu cihazda oynadığın oyunlardaki en iyi skorundur.</p>
+
+<form class="oy-suz" role="search" aria-label="Oyunları süz">
+  <div class="oy-alan">
+    <label for="oy-ara">Oyun ara</label>
+    <input id="oy-ara" type="search" name="ara" maxlength="30" placeholder="Örn: tavla, refleks" autocomplete="off">
+  </div>
+  <div class="oy-alan">
+    <label for="oy-kat">Kategori</label>
+    <select id="oy-kat" name="kategori"><option value="">Hepsi</option><option value="Masa">Masa</option><option value="Tycoon">Tycoon</option><option value="Arcade">Arcade</option><option value="Refleks">Refleks</option><option value="Bulmaca">Bulmaca</option><option value="Giydirme">Giydirme</option></select>
+  </div>
+  <p class="oy-say" aria-live="polite"><output id="oy-sonuc" for="oy-ara oy-kat">42</output> oyun gösteriliyor</p>
+</form>
+
+<div class="oy-kaydir" tabindex="0" role="region" aria-label="Oyunlar tablosu, yatay kaydırılabilir">
+<table class="ytab" id="oyt">
+<caption>Yaxest Games oyunları: kategori, oyuncu sayısı, açıklama ve rekorun</caption>
+<thead><tr>
+<th scope="col" aria-sort="none"><button type="button" data-s="0">Oyun</button></th>
+<th scope="col" aria-sort="none"><button type="button" data-s="1">Kategori</button></th>
+<th scope="col" class="sayi" aria-sort="none"><button type="button" data-s="2" data-n="1">Kişi</button></th>
+<th scope="col">Açıklama</th>
+<th scope="col" class="sayi" aria-sort="none"><button type="button" data-s="4" data-n="1">Rekorun</button></th>
+</tr></thead>
+<tbody>
+<tr data-k="Giydirme"><th scope="row"><a href="moda/"><span class="oy-ic" aria-hidden="true">👗</span>Yaxest Moda</a></th><td>Giydirme</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Karakterini giydir, saçını ve makyajını yap, Moda Şovu&#x27;nda jüriyi etkile. 60+ kıyafet, 10 sahne, fotoğraf ve gardırop.</td><td class="sayi rk" data-id="moda" data-v="0">–</td></tr>
+<tr data-k="Tycoon"><th scope="row"><a href="kafe/"><span class="oy-ic" aria-hidden="true">☕</span>Yaxest Kafe</a></th><td>Tycoon</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Çay ocağından dünya zincirine: kafeni büyüt, çevrimdışıyken de kazan, yeniden doğ.</td><td class="sayi rk" data-id="kafe" data-v="0">–</td></tr>
+<tr data-k="Tycoon"><th scope="row"><a href="maden/"><span class="oy-ic" aria-hidden="true">⛏️</span>Yaxest Maden</a></th><td>Tycoon</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Kürekle başla, yeraltı şehrine kadar kaz. Elmaslar seni bekliyor.</td><td class="sayi rk" data-id="maden" data-v="0">–</td></tr>
+<tr data-k="Tycoon"><th scope="row"><a href="studyo/"><span class="oy-ic" aria-hidden="true">🎮</span>Yaxest Stüdyo</a></th><td>Tycoon</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Garajda oyun yap, e-spor ve metaverse’e uzan. Kendi oyun imparatorluğun.</td><td class="sayi rk" data-id="studyo" data-v="0">–</td></tr>
+<tr data-k="Tycoon"><th scope="row"><a href="koloni/"><span class="oy-ic" aria-hidden="true">🚀</span>Yaxest Koloni</a></th><td>Tycoon</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Mars’ta güneş panelinden yıldız gemisine: uzay kolonini kur ve terraform et.</td><td class="sayi rk" data-id="koloni" data-v="0">–</td></tr>
+<tr data-k="Tycoon"><th scope="row"><a href="sehir/"><span class="oy-ic" aria-hidden="true">🌆</span>Yaxest Şehir</a></th><td>Tycoon</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Küçük dükkândan uzay limanlı metropole: şehrini kur ve büyüt.</td><td class="sayi rk" data-id="sehir" data-v="0">–</td></tr>
+<tr data-k="Masa"><th scope="row"><a href="tavla/"><span class="oy-ic" aria-hidden="true">🎲</span>Yaxest Tavla</a></th><td>Masa</td><td class="sayi" data-v="2">1–2</td><td class="oy-acik">Arkadaşınla oda kur, zar at, taşlarını eve topla. Tam kurallı tavla, bot ile de oynanır.</td><td class="sayi rk" data-id="tavla" data-v="0">–</td></tr>
+<tr data-k="Masa"><th scope="row"><a href="okey/"><span class="oy-ic" aria-hidden="true">🀄</span>Yaxest Okey</a></th><td>Masa</td><td class="sayi" data-v="4">1–4</td><td class="oy-acik">4 kişilik Okey: oda kur, kodu paylaş, eksik yerleri bot doldursun.</td><td class="sayi rk" data-id="okey" data-v="0">–</td></tr>
+<tr data-k="Masa"><th scope="row"><a href="pisti/"><span class="oy-ic" aria-hidden="true">🃏</span>Yaxest Pişti</a></th><td>Masa</td><td class="sayi" data-v="2">1–2</td><td class="oy-acik">2 kişilik klasik Pişti: masadaki kartı kap, pişti yap. Arkadaşınla ya da botla.</td><td class="sayi rk" data-id="pisti" data-v="0">–</td></tr>
+<tr data-k="Masa"><th scope="row"><a href="satranc/"><span class="oy-ic" aria-hidden="true">♟️</span>Yaxest Satranç</a></th><td>Masa</td><td class="sayi" data-v="2">1–2</td><td class="oy-acik">Arkadaşınla oda kur, kodu paylaş, tam kurallı satranç oyna. Bot ile de oynayabilirsin.</td><td class="sayi rk" data-id="satranc" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="sallan/"><span class="oy-ic" aria-hidden="true">🕸️</span>Yaxest Sallan</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Kancadan kancaya sallan, olabildiğince uzağa git. Düşme!</td><td class="sayi rk" data-id="sallan" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="kaydir/"><span class="oy-ic" aria-hidden="true">🧊</span>Yaxest Kaydır</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Buz üstünde kay, yıldıza ulaş. Az hamleyle bitir.</td><td class="sayi rk" data-id="kaydir" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="damla/"><span class="oy-ic" aria-hidden="true">💧</span>Yaxest Damla</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Aynı boydaki damlaları birleştir, büyüt. Kap taşmasın.</td><td class="sayi rk" data-id="damla" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="kir/"><span class="oy-ic" aria-hidden="true">🧨</span>Yaxest Kır</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Topu zıplat, tüm tuğlaları kır, hediyeleri yakala.</td><td class="sayi rk" data-id="kir" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="radar/"><span class="oy-ic" aria-hidden="true">📡</span>Yaxest Radar</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Dönen çizgi hedefin üstündeyken dokun. Iskalama, sahte hedeflere kanma.</td><td class="sayi rk" data-id="radar" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="labirent/"><span class="oy-ic" aria-hidden="true">🧭</span>Yaxest Labirent</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Karanlık labirentte çıkışı bul. Süreye karşı yarış.</td><td class="sayi rk" data-id="labirent" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="pota/"><span class="oy-ic" aria-hidden="true">🏀</span>Yaxest Pota</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Topu fırlat, potaya sok, seri yap.</td><td class="sayi rk" data-id="pota" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="mermi/"><span class="oy-ic" aria-hidden="true">💥</span>Yaxest Mermi</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Kurşun yağmurundan kaç, ne kadar dayanabilirsin?</td><td class="sayi rk" data-id="mermi" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="nota/"><span class="oy-ic" aria-hidden="true">🎼</span>Yaxest Nota</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Melodiyi dinle, tekrar çal. Her turda bir nota uzar.</td><td class="sayi rk" data-id="nota" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="zincir/"><span class="oy-ic" aria-hidden="true">⛓️</span>Yaxest Zincir</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Tek dokunuşla zincirleme patlama başlat. Hedef sayıya ulaş.</td><td class="sayi rk" data-id="zincir" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="tirman/"><span class="oy-ic" aria-hidden="true">🪂</span>Yaxest Tırman</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Platformlardan zıplayarak yukarı tırman. Yaylara bin, kırılganlara dikkat.</td><td class="sayi rk" data-id="tirman" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="lazer/"><span class="oy-ic" aria-hidden="true">🔦</span>Yaxest Lazer</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Aynaları çevir, lazeri hedefe ulaştır.</td><td class="sayi rk" data-id="lazer" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="bicak/"><span class="oy-ic" aria-hidden="true">🔪</span>Yaxest Bıçak</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Bıçağı dönen tahtaya sapla, diğer bıçaklara çarpma.</td><td class="sayi rk" data-id="bicak" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="duello/"><span class="oy-ic" aria-hidden="true">⚔️</span>Yaxest Düello</a></th><td>Refleks</td><td class="sayi" data-v="2">2</td><td class="oy-acik">2 kişilik düello: yeşil yanınca ilk dokunan kazanır.</td><td class="sayi rk" data-id="duello" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="tup/"><span class="oy-ic" aria-hidden="true">🧪</span>Yaxest Tüp</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Renkleri tüplere sırala. Aynı renk üstüne dök.</td><td class="sayi rk" data-id="tup" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="yorunge/"><span class="oy-ic" aria-hidden="true">🪐</span>Yaxest Yörünge</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Gezegenlerin yörüngesinde dön, doğru anda dokun ve bir sonrakine fırla. Yıldızları topla, uzaya savrulma.</td><td class="sayi rk" data-id="yorunge" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="ritim/"><span class="oy-ic" aria-hidden="true">🎵</span>Yaxest Ritim</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Müziğin ritmine göre zıpla, engellerden geç, bayrağa ulaş. Her seviye daha uzun ve hızlı.</td><td class="sayi rk" data-id="ritim" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="hedef/"><span class="oy-ic" aria-hidden="true">🎯</span>Yaxest Hedef</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Gezen çizgiyi yeşil bölgede durdur. Bölge daraldıkça zorlaşır.</td><td class="sayi rk" data-id="hedef" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="sayi/"><span class="oy-ic" aria-hidden="true">🧮</span>Yaxest Sayı</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Hızlı hesap yap, doğru sonucu seç. Süre kısalır.</td><td class="sayi rk" data-id="sayi" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="yol/"><span class="oy-ic" aria-hidden="true">🛤️</span>Yaxest Yol</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Dokunarak yönünü değiştir, yoldan çıkma. Hız artar.</td><td class="sayi rk" data-id="yol" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="isik/"><span class="oy-ic" aria-hidden="true">💡</span>Yaxest Işık</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Bir ışığa dokununca komşuları da değişir. Hepsini söndür.</td><td class="sayi rk" data-id="isik" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="renk/"><span class="oy-ic" aria-hidden="true">🎨</span>Yaxest Renk</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Yazının rengini seç, yazıya aldanma. Süre her turda kısalır.</td><td class="sayi rk" data-id="renk" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="balon/"><span class="oy-ic" aria-hidden="true">🎈</span>Yaxest Balon</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Balonları patlat, bombalara dokunma. Altın balon 5 puan.</td><td class="sayi rk" data-id="balon" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="karo/"><span class="oy-ic" aria-hidden="true">🎹</span>Yaxest Karo</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Düşen karolara dokun, yanlış şeride basma. Hız artar.</td><td class="sayi rk" data-id="karo" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="kule/"><span class="oy-ic" aria-hidden="true">🏗️</span>Yaxest Kule</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Tek dokunuşla bloğu bırak, tam oturtursan kule genişler. En yükseğe çık.</td><td class="sayi rk" data-id="kule" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="kosu/"><span class="oy-ic" aria-hidden="true">🏃</span>Yaxest Koşu</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Şerit değiştir, rengini değiştir, duvarlardan kaç. Giderek hızlanır.</td><td class="sayi rk" data-id="kosu" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="hole/"><span class="oy-ic" aria-hidden="true">🕳️</span>Yaxest Hole</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Bir delik kontrol et, nesneleri yut, büyü. 5 dünya, 100 seviye.</td><td class="sayi rk" data-id="hole" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="blok/"><span class="oy-ic" aria-hidden="true">🧱</span>Yaxest Blok</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Blokları tahtaya yerleştir, satır ve sütunları temizle. Puan arttıkça dünya değişir.</td><td class="sayi rk" data-id="blok" data-v="0">–</td></tr>
+<tr data-k="Arcade"><th scope="row"><a href="yilan/"><span class="oy-ic" aria-hidden="true">🐍</span>Yaxest Yılan</a></th><td>Arcade</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Elmaları ye, uzadıkça hızlan. Duvara ve kendine çarpma.</td><td class="sayi rk" data-id="yilan" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="hafiza/"><span class="oy-ic" aria-hidden="true">🃏</span>Yaxest Hafıza</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Kartları çevir, eşleri bul. En az hamleyle bitir.</td><td class="sayi rk" data-id="hafiza" data-v="0">–</td></tr>
+<tr data-k="Bulmaca"><th scope="row"><a href="birlestir/"><span class="oy-ic" aria-hidden="true">🔢</span>Yaxest Birleştir</a></th><td>Bulmaca</td><td class="sayi" data-v="1">1</td><td class="oy-acik">Aynı sayıları kaydırıp birleştir ve 2048&#x27;e ulaş.</td><td class="sayi rk" data-id="birlestir" data-v="0">–</td></tr>
+<tr data-k="Refleks"><th scope="row"><a href="kostebek/"><span class="oy-ic" aria-hidden="true">🐹</span>Yaxest Köstebek</a></th><td>Refleks</td><td class="sayi" data-v="1">1</td><td class="oy-acik">30 saniyede çıkan köstebeklere dokun, rekoru kır.</td><td class="sayi rk" data-id="kostebek" data-v="0">–</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Toplam</th><td colspan="4">42 oyun · Masa 4 · Tycoon 5 · Arcade 8 · Refleks 13 · Bulmaca 11 · Giydirme 1</td></tr></tfoot>
+</table>
+</div>
+
+<section class="oy-kat" aria-labelledby="kat-baslik">
+<h2 id="kat-baslik">Kategorilere göre</h2>
+<table class="ytab">
+<caption>Her kategoride kaç oyun var</caption>
+<thead><tr><th scope="col">Kategori</th><th scope="col" class="sayi">Oyun</th><th scope="col">Oyunlar</th></tr></thead>
+<tbody><tr><th scope="row">Masa</th><td class="sayi">4</td><td>Tavla, Okey, Pişti, Satranç</td></tr><tr><th scope="row">Tycoon</th><td class="sayi">5</td><td>Kafe, Maden, Stüdyo, Koloni, Şehir</td></tr><tr><th scope="row">Arcade</th><td class="sayi">8</td><td>Sallan, Kır, Labirent, Tırman, Yol, Balon, Hole, Yılan</td></tr><tr><th scope="row">Refleks</th><td class="sayi">13</td><td>Radar, Pota, Mermi, Zincir, Bıçak, Düello, Yörünge, Ritim, Hedef, Karo, Kule, Koşu, Köstebek</td></tr><tr><th scope="row">Bulmaca</th><td class="sayi">11</td><td>Kaydır, Damla, Nota, Lazer, Tüp, Sayı, Işık, Renk, Blok, Hafıza, Birleştir</td></tr><tr><th scope="row">Giydirme</th><td class="sayi">1</td><td>Moda</td></tr></tbody>
+</table>
+</section>
+</main>
+<footer class="yfoot"><ul><li><a href="oyunlar.html">Tüm oyunlar</a></li><li><a href="gizlilik.html">Gizlilik</a></li><li><a href="hesap-sil/">Hesap silme</a></li><li><a href="https://www.instagram.com/yaxeststudio/" rel="noopener">Instagram</a></li></ul><p>© 2026 Yaxest Games, Diyarbakır.</p></footer>
+<script src="games.js"></script>
+<script src="i18n-dict.js"></script>
+<script src="i18n.js"></script>
+<script src="js/rekor.js?v=20261208a"></script>
+<script src="js/oyunlar.js?v=20261208a"></script>
+</body>
+</html>

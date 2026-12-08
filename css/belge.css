@@ -1,0 +1,40 @@
+/* Yaxest Games · metin sayfaları (Gizlilik, Hesap silme, Teşekkürler) */
+body {
+  background: var(--y-zemin2);
+  color: var(--y-yazi);
+  font-family: system-ui, sans-serif;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.belge {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.belge a {
+  color: var(--y-sari);
+}
+
+.belge h1 {
+  margin-bottom: 4px;
+}
+
+.belge h2 {
+  margin-top: 28px;
+  font-size: 1.2rem;
+}
+
+.belge p,
+.belge li {
+  color: #c9c4ee;
+}
+
+/* Teşekkürler sayfası: içerik ekranın ortasında */
+.belge-orta {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}

@@ -1,0 +1,135 @@
+/* Yaxest Games · Oyunlar tablosu sayfası (oyunlar.html) */
+body {
+  margin: 0;
+  background: var(--y-zemin);
+  color: var(--y-yazi);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.oy {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.oy h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  margin: 8px 0 6px;
+}
+
+.oy-giris {
+  color: var(--y-soluk);
+  max-width: 70ch;
+  margin: 0 0 18px;
+}
+
+/* ---------- Süzme formu ---------- */
+.oy-suz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.oy-alan {
+  display: grid;
+  gap: 4px;
+}
+
+.oy-alan label {
+  color: var(--y-soluk);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.oy-suz input,
+.oy-suz select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--y-radius);
+  border: 1.5px solid var(--y-cizgi);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--y-yazi);
+  font: inherit;
+}
+
+.oy-suz select option {
+  color: #111;
+}
+
+.oy-say {
+  margin: 0 0 10px auto;
+  color: var(--y-soluk);
+}
+
+.oy-say output {
+  color: var(--y-sari);
+  font-weight: 800;
+}
+
+/* ---------- Tablo ---------- */
+/* Dar ekranda tablo kendi kutusunda yatay kayar, sayfa taşmaz */
+.oy-kaydir {
+  overflow-x: auto;
+  border: 1px solid var(--y-cizgi);
+  border-radius: var(--y-radius);
+}
+
+.oy-kaydir .ytab {
+  min-width: 720px;
+}
+
+.oy-kaydir caption {
+  padding: 12px 12px 4px;
+}
+
+.ytab thead button {
+  all: unset;
+  cursor: pointer;
+}
+
+.ytab thead button::after {
+  content: " ↕";
+  color: var(--y-soluk);
+  font-size: 0.8em;
+}
+
+.ytab th[aria-sort="ascending"] button::after {
+  content: " ▲";
+  color: var(--y-sari);
+}
+
+.ytab th[aria-sort="descending"] button::after {
+  content: " ▼";
+  color: var(--y-sari);
+}
+
+.ytab tbody th a {
+  color: var(--y-yazi);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ytab tbody th a:hover {
+  color: var(--y-sari);
+}
+
+.oy-ic {
+  margin-right: 8px;
+}
+
+.oy-acik {
+  color: #c9c4ee;
+  max-width: 46ch;
+}
+
+.oy-kat {
+  margin-top: 36px;
+}
+
+.oy-kat h2 {
+  margin: 0 0 10px;
+}

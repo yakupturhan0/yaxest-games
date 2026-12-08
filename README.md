@@ -1,4 +1,26 @@
 # Yaxest Games
+
+Tarayıcıda, indirmeden oynanan 42 mini oyun ve çok oyunculu piksel RPG **Yaxest Diyarı**.
+Canlı site: **https://yaxestgames.com**
+
+## Site sayfaları ve dosya yapısı
+
+| Sayfa | Dosya | Stil | Betik |
+|---|---|---|---|
+| Ana sayfa | `index.html` | `css/ortak.css`, `css/ana-sayfa.css` | `js/ana-sayfa.js`, `js/rekor.js` |
+| Tüm oyunlar (tablo) | `oyunlar.html` (üretici: `tools/oyunlar.py`) | `css/ortak.css`, `css/oyunlar.css` | `js/oyunlar.js`, `js/rekor.js` |
+| Oyun rehberi (43 sayfa) | `rehber/` (üretici: `tools/rehber.py`) | `css/ortak.css`, `css/rehber.css` | – |
+| Mağaza | `magaza/index.html` | `css/ortak.css`, `css/magaza.css` | `js/magaza.js` |
+| Hesap | `hesap/index.html` | `css/ortak.css`, `css/hesap.css` | `js/hesap.js` |
+| Yaxest Pass | `pass/index.html` | `css/ortak.css`, `css/pass.css` | `js/pass.js` |
+| Gizlilik, Hesap silme, Teşekkürler | `gizlilik.html`, `hesap-sil/`, `tesekkurler.html` | `css/ortak.css`, `css/belge.css` | – |
+
+- **Ortak menü:** her sayfanın üstünde aynı `<header>` + `<nav aria-label="Site menüsü">`; bulunulan sayfa `aria-current="page"` ile vurgulanır. Altta ortak `<footer>`.
+- **Harici CSS:** site sayfalarında `<style>` bloğu yok; tüm stiller `css/` klasöründe. Renkler `css/ortak.css` içindeki CSS değişkenlerinde.
+- **Veri tablosu:** `oyunlar.html` içinde `<caption>`, `<thead>`, `<tbody>`, `<tfoot>`, `scope` kullanılan, sıralanabilir (`aria-sort`) ve süzülebilir oyun tablosu; ayrıca kategori özet tablosu.
+- **Form ve doğrulama:** ana sayfadaki öneri formu (`required`, `minlength`, `maxlength`, `pattern`, Türkçe hata iletileri, karakter sayacı); hesap formu (`type="email"`, `minlength`, `required`); Oyunlar sayfasında arama/süzme formu.
+- **Semantik HTML5:** `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `time`, `output`; görsellerde `alt`.
+
 Oyunlar (42): sallan, kaydir, damla, kir, radar, labirent, pota, mermi, nota, zincir, tirman, lazer, bicak, duello, tup, yorunge, ritim, hedef, sayi, yol, isik, renk, balon, karo, kule, kosu, hole, blok, yilan, hafiza, birlestir, kostebek.
 Yeni oyun eklemek: klasör aç (örn. `yeni/index.html`), sayfanın sonuna
 `<script src="../games.js"></script><script src="../menu.js"></script>` ekle ve `games.js` listesine bir satır yaz.
