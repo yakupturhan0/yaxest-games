@@ -113,7 +113,11 @@ function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.
    '<button class="row" id="s4"><span>📳</span><b>Titreşim<br><small>Hasar ve seviye atlamada</small></b>'+tg(vib,'Açık','Kapalı')+'</button>'+
    '<button class="row" id="s6"><span>🔊</span><b>Ses<br><small>Müzik ve efektler</small></b>'+'<span class="tg'+(snd?' on':'')+'">'+['Kapalı','Efektler','Müzik + efekt'][snd]+'</span></button>'+
    '<button class="row" id="s7"><span>👤</span><b>Hesap<br><small>'+esc(a.email())+'</small></b><span class="tg">Çıkış yap</span></button>'+
-   '<button class="row danger" id="s8"><span>🗑</span><b>Karakteri sil<br><small>Geri alınamaz</small></b></button>';show(h);
+   '<button class="row danger" id="s8"><span>🗑</span><b>Karakteri sil<br><small>Geri alınamaz</small></b></button>'+
+   '<button class="row danger" id="s9"><span>⛔</span><b>Hesabımı sil<br><small>Hesap ve tüm veriler kalıcı olarak silinir</small></b></button>'+
+   '<button class="row" id="s10"><span>📜</span><b>Kullanım Koşulları ve Gizlilik<br><small>Kurallar, veriler, bildirme ve engelleme</small></b></button>';show(h);
+  /* App Store 5.1.1(v): hesap silme uygulama içinden erişilebilir olmalı. Hesap sayfası aynı sitede, uygulamanın içinde açılır. */
+  $('#s9').onclick=function(){location.href='../hesap/#sil'};$('#s10').onclick=function(){location.href='../kosullar.html'};
   $('#s1').onclick=function(){if(window.YPX){YPX.set(!YPX.want());YPX.clear();if(window.YG)YG.clear()}settings()};
   $('#s2').onclick=function(){if(window.YPX)YPX.pk({own:'pack',pack:'soldier',soldier:'own'}[YPX.pk()]||'own');settings()};
   $('#s3').onclick=function(){try{localStorage.setItem('yd-lowfx',low?'0':'1')}catch(e){}var on=!low;window.YD_LOWFX=on;document.body.classList.toggle('lowfx',on);settings()};

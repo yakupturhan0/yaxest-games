@@ -22,7 +22,7 @@ function switchCls(k){if(k===P.cls)return;var o={};CKEYS.forEach(function(q){o[q
 /* ---------- giriş / karakter ekranları ---------- */
 var gUp=0;
 function gMode(up){gUp=up;$('gt1').classList.toggle('on',!up);$('gt2').classList.toggle('on',!!up);$('g2').hidden=!up;$('gin').textContent=up?'Hesap oluştur':'Giriş yap';$('pw').autocomplete=up?'new-password':'current-password';$('gerr').textContent=''}
-function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').textContent='';
+function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').textContent='';if(up&&!$('gok').checked){$('gerr').textContent='Hesap açmak için Kullanım Koşulları ve Gizlilik politikasını kabul etmelisin.';return}
   if(!e||!p){$('gerr').textContent='E-posta ve şifre gerekli';return}
   if(!/^\S+@\S+\.\S+$/.test(e)){$('gerr').textContent='Geçerli bir e-posta yaz';return}
   if(up&&p.length<6){$('gerr').textContent='Şifre en az 6 karakter olmalı';return}

@@ -1,26 +1,42 @@
 rules_version = '2';
-// TASLAK: Playground'da test etmeden yayınlama. Admin e-postasını kendininkiyle değiştir.
+// Yaxest Games · Firestore güvenlik kuralları
+// Yayın: Firebase konsolu → Firestore Database → Rules → bu dosyanın tamamını yapıştır → Publish.
+// Bu dosya depoda yalnızca kayıt içindir; koruyan, konsolda yayında olan kuraldır.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.email == 'yakupt196@gmail.com'; }
 
+    // Oyuncunun bulut yedeği: yalnızca sahibi okur, yazar ve siler.
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['data','updated'])
         && request.resource.size() < 900000;
     }
+
+    // Takma ad kilidi: herkes "bu ad alınmış mı" diye bakabilir, adı yalnızca kendine alır ve yalnızca kendi adını bırakır.
     match /nicks/{n} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
+
+    // Yönetici hediyeleri (uid: alıcının hesabı ya da '*' = herkese).
+    // Oyuncu yalnızca kendine ve herkese giden hediyeleri görür; yalnızca kendi hediyesini,
+    // bir kez ve yalnızca "claimed" alanını true yaparak alındı işaretler. Hepsini yalnızca yönetici görür.
     match /gifts/{g} {
-      allow read: if signedIn();
+      function mine() { return signedIn() && (resource.data.uid == request.auth.uid || resource.data.uid == '*'); }
+      allow get, list: if isAdmin() || mine();
       allow create, delete: if isAdmin();
-      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed']);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.claimed == false
+        && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed']);
     }
+
+    // Listede olmayan her şey kapalı.
     match /{document=**} { allow read, write: if false; }
   }
 }

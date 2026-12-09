@@ -103,7 +103,7 @@ page = f'''<!DOCTYPE html>
 </table>
 </section>
 </main>
-<footer class="yfoot"><ul><li><a href="oyunlar.html">Tüm oyunlar</a></li><li><a href="gizlilik.html">Gizlilik</a></li><li><a href="hesap-sil/">Hesap silme</a></li><li><a href="https://www.instagram.com/yaxeststudio/" rel="noopener">Instagram</a></li></ul><p>© 2026 Yaxest Games, Diyarbakır.</p></footer>
+<footer class="yfoot"><ul><li><a href="oyunlar.html">Tüm oyunlar</a></li><li><a href="kosullar.html">Kullanım Koşulları</a></li><li><a href="gizlilik.html">Gizlilik</a></li><li><a href="hesap-sil/">Hesap silme</a></li><li><a href="https://www.instagram.com/yaxeststudio/" rel="noopener">Instagram</a></li></ul><p>© 2026 Yaxest Games, Diyarbakır.</p></footer>
 <script src="games.js"></script>
 <script src="i18n-dict.js"></script>
 <script src="i18n.js"></script>

@@ -87,7 +87,7 @@ SHELL = '''<!DOCTYPE html>
 {body}
 <p class="cta-alt">{play}</p>
 </main>
-<footer class="yfoot"><ul><li><a href="../../oyunlar.html">Tüm oyunlar</a></li><li><a href="../../gizlilik.html">Gizlilik</a></li><li><a href="../../hesap-sil/">Hesap silme</a></li><li><a href="https://www.instagram.com/yaxeststudio/" rel="noopener">Instagram</a></li></ul><p>© 2026 Yaxest Games, Diyarbakır.</p></footer>
+<footer class="yfoot"><ul><li><a href="../../oyunlar.html">Tüm oyunlar</a></li><li><a href="../../kosullar.html">Kullanım Koşulları</a></li><li><a href="../../gizlilik.html">Gizlilik</a></li><li><a href="../../hesap-sil/">Hesap silme</a></li><li><a href="https://www.instagram.com/yaxeststudio/" rel="noopener">Instagram</a></li></ul><p>© 2026 Yaxest Games, Diyarbakır.</p></footer>
 </body></html>
 '''
 

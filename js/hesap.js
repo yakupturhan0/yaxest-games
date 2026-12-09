@@ -70,7 +70,7 @@ function draw() {
       '</button><button class="btn alt" id="so" type="button">' +
       esc(T("Çıkış yap")) +
       "</button></div></section>" +
-      '<section class="card warn"><b>' +
+      '<section class="card warn" id="sil"><b>' +
       esc(T("Hesabı sil")) +
       '</b><p class="fine">' +
       esc(T("Hesabın ve buluttaki ilerlemen kalıcı olarak silinir. Bu cihazdaki oyun verin kalır.")) +
@@ -79,6 +79,8 @@ function draw() {
       '<input id="dpw" type="password" autocomplete="current-password"></label><button class="btn danger" id="dl" type="button">🗑️ ' +
       esc(T("Hesabımı sil")) +
       "</button></section>";
+    // Diyar ayarlarındaki "Hesabımı sil" buraya #sil ile gelir: silme bölümüne kaydır
+    if (location.hash === "#sil") setTimeout(() => $("sil").scrollIntoView({ block: "center" }), 80);
     $("sy").onclick = async () => {
       if (busy) return;
       busy = true;
@@ -144,7 +146,15 @@ function draw() {
     (mode === "up"
       ? "<label>" +
         esc(T("Şifreni tekrar yaz")) +
-        '<input id="pw2" type="password" autocomplete="new-password" minlength="6" required></label>'
+        '<input id="pw2" type="password" autocomplete="new-password" minlength="6" required></label>' +
+        // Kayıtta koşulların kabulü zorunlu (App Store kural 1.2: oyuncu içeriği olan uygulamalar)
+        '<label class="onay"><input id="hok" type="checkbox" required> <span><a href="../kosullar.html">' +
+        esc(T("Kullanım Koşulları")) +
+        '</a> ve <a href="../gizlilik.html">' +
+        esc(T("Gizlilik")) +
+        "</a>: " +
+        esc(T("okudum, kabul ediyorum.")) +
+        "</span></label>"
       : "") +
     '<div class="msg" id="msg" role="status" aria-live="polite"></div><button class="btn" id="go" type="submit">' +
     esc(mode === "in" ? T("Giriş yap") : T("Hesap oluştur")) +
@@ -206,6 +216,10 @@ function draw() {
     }
     if (p.length < 6) {
       say(T("Şifre en az 6 karakter olmalı"));
+      return;
+    }
+    if (mode === "up" && !$("hok").checked) {
+      say(T("Hesap açmak için Kullanım Koşulları ve Gizlilik politikasını kabul etmelisin."));
       return;
     }
     if (mode === "up" && $("pw2").value !== p) {
