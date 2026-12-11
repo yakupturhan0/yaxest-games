@@ -20,6 +20,13 @@
   /* ---------- Rekor sütunu ---------- */
   satirlar.forEach(function (tr) {
     var hucre = tr.querySelector(".rk");
+    var kapak = document.createElement("img");
+    kapak.src = "img/afis/" + hucre.dataset.id + ".webp";
+    kapak.alt = "";
+    kapak.loading = "lazy";
+    kapak.width = 420;
+    kapak.height = 560;
+    tr.querySelector(".oy-ic").replaceWith(kapak);
     var skor = window.YXR ? window.YXR.enIyi(oyunlar[hucre.dataset.id]) : 0;
     hucre.dataset.v = String(skor);
     hucre.textContent = skor > 0 ? skor.toLocaleString("tr-TR") : "–";

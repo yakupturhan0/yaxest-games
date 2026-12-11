@@ -1,135 +1,275 @@
 /* Yaxest Games · Oyunlar tablosu sayfası (oyunlar.html) */
 body {
-  margin: 0;
-  background: var(--y-zemin);
-  color: var(--y-yazi);
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
-  line-height: 1.5;
+  --afis-boy: clamp(330px, 34vw, 560px);
 }
-
 .oy {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px 20px;
+  padding: clamp(24px, 3vw, 48px) var(--kenar) 24px;
 }
-
-.oy h1 {
-  font-size: clamp(1.8rem, 5vw, 2.6rem);
-  margin: 8px 0 6px;
-}
-
 .oy-giris {
-  color: var(--y-soluk);
-  max-width: 70ch;
-  margin: 0 0 18px;
+  color: #0a0a0a;
+  font-weight: 600;
+  font-size: 1.1rem;
+  max-width: 62ch;
+  margin: 16px 0 calc(var(--verev) + 64px);
 }
-
-/* ---------- Süzme formu ---------- */
 .oy-suz {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 16px 8px;
+  margin-bottom: 32px;
 }
-
 .oy-alan {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
-
 .oy-alan label {
-  color: var(--y-soluk);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
+  padding-left: 14px;
 }
-
 .oy-suz input,
 .oy-suz select {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--y-radius);
-  border: 1.5px solid var(--y-cizgi);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--y-yazi);
+  min-height: 56px;
+  min-width: 260px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: var(--card);
+  color: var(--ink);
   font: inherit;
+  font-weight: 600;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
 }
-
-.oy-suz select option {
-  color: #111;
-}
-
-.oy-say {
-  margin: 0 0 10px auto;
-  color: var(--y-soluk);
-}
-
-.oy-say output {
-  color: var(--y-sari);
-  font-weight: 800;
-}
-
-/* ---------- Tablo ---------- */
-/* Dar ekranda tablo kendi kutusunda yatay kayar, sayfa taşmaz */
-.oy-kaydir {
-  overflow-x: auto;
-  border: 1px solid var(--y-cizgi);
-  border-radius: var(--y-radius);
-}
-
-.oy-kaydir .ytab {
-  min-width: 720px;
-}
-
-.oy-kaydir caption {
-  padding: 12px 12px 4px;
-}
-
-.ytab thead button {
-  all: unset;
+.oy-suz select {
   cursor: pointer;
 }
-
-.ytab thead button::after {
-  content: " ↕";
-  color: var(--y-soluk);
-  font-size: 0.8em;
+.oy-suz input::placeholder {
+  color: var(--mute);
+  opacity: 1;
 }
-
+.oy-suz input:focus,
+.oy-suz select:focus-visible {
+  background: #fff;
+  color: #0a0a0a;
+}
+.oy-suz select option {
+  background: #fff;
+  color: #0a0a0a;
+}
+.oy-say {
+  margin: 0 0 14px auto;
+  font-weight: 600;
+}
+.oy-say output {
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 2rem;
+  color: var(--vurgu);
+}
+.oy-kaydir {
+  margin-inline: calc(var(--kenar) * -1);
+  overflow: hidden;
+}
+.oy-kaydir:focus-visible {
+  background: none;
+  color: inherit;
+}
+.oy-kaydir caption {
+  padding-inline: var(--kenar);
+}
+.oy-kaydir th:first-child {
+  padding-left: var(--kenar);
+}
+.oy-kaydir td:last-child,
+.oy-kaydir th:last-child {
+  padding-right: var(--kenar);
+}
+.ytab thead button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ytab thead button:hover,
+.ytab thead button:focus-visible {
+  color: var(--vurgu);
+  background: none;
+}
+.ytab th[aria-sort="ascending"] button,
+.ytab th[aria-sort="descending"] button {
+  color: var(--vurgu);
+}
 .ytab th[aria-sort="ascending"] button::after {
   content: " ▲";
-  color: var(--y-sari);
 }
-
 .ytab th[aria-sort="descending"] button::after {
   content: " ▼";
-  color: var(--y-sari);
 }
-
-.ytab tbody th a {
-  color: var(--y-yazi);
-  font-weight: 700;
+#oyt tbody tr {
+  position: relative;
+}
+#oyt tbody th {
+  padding-block: 0;
+}
+#oyt tbody th a {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 84px;
+  color: inherit;
   text-decoration: none;
   white-space: nowrap;
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: clamp(1.6rem, 2.2vw, 2.3rem);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-transform: uppercase;
 }
-
-.ytab tbody th a:hover {
-  color: var(--y-sari);
+/* Bütün satır tıklanır */
+#oyt tbody th a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
-
-.oy-ic {
-  margin-right: 8px;
+#oyt tbody th a:focus-visible {
+  background: none;
+  color: inherit;
 }
-
+#oyt tbody img {
+  flex: none;
+  width: 132px;
+  height: 84px;
+  object-fit: cover;
+  object-position: 50% 45%;
+  clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+  transition: transform 0.4s var(--cik);
+}
+#oyt tbody tr:hover,
+#oyt tbody tr:focus-within {
+  background: var(--vurgu);
+  color: #0a0a0a;
+}
+#oyt tbody tr:hover .oy-acik,
+#oyt tbody tr:focus-within .oy-acik {
+  color: #0a0a0a;
+}
+#oyt tbody tr:hover img,
+#oyt tbody tr:focus-within img {
+  transform: scale(1.12);
+}
 .oy-acik {
-  color: #c9c4ee;
+  color: var(--mute);
   max-width: 46ch;
 }
-
-.oy-kat {
-  margin-top: 36px;
+.rk {
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.6rem;
 }
-
+.oy-kat {
+  margin-top: 96px;
+}
 .oy-kat h2 {
-  margin: 0 0 10px;
+  font-size: clamp(2.4rem, 5vw, 5rem);
+  margin: 0 0 12px;
+}
+.oy-kat .ytab td:first-child,
+.oy-kat .ytab tbody th {
+  font-weight: 800;
+}
+@media (max-width: 800px) {
+  .oy-giris {
+    margin-bottom: 120px;
+  }
+  body {
+    --afis-boy: 430px;
+  }
+  .oy-alan,
+  .oy-suz input,
+  .oy-suz select {
+    width: 100%;
+  }
+  .oy-say {
+    margin: 4px 0 0;
+  }
+  /* Tablo telefonda liste olur */
+  #oyt,
+  #oyt tbody,
+  #oyt tfoot,
+  #oyt tfoot tr,
+  #oyt caption {
+    display: block;
+  }
+  #oyt thead {
+    display: block;
+  }
+  #oyt thead tr {
+    display: flex;
+    gap: 0 18px;
+    padding: 0 var(--kenar);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #oyt thead th {
+    padding: 0;
+  }
+  #oyt thead th:nth-child(4) {
+    display: none;
+  }
+  #oyt tbody tr:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px var(--kenar) 14px calc(var(--kenar) + 118px);
+    min-height: 104px;
+  }
+  #oyt tbody th,
+  #oyt tbody td {
+    padding: 0;
+  }
+  #oyt tbody th a {
+    min-height: 0;
+    font-size: 1.7rem;
+  }
+  #oyt tbody img {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 112px;
+    height: 80px;
+    margin-top: -40px;
+  }
+  #oyt tbody td:nth-of-type(1),
+  #oyt tbody td:nth-of-type(2) {
+    display: none;
+  }
+  #oyt .oy-acik {
+    grid-column: 1 / -1;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #oyt .rk {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1.4rem;
+  }
+  #oyt tfoot th,
+  #oyt tfoot td {
+    display: block;
+    padding: 12px var(--kenar) 0;
+  }
+  .oy-kat .ytab {
+    margin-inline: calc(var(--kenar) * -1);
+    width: calc(100% + var(--kenar) * 2);
+  }
 }

@@ -21,7 +21,6 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Karo", "url": "https://yaxestgames.com/karo/", "description": "Düşen karolara dokun, yanlış şeride basma. Hız artar.", "genre": "Refleks", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -40,6 +39,11 @@ button{font:inherit;font-weight:800;background:#ffd23f;color:#14102b;border:0;bo
 button:focus-visible{outline:3px solid #fff}
 .hid{display:none!important}
 
+</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script>
+<style>
+#big{top:9%!important;color:#0a0a0a!important;text-shadow:0 2px 0 rgba(255,255,255,.7)!important}
 </style></head><body>
 <header><a href="../">← Yaxest Games</a><span class="st"> Rekor <span id="bs">0</span></span></header>
 <div id="wrap"><canvas id="c"></canvas><div id="big">0</div>
@@ -64,11 +68,18 @@ function update(dt){if(state!=='play')return;const v=speed()*dt;for(const r of r
 function tap(px){if(state!=='play')return;const lane=Math.min(3,Math.max(0,Math.floor(px/(W/4))));
   let low=null;for(const r of rows)if(!r.hit&&(!low||r.y>low.y))low=r;if(!low)return;
   if(low.lane===lane){low.hit=1;sc++;hue=(hue+7)%360;$('big').textContent=sc}else{bad=lane;over('Yanlış şerit!')}}
-function render(){x.fillStyle='#14102b';x.fillRect(0,0,W,H);const lw=W/4;
-  for(const r of rows){x.fillStyle=r.hit?'#2b2559':`hsl(${(r.lane*70+hue)%360},80%,58%)`;x.beginPath();x.roundRect(r.lane*lw+4,r.y+4,lw-8,rh-8,12);x.fill()}
-  if(bad>=0&&state==='over'){x.fillStyle='rgba(255,92,138,.5)';x.fillRect(bad*lw,0,lw,H)}
-  x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=2;for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*lw,0);x.lineTo(i*lw,H);x.stroke()}
-  x.fillStyle='#ff5c8a';x.fillRect(0,H-3,W,3)}
+/* ---- görünüm: konser salonu, piyano tuşları ---- */
+OY.sahne((x,W,H)=>{x.fillStyle=OY.lin(x,0,0,0,H,['#4a0a0c','#2a0507','#120203']);x.fillRect(0,0,W,H);for(let X=-40;X<W;X+=74){x.fillStyle=OY.lin(x,X,0,X+74,0,['rgba(0,0,0,.75)','rgba(190,35,30,.75)','rgba(255,90,60,.4)','rgba(110,15,15,.6)','rgba(0,0,0,.75)']);x.fillRect(X,0,74,H*.82)}
+ for(let i=0;i<Math.ceil(W/190);i++){x.fillStyle=OY.lin(x,0,0,0,150,['#7a1210','#b3261c','#4a0808']);x.beginPath();x.moveTo(i*190-10,0);x.lineTo(i*190+200,0);x.quadraticCurveTo(i*190+95,230,i*190-10,0);x.fill();x.fillStyle='#e0a52a';x.beginPath();x.moveTo(i*190,10);x.quadraticCurveTo(i*190+95,226,i*190+190,10);x.quadraticCurveTo(i*190+95,204,i*190,10);x.fill()}
+ x.save();x.beginPath();x.rect(0,H*.82,W,H*.18);x.clip();OY.dose(x,OY.doku('ahsap','#4a2410','#9a5a2a'),0,H*.82,W,H*.18,.9);x.fillStyle=OY.lin(x,0,H*.82,0,H,['rgba(0,0,0,.7)','rgba(0,0,0,.15)']);x.fillRect(0,H*.82,W,H);x.restore();
+ for(const[a,b]of[[.12,.3],[.88,.7]]){x.fillStyle=OY.lin(x,0,0,0,H,['rgba(255,230,170,.4)','rgba(255,220,150,.05)']);OY.yol(x,[W*a-14,0,W*a+14,0,W*b+W*.12,H,W*b-W*.12,H]);x.fill()}},{yan:.25});
+const KR={};
+function karoHaz(){KR.k=W+'|'+H;const lw=W/4,w=lw-8,h=rh-8;KR.zem=OY.tuval(W,H,x=>{for(let i=0;i<4;i++){OY.dose(x,OY.doku('kagit','#f3ecdc','#fbf7ee',3),i*lw,0,lw,H,.9);x.fillStyle=OY.lin(x,i*lw,0,i*lw+lw,0,['rgba(60,40,20,.4)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(60,40,20,.28)']);x.fillRect(i*lw,0,lw,H)}x.fillStyle=OY.lin(x,0,0,0,H*.3,['rgba(40,10,5,.6)','rgba(40,10,5,0)']);x.fillRect(0,0,W,H*.3)});
+ KR.t=['#c2281c','#e89a00','#0f8f6a','#1f5fc4'].map(c=>OY.tuval(w,h+4,x=>{x.fillStyle='rgba(50,30,10,.4)';OY.rr(x,2,6,w-4,h-2,9);x.fill();x.fillStyle=OY.koyu(c,.55);OY.rr(x,0,0,w,h,9);x.fill();x.fillStyle=OY.lin(x,0,0,0,h,[OY.acik(c,.22),c,OY.koyu(c,.22)]);OY.rr(x,0,0,w,h-9,9);x.fill();x.save();OY.rr(x,0,0,w,h-9,9);x.clip();x.fillStyle='rgba(255,255,255,.14)';OY.yol(x,[0,0,w*.62,0,w*.2,h,0,h]);x.fill();x.fillStyle='rgba(255,255,255,.4)';x.fillRect(0,0,w,3);x.fillStyle='rgba(255,255,255,.22)';OY.rr(x,w*.1,h*.06,w*.09,h*.5,w*.05);x.fill();x.restore()}));
+ KR.b=OY.tuval(w,h,x=>{x.fillStyle='rgba(60,40,15,.16)';OY.rr(x,0,0,w,h,9);x.fill();x.fillStyle=OY.lin(x,0,0,0,18,['rgba(60,40,15,.3)','rgba(60,40,15,0)']);OY.rr(x,0,0,w,18,9);x.fill()})}
+function render(){const t=OY.dt(),lw=W/4;if(KR.k!==W+'|'+H)karoHaz();x.drawImage(KR.zem,0,0,W,H);
+  for(const r of rows){if(r.hit){x.drawImage(KR.b,r.lane*lw+4,r.y+4,lw-8,rh-8);if(!r.fx){r.fx=1;OY.sac((r.lane+.5)*lw,r.y+rh*.5,14,{renk:['#ffb400','#fff','#ffdf8a'],hiz:260,yer:500,omur:.55,boy:5,tip:'kare'})}}else x.drawImage(KR.t[r.lane],r.lane*lw+4,r.y+4,lw-8,rh-4)}
+  if(bad>=0&&state==='over'){x.fillStyle='rgba(190,20,10,.5)';x.fillRect(bad*lw,0,lw,H)}OY.parca(x,t)}
 let last=0;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);render()}
 c.addEventListener('pointerdown',e=>{e.preventDefault();const r=c.getBoundingClientRect();tap(e.clientX-r.left)});
 addEventListener('keydown',e=>{const k=['a','s','d','f'].indexOf(e.key.toLowerCase());if(k>=0&&state==='play')tap((k+.5)*W/4);else if(e.key==='Enter'&&state!=='play'&&performance.now()>overAt)start()});

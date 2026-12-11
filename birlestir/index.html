@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet"><title>Yaxest Birleştir: ücretsiz online oyun | Yaxest Games</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Yaxest Birleştir: ücretsiz online oyun | Yaxest Games</title>
 <!--seo-->
 <meta name="description" content="Yaxest Birleştir: Aynı sayıları kaydırıp birleştir ve 2048&#x27;e ulaş. Hemen tarayıcıda ücretsiz oyna, indirme yok. Telefonda da çalışır.">
 <link rel="canonical" href="https://yaxestgames.com/birlestir/">
@@ -17,25 +17,39 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Birleştir", "url": "https://yaxestgames.com/birlestir/", "description": "Aynı sayıları kaydırıp birleştir ve 2048'e ulaş.", "genre": "Bulmaca", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
 <style>*{box-sizing:border-box;margin:0}body{background:#14102b;color:#f6f3ff;font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:12px;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow-x:hidden}header{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header a{color:#a9a3cf;text-decoration:none}h1{font-size:1.4rem;font-weight:800}.stat{color:#ffd23f;font-weight:700}button{font:inherit;font-weight:700;background:#ffd23f;color:#14102b;border:0;border-radius:999px;padding:12px 26px;min-height:44px;cursor:pointer}button:focus-visible{outline:3px solid #fff}p{color:#a9a3cf;font-size:.9rem;text-align:center}</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script>
+<style>
+html body #g{gap:10px!important;padding:12px!important;width:min(calc(100% - 32px),calc(100dvh - 250px))!important;max-width:560px!important;border-radius:0!important;background:var(--br-tahta) center/cover!important}
+html body .t{border-radius:0!important;background:rgba(0,0,0,.32);font:900 clamp(1.3rem,6.5vw,2.6rem) var(--oy-yz)!important;font-stretch:88%!important;color:#3a2410!important;text-shadow:0 1px 0 rgba(255,255,255,.35);background-size:cover!important;animation:brc .16s ease-out}
+.t:empty{animation:none}
+.t[data-v="8"],.t[data-v="16"],.t[data-v="32"],.t[data-v="64"],.t[data-v="128"],.t[data-v="256"],.t[data-v="512"]{color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.t[data-v="1024"],.t[data-v="2048"]{color:#3a2000!important}
+body>p{color:#2a1a0a!important;text-shadow:none!important}
+@keyframes brc{from{transform:scale(.86)}to{transform:none}}
+</style>
 <style>body{touch-action:none}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,calc(100dvh - 240px));min-width:240px;max-width:420px;background:#1f1a42;padding:8px;border-radius:18px;touch-action:none}.t{aspect-ratio:1;border-radius:12px;background:#2b2559;display:grid;place-items:center;font-weight:800;font-size:clamp(1.2rem,6vw,2rem);color:#14102b}#w{color:#ff5c8a;font-weight:800;min-height:1.5em}</style></head><body>
 <header><a href="../">← Yaxest Games</a><h1>🔢 Birleştir</h1><span class="stat">Skor <span id="s">0</span> · Rekor <span id="b">0</span></span></header>
 <div id="g"></div><div id="w"></div><button id="r">Yeni oyun</button>
 <p>Ok tuşları veya kaydırma ile kaydır. Aynı sayılar birleşir. 2048'e ulaş.</p>
 <script>
 const g=document.getElementById('g'),S=document.getElementById('s'),B=document.getElementById('b'),W=document.getElementById('w');
-const col={2:'#ffe9a8',4:'#ffd23f',8:'#ff9f43',16:'#ff7a5c',32:'#ff5c8a',64:'#e04bd0',128:'#b388ff',256:'#6aa8ff',512:'#3ddbb0',1024:'#7ff0c8',2048:'#fff'};
+/* ---- görünüm: ahşap, taş ve altın taşlar ---- */
+OY.sahne((x,W,H,A)=>{OY.dose(x,OY.doku('mermer','#cfc6b6','#ece6da',4),0,0,W,H,1.4);x.fillStyle=OY.rad(x,W/2,H*.45,Math.max(W,H)*.6,['rgba(255,240,210,.2)','rgba(0,0,0,0)','rgba(40,25,10,.45)']);x.fillRect(0,0,W,H)},{yan:0});
+OY.css('br-tahta',OY.tuval(400,400,x=>{OY.dose(x,OY.doku('ceviz'),0,0,400,400,.8);x.fillStyle=OY.lin(x,0,0,400,400,['rgba(255,220,170,.2)','rgba(0,0,0,.3)']);x.fillRect(0,0,400,400)}));
+const col={};[[2,'cam','#d7b07a','#f2d9a8'],[4,'ahsap','#b98548','#e0b070'],[8,'ahsap','#8a5226','#c07a3e'],[16,'ceviz','#5a3216','#8a5226'],[32,'tas','#7d8187','#aeb2b7'],[64,'tas','#4d5157','#7a7f86'],[128,'mermer','#2a6a8a','#5aa0c0'],[256,'mermer','#1f4f8a','#4a7ac8'],[512,'mermer','#6a2a8a','#9a5ac0'],[1024,'metal','#c98a10','#ffd45a'],[2048,'metal','#e0a010','#fff0a0']].forEach(([v,d,a,b],i)=>{col[v]='url('+OY.tuval(120,120,x=>{OY.dose(x,OY.doku(d,a,b,i+2),0,0,120,120,.5);const k=12;x.fillStyle='rgba(255,255,255,.4)';OY.yol(x,[0,0,120,0,120-k,k,k,k]);x.fill();x.fillStyle='rgba(255,255,255,.15)';OY.yol(x,[0,0,k,k,k,120-k,0,120]);x.fill();x.fillStyle='rgba(0,0,0,.2)';OY.yol(x,[120,0,120,120,120-k,120-k,120-k,k]);x.fill();x.fillStyle='rgba(0,0,0,.4)';OY.yol(x,[0,120,k,120-k,120-k,120-k,120,120]);x.fill();if(v>=1024){x.fillStyle='rgba(255,255,255,.5)';OY.yol(x,[20,12,50,12,24,108,0,108]);x.fill()}}).toDataURL()+') center/cover'});
 let m,sc,best=0,over;
 try{best=+localStorage.getItem('yb-best')||0}catch(e){}B.textContent=best;
 function add(){const e=[];m.forEach((r,i)=>r.forEach((v,j)=>v||e.push([i,j])));if(!e.length)return;const [i,j]=e[Math.floor(Math.random()*e.length)];m[i][j]=Math.random()<.9?2:4}
 function init(){m=[0,0,0,0].map(()=>[0,0,0,0]);sc=0;over=false;W.textContent='';add();add();draw()}
-function draw(){g.innerHTML='';m.flat().forEach(v=>{const t=document.createElement('div');t.className='t';if(v){t.textContent=v;t.style.background=col[v]||'#fff'}g.appendChild(t)});S.textContent=sc;
+function draw(){g.innerHTML='';m.flat().forEach(v=>{const t=document.createElement('div');t.className='t';if(v){t.textContent=v;t.style.background=col[v]||col[2048];t.dataset.v=v}g.appendChild(t)});S.textContent=sc;
 if(sc>best){best=sc;B.textContent=best;try{localStorage.setItem('yb-best',best)}catch(e){}}}
 function slide(r){const a=r.filter(v=>v),o=[];for(let i=0;i<a.length;i++){if(a[i]==a[i+1]){o.push(a[i]*2);sc+=a[i]*2;i++}else o.push(a[i])}while(o.length<4)o.push(0);return o}
 function rot(x){return x[0].map((_,i)=>x.map(r=>r[i]).reverse())}
 function move(dir){if(over)return;let x=m;for(let i=0;i<dir;i++)x=rot(x);const n=x.map(slide);let y=n;for(let i=0;i<(4-dir)%4;i++)y=rot(y);
 if(JSON.stringify(y)==JSON.stringify(m))return;m=y;add();draw();
 const can=m.some((r,i)=>r.some((v,j)=>!v||v==r[j+1]||(m[i+1]&&m[i+1][j]==v)));
-if(m.flat().includes(2048)){W.textContent='2048! Kazandın 🎉'}else if(!can){over=true;W.textContent='Oyun bitti'}}
+if(m.flat().includes(2048)){W.textContent='2048! Kazandın'}else if(!can){over=true;W.textContent='Oyun bitti'}}
 // dir = saat yönünde döndürme sayısı: 0 sol, 3 yukarı, 2 sağ, 1 aşağı
 addEventListener('keydown',e=>{const d={arrowleft:0,a:0,arrowup:3,w:3,arrowright:2,d:2,arrowdown:1,s:1}[e.key.toLowerCase()];if(d!==undefined){e.preventDefault();move(d)}});
 let tx,ty;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});

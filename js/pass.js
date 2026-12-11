@@ -3,6 +3,11 @@
   var $ = function (i) {
     return document.getElementById(i);
   };
+  /* Sitede pembe yok: pembe/mor verilen rengi logonun sarısına çevirir */
+  const renk = (c) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(String(c).slice(i, i + 2), 16));
+    return r > g && b > g + 12 ? "#ffb400" : c;
+  };
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -30,7 +35,7 @@
       l +
       '</span><span class="r">+' +
       r.c +
-      ' 🪙</span><span class="i">' +
+      ' <i class="jeton"></i></span><span class="i">' +
       (r.it ? esc(itemName(r.it)) : "") +
       "</span>" +
       btn +
@@ -48,18 +53,16 @@
         L.nn +
         " ligine " +
         (L.next - t) +
-        " 🏆 kaldı</small>"
+        " Kupa kaldı</small>"
       : "<small>En üst lig. Tebrikler!</small>";
     $("lg").innerHTML =
-      '<div class="lg"><span class="ic" style="filter:drop-shadow(0 0 10px ' +
-      L.col +
-      ')">🏆</span><div><small>Lig</small><br><b style="color:' +
-      L.col +
+      '<div class="lg"><div><small>Lig</small><br><b style="color:' +
+      renk(L.col) +
       '">' +
       L.n +
-      "</b> · " +
+      "</b> " +
       t +
-      " 🏆</div></div>" +
+      " Kupa</div></div>" +
       nx +
       '<div class="lgs">' +
       YX.LEAGUES.map(function (x, k) {
@@ -67,10 +70,8 @@
           '<span class="' +
           (k === L.i ? "on" : "") +
           '" style="' +
-          (k === L.i ? "border-color:" + x[2] + ";color:" + x[2] : "") +
+          (k === L.i ? "background:" + renk(x[2]) : "") +
           '">' +
-          x[0] +
-          " " +
           x[1] +
           "</span>"
         );

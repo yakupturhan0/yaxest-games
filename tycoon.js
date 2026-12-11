@@ -90,15 +90,16 @@ function start(C){
   function drawScene(){
     x.save();x.clearRect(0,0,W,H);var env={day:.5+.5*Math.sin(t/25),tot:Math.min(1,Math.log10(1+S.tot)/14)};
     C.bg(x,W,H,t,env,S);
+    if(C.sahne)C.sahne(x,W,H,t,env,S,{slot:slot,pulse:pulse,walkers:walkers,gold:gold,shake:shake});else{
     for(var i=0;i<N;i++){var p=slot(i),n=S.n[i],u=C.units[i],sz=Math.min(44,26+Math.log2(n+1)*3.2)*(1+pulse[i]*.25||1);
       if(n>0){x.font=sz+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';
         var cnt=Math.min(3,Math.ceil(Math.log10(n+1)+.5));for(var c=cnt-1;c>=0;c--){x.globalAlpha=c?.55:1;x.fillText(u.i,p[0]+c*7,p[1]+Math.sin(t*2+i+c)*2-c*5)}x.globalAlpha=1;
         x.font='800 11px system-ui';x.fillStyle='rgba(0,0,0,.55)';var tw=x.measureText(n).width+10;rr(p[0]-tw/2,p[1]+sz*.5+1,tw,15,7);x.fillStyle='#fff';x.fillText(n,p[0],p[1]+sz*.5+9)}
       else if(i===0||S.n[i-1]>0){x.globalAlpha=.22;x.font='30px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(u.i,p[0],p[1]);x.globalAlpha=1}}
-    walkers.forEach(function(w){x.font='22px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w.e,w.x,w.y+Math.abs(Math.sin(t*8+w.ph))*-3)});
-    if(avImg){var by=Math.sin(t*2)*2;x.drawImage(avImg,W-64,H-72+by-shake*4,54,54)}
-    if(gold){var gy=gold.yy,gl=.6+.4*Math.sin(t*8);x.save();x.shadowColor='#ffd23f';x.shadowBlur=18*gl;x.font='34px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(C.gold||'⭐',gold.x,gy);x.restore()}
-    pops.forEach(function(p){x.globalAlpha=Math.max(0,1-p.t/1.1);x.font='800 15px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.strokeText(p.s,p.x,p.y-p.t*40);x.fillStyle='#ffd23f';x.fillText(p.s,p.x,p.y-p.t*40)});x.globalAlpha=1;
+    walkers.forEach(function(w){x.font='22px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w.e,w.x,w.y+Math.abs(Math.sin(t*8+w.ph))*-3)});}
+    if(avImg&&!C.sahne){var by=Math.sin(t*2)*2;x.drawImage(avImg,W-64,H-72+by-shake*4,54,54)}
+    if(gold&&!C.sahne){var gy=gold.yy,gl=.6+.4*Math.sin(t*8);x.save();x.shadowColor='#ffd23f';x.shadowBlur=18*gl;x.font='34px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(C.gold||'⭐',gold.x,gy);x.restore()}
+    pops.forEach(function(p){x.globalAlpha=Math.max(0,1-p.t/1.1);x.font='900 16px "Bricolage Grotesque",system-ui';x.textAlign='center';x.fillStyle='rgba(0,0,0,.7)';x.fillText(p.s,p.x+1,p.y-p.t*40+2);x.fillStyle='#ffd23f';x.fillText(p.s,p.x,p.y-p.t*40)});x.globalAlpha=1;
     x.restore()}
   function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);x.fill()}
   var hudS='';
@@ -111,14 +112,14 @@ function start(C){
   function render(force){var L=$('tl');
     if(tab==='b'){L.innerHTML='<div class="tseg" role="group">'+['1','10','100','max'].map(function(k){return'<button data-m="'+k+'" aria-pressed="'+(String(mode)===k)+'">'+(k==='max'?T('Maks'):'×'+k)+'</button>'}).join('')+'</div><div id="trows"></div>';
       rows=[];var R=$('trows');C.units.forEach(function(u,i){var d=document.createElement('div');d.className='trow';d.dataset.i=i;
-        d.innerHTML='<div class="tic">'+u.i+'</div><div class="tmid"><b></b><small></small></div><button class="tbuy" type="button"></button>';R.appendChild(d);rows.push(d)});updateRows()}
-    else if(tab==='u'){var h='';UPG.forEach(function(u,i){if(S.u[i])return;var cost=u[1]*C.units[0].c;h+='<div class="trow up'+(S.m>=cost?'':' lk')+'" data-u="'+i+'"><div class="tic">'+(u[2]==='tap'?'👆':u[2]==='off'?'🌙':u[2]==='ev'?'⭐':'📈')+'</div><div class="tmid"><b>'+esc(T(u[0]))+'</b><small>'+upDesc(u)+'</small></div><button class="tbuy" type="button"'+(S.m>=cost?'':' disabled')+'>'+fmt(cost)+' '+cur+'</button></div>'});
+        d.innerHTML='<div class="tic">'+(C.ikon?'<img alt="" src="'+C.ikon(i)+'">':u.i)+'</div><div class="tmid"><b></b><small></small></div><button class="tbuy" type="button"></button>';R.appendChild(d);rows.push(d)});updateRows()}
+    else if(tab==='u'){var h='';UPG.forEach(function(u,i){if(S.u[i])return;var cost=u[1]*C.units[0].c;h+='<div class="trow up'+(S.m>=cost?'':' lk')+'" data-u="'+i+'"><div class="tic">'+'<i class="tik tik-'+(u[2]==='tap'?'tap':u[2]==='off'?'off':u[2]==='ev'?'ev':'up')+'"></i>'+'</div><div class="tmid"><b>'+esc(T(u[0]))+'</b><small>'+upDesc(u)+'</small></div><button class="tbuy" type="button"'+(S.m>=cost?'':' disabled')+'>'+fmt(cost)+' '+cur+'</button></div>'});
       var bought=Object.keys(S.u).length;
-      h+='<div class="trow up"><div class="tic">⚡</div><div class="tmid"><b>'+esc(T('Jetonla hızlandır'))+'</b><small>'+esc(T('5 dakika boyunca gelir ×2'))+'</small></div><button class="tbuy" type="button" data-jb="1">🪙 12</button></div>';
+      h+='<div class="trow up"><div class="tic"><i class="tik tik-jb"></i></div><div class="tmid"><b>'+esc(T('Jetonla hızlandır'))+'</b><small>'+esc(T('5 dakika boyunca gelir ×2'))+'</small></div><button class="tbuy" type="button" data-jb="1">🪙 12</button></div>';
       L.innerHTML=h||'<p class="tnote">'+esc(T('Hepsi alındı!'))+'</p>'}
-    else if(tab==='q'){ensureQ();var h2='';S.q.forEach(function(q,i){var ok=q.p>=q.g;h2+='<div class="trow q'+(ok?' ok':'')+'"><div class="tic">'+(q.t==='tap'?'👆':q.t==='buy'?'🛒':'💰')+'</div><div class="tmid"><b>'+esc(qText(q))+'</b><div class="tbar"><i style="width:'+Math.min(100,q.p/q.g*100)+'%"></i></div><small>'+fmt(Math.min(q.p,q.g))+' / '+fmt(q.g)+' · '+esc(T('Ödül'))+': 🪙 '+q.j+' + '+fmt(q.m)+' '+cur+'</small></div><button class="tbuy" type="button" data-q="'+i+'"'+(ok?'':' disabled')+'>'+esc(T('Al'))+'</button></div>'});L.innerHTML=h2}
-    else{var g=ppGain();var h3='<div class="tpr"><div class="tic" style="font-size:2.4rem">✨</div><b>'+esc(T('Yeniden Doğuş'))+'</b><p>'+esc(T('Her şeyi sıfırla, kalıcı ✨ kazan. Her ✨ geliri %7 artırır.'))+'</p><p class="tbig">✨ '+S.pp+' · '+esc(T('Mevcut bonus'))+': +%'+Math.round(S.pp*7)+'</p><button class="tbuy wide" id="tpr" type="button"'+(g<1?' disabled':'')+'>'+(g>=1?esc(T('Yeniden doğ'))+' (+'+g+' ✨)':esc(T('Henüz yeterli değil'))+' · '+fmt(C.P0)+' '+cur)+'</button></div><h3 class="tah">'+esc(T('Başarımlar'))+' '+achCount()+'/'+ACH.length+'</h3><div class="tach">';
-      ACH.forEach(function(a){h3+='<div class="ta'+(S.ach[a[0]]?' on':'')+'">'+(S.ach[a[0]]?'🏆':'🔒')+' '+esc(T(a[1].replace('{0}',fmt(a[2]))))+'</div>'});L.innerHTML=h3+'</div>'}
+    else if(tab==='q'){ensureQ();var h2='';S.q.forEach(function(q,i){var ok=q.p>=q.g;h2+='<div class="trow q'+(ok?' ok':'')+'"><div class="tic">'+'<i class="tik tik-'+(q.t==='tap'?'tap':q.t==='buy'?'buy':'earn')+'"></i>'+'</div><div class="tmid"><b>'+esc(qText(q))+'</b><div class="tbar"><i style="width:'+Math.min(100,q.p/q.g*100)+'%"></i></div><small>'+fmt(Math.min(q.p,q.g))+' / '+fmt(q.g)+' · '+esc(T('Ödül'))+': 🪙 '+q.j+' + '+fmt(q.m)+' '+cur+'</small></div><button class="tbuy" type="button" data-q="'+i+'"'+(ok?'':' disabled')+'>'+esc(T('Al'))+'</button></div>'});L.innerHTML=h2}
+    else{var g=ppGain();var h3='<div class="tpr"><div class="tic"><i class="tik tik-pr"></i></div><b>'+esc(T('Yeniden Doğuş'))+'</b><p>'+esc(T('Her şeyi sıfırla, kalıcı ✨ kazan. Her ✨ geliri %7 artırır.'))+'</p><p class="tbig">✨ '+S.pp+' · '+esc(T('Mevcut bonus'))+': +%'+Math.round(S.pp*7)+'</p><button class="tbuy wide" id="tpr" type="button"'+(g<1?' disabled':'')+'>'+(g>=1?esc(T('Yeniden doğ'))+' (+'+g+' ✨)':esc(T('Henüz yeterli değil'))+' · '+fmt(C.P0)+' '+cur)+'</button></div><h3 class="tah">'+esc(T('Başarımlar'))+' '+achCount()+'/'+ACH.length+'</h3><div class="tach">';
+      ACH.forEach(function(a){h3+='<div class="ta'+(S.ach[a[0]]?' on':'')+'">'+'<i class="tik tik-'+(S.ach[a[0]]?'ach':'lock')+'"></i>'+esc(T(a[1].replace('{0}',fmt(a[2]))))+'</div>'});L.innerHTML=h3+'</div>'}
     document.querySelectorAll('.ttabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===tab)})}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function upDesc(u){return u[2]==='all'?T('Tüm gelir')+' ×'+u[3]:u[2]==='tap'?T('Dokunma geliri')+' ×'+u[3]:u[2]==='off'?T('Çevrimdışı depo')+' ×'+u[3]:T('Altın fırsatlar daha sık')}
@@ -130,10 +131,10 @@ function start(C){
       d.hidden=!show&&i>firstLock;d.classList.toggle('lk',!show);
       var nm=d.querySelector('b'),sm=d.querySelector('small'),bt=d.querySelector('button');
       var inc=C.units[i].r*msMult(owned)*glob(),nx=nextMs(owned);
-      if(!show){nm.textContent='???';sm.textContent=T('Önceki binayı geliştir');bt.textContent='🔒';bt.disabled=true;continue}
+      if(!show){nm.textContent='???';sm.textContent=T('Önceki binayı geliştir');bt.textContent='';bt.className='tbuy kilit';bt.disabled=true;continue}
       nm.textContent=T(u.n)+(owned?' · '+owned:'');
       sm.textContent=fmt(inc)+' '+cur+'/'+T('sn')+(owned?' '+T('her biri')+'':'')+(nx?' · '+T('Sonraki ×2')+': '+nx:'');
-      var txt=(mode==='max'?'×'+k+' ':'')+fmt(cost)+' '+cur;if(bt.textContent!==txt)bt.textContent=txt;bt.disabled=!ok;d.classList.toggle('can',ok)}}
+      bt.className='tbuy';var txt=(mode==='max'?'×'+k+' ':'')+fmt(cost)+' '+cur;if(bt.textContent!==txt)bt.textContent=txt;bt.disabled=!ok;d.classList.toggle('can',ok)}}
 
   /* ---- sayfa ---- */
   var CSS='#tc{max-width:520px;margin:0 auto;padding:0 12px 90px;color:var(--ink,#f6f3ff);font-family:"Bricolage Grotesque",system-ui,sans-serif}#tc *{box-sizing:border-box}#tc button{font:inherit;cursor:pointer}'+
@@ -173,7 +174,7 @@ function start(C){
     document.addEventListener('visibilitychange',function(){if(document.hidden)save()});addEventListener('pagehide',save);
     // çevrimdışı kazanç
     var away=(Date.now()-S.last)/1000;if(away>60&&ips()>0){var cap=offCap(),dt=Math.min(away,cap),g=ips()*dt*.5;earn(g);var w=document.createElement('div');w.id='twb';
-      w.innerHTML='<div class="bx"><div style="font-size:2.4rem">🌙</div><b>'+esc(T('Tekrar hoş geldin!'))+'</b><div>'+esc(T('Sen yokken kazandığın'))+' ('+fmtT(dt)+')</div><b>+'+fmt(g)+' '+cur+'</b><button class="tbuy wide" id="twk" type="button">'+esc(T('Topla'))+'</button></div>';document.body.appendChild(w);$('twk').onclick=function(){w.remove()}}
+      w.innerHTML='<div class="bx"><div><i class="tik tik-off" style="width:64px;height:64px"></i></div><b>'+esc(T('Tekrar hoş geldin!'))+'</b><div>'+esc(T('Sen yokken kazandığın'))+' ('+fmtT(dt)+')</div><b>+'+fmt(g)+' '+cur+'</b><button class="tbuy wide" id="twk" type="button">'+esc(T('Topla'))+'</button></div>';document.body.appendChild(w);$('twk').onclick=function(){w.remove()}}
     requestAnimationFrame(frame)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
   window.YXTycoonState=function(){return S};

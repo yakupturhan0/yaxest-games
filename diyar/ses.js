@@ -79,8 +79,8 @@ function btn(){var bar=$('dkbar');if(!bar){return setTimeout(btn,800)}if($('dkse
   function show(){b.textContent=ICON[mode];b.title=TITLE[mode];b.setAttribute('aria-label',TITLE[mode])}show();
   b.onclick=function(e){e.stopPropagation();mode=(mode+1)%3;try{localStorage.setItem('yd-ses',mode)}catch(x){}show();unlock();if(AC){if(AC.state==='suspended')AC.resume();SFX.gain.value=mode?.55:0;MUS.gain.value=mode>1?.22:0;mT=0}if(mode)sfx('click',0);var G=window.__yd&&window.__yd.say;if(G)G(TITLE[mode],'x')};
   bar.appendChild(b)}
-setInterval(function(){try{watch()}catch(e){}},50);setInterval(musTick,250);
+setInterval(function(){try{watch()}catch(e){}try{if(AC&&window.YAY){var v=YAY.v;MG.gain.value=.9*v.sA/10;SFX.gain.value=mode?.55*v.sE/7:0;MUS.gain.value=mode>1?.22*v.sM/5:0}}catch(e){}},50);setInterval(musTick,250);
 document.addEventListener('visibilitychange',function(){if(AC){if(document.hidden)AC.suspend();else AC.resume();mT=0}});
 btn();logWatch();
-window.YSes={sfx:sfx,mode:function(){return mode}};
+window.YSes={set:function(m){mode=m;try{localStorage.setItem('yd-ses',m)}catch(e){}mT=0;var b=$('dkses');if(b){b.textContent=ICON[m];b.title=TITLE[m]}},sfx:sfx,mode:function(){return mode}};
 })();

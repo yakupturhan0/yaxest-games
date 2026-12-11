@@ -1,40 +1,46 @@
-/* Yaxest Games · metin sayfaları (Gizlilik, Hesap silme, Teşekkürler) */
-body {
-  background: var(--y-zemin2);
-  color: var(--y-yazi);
-  font-family: system-ui, sans-serif;
-  line-height: 1.65;
-  margin: 0;
-}
-
+/* Yaxest Games · metin sayfaları (Koşullar, Gizlilik, Hesap silme, Teşekkürler) */
 .belge {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 20px;
+  padding: clamp(28px, 4vw, 64px) var(--kenar) 24px;
 }
-
-.belge a {
-  color: var(--y-sari);
-}
-
 .belge h1 {
-  margin-bottom: 4px;
+  font-size: clamp(3.4rem, 9vw, 9rem);
+  margin-bottom: calc(var(--verev) + 56px);
+  min-height: 1.96em;
 }
-
+.belge > :not(h1) {
+  max-width: 68ch;
+}
 .belge h2 {
-  margin-top: 28px;
-  font-size: 1.2rem;
+  margin: 1.9em 0 0.5em;
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  color: var(--vurgu);
 }
-
 .belge p,
 .belge li {
-  color: #c9c4ee;
+  color: #e6e6e6;
+  margin: 0 0 0.8em;
 }
-
-/* Teşekkürler sayfası: içerik ekranın ortasında */
-.belge-orta {
-  min-height: 60vh;
-  display: grid;
-  place-content: center;
-  text-align: center;
+.belge ul,
+.belge ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.belge li::marker {
+  color: var(--vurgu);
+}
+.belge a:not(.btn) {
+  color: var(--vurgu);
+  font-weight: 700;
+  text-decoration: none;
+}
+.belge a:not(.btn):hover,
+.belge a:not(.btn):focus-visible {
+  background: var(--vurgu);
+  color: #0a0a0a;
+}
+@media (max-width: 720px) {
+  .belge h1 {
+    font-size: 15.5vw;
+    margin-bottom: 88px;
+  }
 }

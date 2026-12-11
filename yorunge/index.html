@@ -21,7 +21,6 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Yörünge", "url": "https://yaxestgames.com/yorunge/", "description": "Gezegenlerin yörüngesinde dön, doğru anda dokun ve bir sonrakine fırla. Yıldızları topla, uzaya savrulma.", "genre": "Refleks", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -40,7 +39,9 @@ button{font:inherit;font-weight:800;background:#ffd23f;color:#14102b;border:0;bo
 button:focus-visible{outline:3px solid #fff}
 .hid{display:none!important}
 
-</style></head><body>
+</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script></head><body>
 <header><a href="../">← Yaxest Games</a><span class="st"> Rekor <span id="bs">0</span></span></header>
 <div id="wrap"><canvas id="c"></canvas><div id="big">0</div>
 <div id="ov"><h2 id="ot">Yaxest Yörünge</h2><p id="op"><b>Dokun</b> (veya Boşluk) ve yörüngeden fırla.<br>Bir sonraki gezegenin halkasına gir, yıldızları topla. Uzaya savrulma!</p><button id="go">Başla</button></div></div>
@@ -91,23 +92,27 @@ function update(dt){t+=dt;for(const q of pulses)q.age+=dt;pulses=pulses.filter(q
   for(const m of MN)if(Math.hypot(ship.x-m.x,ship.y-m.y)<m.r+5)return over();
   const tg=ship.y-Hw*.62;if(tg<camY)camY+=(tg-camY)*Math.min(1,dt*3.2);
   if(ship.y>camY+Hw+20||ship.x<-25||ship.x>GW+25||flyT>3.2)over()}
-function render(){
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c0830');g.addColorStop(.6,'#1b1048');g.addColorStop(1,'#2a1458');x.fillStyle=g;x.fillRect(0,0,W,H);
-  for(const q of stars){const yy=((q.y*Hw-camY*q.z*.5)%Hw+Hw)%Hw;x.fillStyle='rgba(255,255,255,'+(.25+q.z*.5)+')';x.beginPath();x.arc(q.x*s,yy*s,q.r*s*.7,0,7);x.fill()}
+/* ---- görünüm: gezegenler, roket, göktaşları ---- */
+OY.sahne((x,W,H)=>{x.fillStyle=OY.lin(x,0,0,W*.4,H,['#02030a','#0a1226','#1a1226']);x.fillRect(0,0,W,H);const n=OY.gurultu(256,3,3,6,41);const c=OY.pikselle(256,(X,Y)=>{const b=Math.abs((X-Y)/256)*1.5,v=Math.max(0,n[Y*256+X]-.3-b*.3)*2.2;return[60+v*160,70+v*110,110+v*70,Math.min(200,v*220)]});const mm=Math.max(W,H);x.drawImage(c,0,0,mm,mm);OY.yildizlar(x,W,H,300,8)},{yan:.4});
+const YR={t:[]};
+[['su','#0d4f86','#3aa0d8'],['lav','#4a1408','#ff8a1f'],['kum','#b07b34','#f0cd84'],['mermer','#5c4a8f','#a594d6'],['cim','#1f6a3a','#7fc46a'],['tas','#8a4a26','#d98a4f']].forEach((d,i)=>{YR.t[i]=OY.tuval(132,100,x=>{x.translate(66,50);const R=30,c=OY.kar(d[1],d[2],.6);x.fillStyle=OY.rad(x,0,0,48,[OY.alfa(c,.7),OY.alfa(c,.5),OY.alfa(c,.12),OY.alfa(c,0)]);x.fillRect(-50,-50,100,100);const hk=on=>{x.save();x.rotate(-.35);x.beginPath();x.ellipse(0,0,54,14,0,on?0:Math.PI,on?Math.PI:6.283);x.lineWidth=6;x.strokeStyle='rgba(240,220,180,.75)';x.stroke();x.lineWidth=2;x.strokeStyle='rgba(120,90,50,.7)';x.stroke();x.restore()};if(i===2||i===3)hk(0);x.save();x.beginPath();x.arc(0,0,R,0,7);x.clip();OY.dose(x,OY.doku(d[0],d[1],d[2],i+3),-R,-R,2*R,2*R,.3);if(i===2||i===5){for(let k=0;k<7;k++){x.fillStyle=k%2?'rgba(90,40,10,.3)':'rgba(255,240,210,.25)';x.fillRect(-R,-R+k*9,2*R,4+k%3*2)}}if(i===0){x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(0,-R,R*.6,6,0,0,7);x.ellipse(0,R,R*.5,5,0,0,7);x.fill()}x.fillStyle=OY.rad(x,0,0,R*1.15,['rgba(255,255,255,.35)','rgba(255,255,255,0)','rgba(0,0,10,.35)','rgba(0,0,10,.88)'],-R*.42,-R*.45);x.fillRect(-R,-R,2*R,2*R);x.restore();if(i===2||i===3)hk(1)},3)});
+YR.gem=OY.tuval(40,30,x=>{x.translate(18,15);x.fillStyle='#c22a18';OY.yol(x,[-10,-4,-15,-11,-4,-6]);x.fill();OY.yol(x,[-10,4,-15,11,-4,6]);x.fill();x.fillStyle=OY.lin(x,0,-7,0,7,['#fff','#e2e7ec','#8f9aa6']);x.beginPath();x.moveTo(17,0);x.quadraticCurveTo(8,-8,-10,-6);x.lineTo(-10,6);x.quadraticCurveTo(8,8,17,0);x.fill();x.fillStyle='#c22a18';x.beginPath();x.moveTo(17,0);x.quadraticCurveTo(13,-4,9,-5.2);x.lineTo(9,5.2);x.quadraticCurveTo(13,4,17,0);x.fill();x.fillStyle='#17384f';x.beginPath();x.arc(3,0,3.6,0,7);x.fill();x.fillStyle='#8fdcff';x.beginPath();x.arc(2.500,-.8,2,0,7);x.fill();x.fillStyle='#4a525a';x.fillRect(-13,-4,3,8)},3);
+YR.tas=OY.tuval(44,44,x=>{x.translate(22,22);x.fillStyle=OY.rad(x,0,0,22,['rgba(255,60,20,.75)','rgba(255,60,20,.3)','rgba(255,60,20,0)']);x.fillRect(-22,-22,44,44);const r=OY.rng(7),P=[];for(let i=0;i<11;i++){const a=i/11*6.283,q=9+r()*3.500;P.push(Math.cos(a)*q,Math.sin(a)*q)}OY.yol(x,P);OY.dolDoku(x,OY.doku('tas','#3a2a24','#7d6456'),-12,-12,24,24,.2);x.fillStyle=OY.lin(x,-9,-9,9,9,['rgba(255,220,180,.35)','rgba(0,0,0,.6)']);OY.yol(x,P);x.fill();x.fillStyle='rgba(0,0,0,.45)';for(const[a,b,c]of[[-3,-2,2.6],[4,3,2],[2,-5,1.6]]){x.beginPath();x.arc(a,b,c,0,7);x.fill()}},3);
+YR.yil=OY.yildiz(9);
+function render(){const t2=OY.dt();x.clearRect(0,0,W,H);
+  for(const q of stars){const yy=((q.y*Hw-camY*q.z*.5)%Hw+Hw)%Hw;x.fillStyle='rgba(255,255,255,'+(.25+q.z*.5)+')';x.fillRect(q.x*s,yy*s,q.r*s*1.2,q.r*s*1.2)}
   x.save();x.scale(s,s);x.translate(0,-camY);
   for(const p of P){if(p.y<camY-90||p.y>camY+Hw+90)continue;const cur=ship&&ship.orb===p.idx&&state==='play';
-    x.strokeStyle=cur?p.col:'rgba(255,255,255,.2)';x.globalAlpha=cur?.9:1;x.lineWidth=cur?2.5:1.5;x.setLineDash(cur?[]:[5,6]);x.beginPath();x.arc(p.x,p.y,p.R,0,7);x.stroke();x.setLineDash([]);x.globalAlpha=1;
-    const gr=x.createRadialGradient(p.x,p.y,p.r*.2,p.x,p.y,p.r*2.6);gr.addColorStop(0,p.col+'aa');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,p.r*2.6,0,7);x.fill();
-    x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.35,0,7);x.fill()}
-  for(const o of ST){if(o.got)continue;x.save();x.translate(o.x,o.y);x.rotate(t*1.5);x.fillStyle='#ffd23f';x.shadowColor='#ffd23f';x.shadowBlur=8;x.beginPath();for(let i=0;i<8;i++){const rr=i%2?3.4:8,an=i*Math.PI/4;x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}x.fill();x.restore()}
-  for(const m of MN){x.save();x.translate(m.x,m.y);x.rotate(t*.8);x.fillStyle='#ff3d6b';x.shadowColor='#ff3d6b';x.shadowBlur=10;x.beginPath();for(let i=0;i<12;i++){const rr=i%2?m.r*.6:m.r*1.25,an=i*Math.PI/6;x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}x.fill();x.restore()}
-  for(const q of pulses){x.strokeStyle=q.col;x.globalAlpha=Math.max(0,1-q.age/.6);x.lineWidth=2;x.beginPath();x.arc(q.x,q.y,8+q.age*90,0,7);x.stroke();x.globalAlpha=1}
-  if(ship&&state!=='menu'){
-    for(const q of trail){if(q.a<=0)continue;x.globalAlpha=q.a*.5;x.fillStyle='#3df0ff';x.beginPath();x.arc(q.x,q.y,3.5*q.a+1,0,7);x.fill()}x.globalAlpha=1;
+    const n=Math.round(p.R*.42),d=t*.25;x.fillStyle=cur?'#ffb400':'rgba(255,255,255,.4)';x.beginPath();for(let i=0;i<n;i++){const a=i/n*6.283+d,X=p.x+Math.cos(a)*p.R,Y=p.y+Math.sin(a)*p.R;x.moveTo(X+1.6,Y);x.arc(X,Y,cur?1.9:1.3,0,7)}x.fill();
+    const k=p.r/30,im=YR.t[p.idx%6];x.drawImage(im,p.x-66*k,p.y-50*k,132*k,100*k)}
+  for(const o of ST){if(!o.got){const y=o.y;OY.koy(x,YR.yil,o.x,y,Math.sin(t*2+o.x)*.3)}else if(!o.fx){o.fx=1;OY.sac(o.x,o.y,10,{renk:['#ffd45a','#fff'],hiz:130,yer:0,omur:.5,boy:3,tip:'isik'})}}
+  for(const m of MN)OY.koy(x,YR.tas,m.x,m.y,t*.8+m.x);
+  for(const q of pulses){const r=8+q.age*90,g=OY.isik(60,q.col==='#fff'?'#ffffff':'#ffb400',.6);x.globalAlpha=Math.max(0,1-q.age/.6);x.drawImage(g,q.x-r,q.y-r,2*r,2*r);x.globalAlpha=1}
+  if(ship&&state!=='menu'){x.globalCompositeOperation='lighter';const al=OY.isik(24,'#ff9a2a',.8);for(const q of trail){if(q.a<=0)continue;x.globalAlpha=q.a*.6;const r=3+5*q.a;x.drawImage(al,q.x-r,q.y-r,2*r,2*r)}x.globalAlpha=1;x.globalCompositeOperation='source-over';
     const ang=ship.orb>=0?ship.a+ship.dir*Math.PI/2:Math.atan2(ship.vy,ship.vx);
-    if(ship.orb>=0&&state==='play'){x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.5;x.setLineDash([4,6]);x.beginPath();x.moveTo(ship.x,ship.y);x.lineTo(ship.x+Math.cos(ang)*90,ship.y+Math.sin(ang)*90);x.stroke();x.setLineDash([])}
-    x.save();x.translate(ship.x,ship.y);x.rotate(ang);x.shadowColor='#3df0ff';x.shadowBlur=12;x.fillStyle='#fff';x.beginPath();x.moveTo(9,0);x.lineTo(-6,-6);x.lineTo(-3,0);x.lineTo(-6,6);x.closePath();x.fill();x.restore()}
-  x.restore()}
+    if(ship.orb>=0&&state==='play'){x.fillStyle='#fff';for(let k=20;k<92;k+=11){x.globalAlpha=1-k/100;x.beginPath();x.arc(ship.x+Math.cos(ang)*k,ship.y+Math.sin(ang)*k,1.7,0,7);x.fill()}x.globalAlpha=1}
+    if(state==='play'||ship.y<camY+Hw)OY.koy(x,YR.gem,ship.x,ship.y,ang,.82)}
+  OY.parca(x,t2);x.restore()}
 let last=0;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(state==='menu'){t+=dt}update(dt);render()}
 c.addEventListener('pointerdown',e=>{e.preventDefault();release()});
 addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(state==='play')release();else if(performance.now()>overAt)start()}else if(e.key==='Enter'&&state!=='play'&&performance.now()>overAt)start()});

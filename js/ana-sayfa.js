@@ -63,13 +63,59 @@ const lvOf = (id) => {
   }
   return l;
 };
+const ad = (g) => (window.YT ? YT(g.n) : g.n).replace("Yaxest ", "");
+const acik = (g) => (window.YT ? YT(g.d) : g.d).replace(/"/g, "&quot;");
+const tr = (x) => (window.YT ? YT(x) : x);
+/* Oyun afişi: üstte oyundan kare, altta oyunun kendi renginde verev taban. Üzerine gelince taban afişi kaplar. */
 const card = (g) => {
   const b = bestOf(g),
     lv = lvOf(g.id),
-    sn = seenSet.has(g.id),
-    nm = (window.YT ? YT(g.n) : g.n).replace("Yaxest ", "");
-  return `<li><a class="gc" style="--c:${g.c}" href="${g.id}/" title="${(window.YT ? YT(g.d) : g.d).replace(/"/g, "&quot;")}"><span class="gi" aria-hidden="true">${g.i}</span><span class="gt"><b>${nm}</b><small>${window.YT ? YT(g.k) : g.k}</small></span><span class="gx">${lv ? `<span class="glv">Sv ${lv}</span>` : ""}${b ? `<span class="gb">🏆 ${b}</span>` : ""}</span></a></li>`;
+    not = [lv ? "Sv " + lv : "", b ? tr("Rekor") + " " + b : ""].filter(Boolean).join(", ");
+  return `<li><a class="gc" href="${g.id}/" aria-label="${ad(g)}. ${acik(g)}"><img src="img/afis/${g.id}.webp" alt="" width="420" height="560" loading="lazy" decoding="async"><span class="gt"><b>${ad(g)}</b><small>${not || tr(g.k)}</small><span class="gd">${acik(g)}</span><i>${tr("Oyna")}</i></span></a></li>`;
 };
+/* Raflar: yatay kayan sıralar. Tek oyunluk Giydirme, Tycoon rafına katılır. */
+const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 9 8-9 8z"/></svg>';
+const RAF = [
+  ["Tycoon ve giydirme", ["Giydirme", "Tycoon"]],
+  ["Refleks", ["Refleks"]],
+  ["Masa", ["Masa"]],
+  ["Arcade", ["Arcade"]],
+  ["Bulmaca", ["Bulmaca"]],
+];
+for (const g of GAMES) if (!RAF.some((r) => r[1].includes(g.k))) RAF.push([g.k, [g.k]]);
+function raflar() {
+  $("raflar").innerHTML = RAF.map(([t, ks], i) => {
+    const l = GAMES.filter((g) => ks.includes(g.k));
+    if (!l.length) return "";
+    return `<section class="raf${l.length < 5 ? " genis" : ""}" aria-labelledby="raf${i}"><div class="raf-b"><h2 id="raf${i}">${tr(t)}</h2></div><div class="raf-k"><button class="raf-o geri" type="button" aria-label="${tr("Önceki")}" hidden>${OK}</button><ul class="serit">${l.map(card).join("")}</ul><button class="raf-o ileri" type="button" aria-label="${tr("Sonraki")}" hidden>${OK}</button></div></section>`;
+  }).join("");
+}
+function rafOk(u) {
+  const k = u.parentElement;
+  if (!k.classList.contains("raf-k")) return;
+  k.querySelector(".geri").hidden = u.scrollLeft < 8;
+  k.querySelector(".ileri").hidden = u.scrollLeft > u.scrollWidth - u.clientWidth - 8;
+}
+const rafOkHepsi = () => document.querySelectorAll(".raf-k > .serit").forEach(rafOk);
+$("raflar").addEventListener("scroll", (e) => rafOk(e.target), { capture: true, passive: true });
+$("raflar").addEventListener("click", (e) => {
+  const b = e.target.closest(".raf-o");
+  if (!b) return;
+  const u = b.parentElement.querySelector(".serit");
+  u.scrollBy({ left: u.clientWidth * 0.8 * (b.classList.contains("geri") ? -1 : 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+addEventListener("resize", rafOkHepsi);
+/* Devam et: bu cihazda son açılan oyunlar */
+function devam() {
+  const l = seen().map((id) => byId[id]).filter(Boolean).slice(0, 10);
+  $("devam").hidden = !l.length;
+  $("devam-l").innerHTML = l
+    .map((g) => {
+      const b = bestOf(g);
+      return `<li><a class="dk" href="${g.id}/"><img src="img/afis/${g.id}.webp" alt="" width="420" height="560" loading="lazy" decoding="async"><span><b>${ad(g)}</b>${b ? `<small>${tr("Rekor")} ${b}</small>` : ""}</span></a></li>`;
+    })
+    .join("");
+}
 let seenSet = new Set();
 function calcSeen() {
   seenSet = new Set(seen());
@@ -85,9 +131,18 @@ function draw() {
         .toLocaleLowerCase("tr")
         .includes(q),
   );
-  $("grid").innerHTML = l.length
+  // Süzme yokken raflar, süzünce ızgara görünür
+  const suz = cat !== "Hepsi" || q !== "";
+  $("raflar").hidden = suz;
+  $("grid").hidden = !suz;
+  if (!suz) {
+    raflar();
+    rafOkHepsi();
+  }
+  $("grid").innerHTML = !suz ? "" : l.length
     ? l.map(card).join("")
     : '<li class="empty">Eşleşen oyun yok. Başka bir kelime dene.</li>';
+  dispatchEvent(new Event("yx-grid"));
   panels();
 }
 function panels() {
@@ -103,7 +158,7 @@ function panels() {
   let bi = 0;
   for (let i = 0; i < lv.length; i++) if (n >= lv[i][0]) bi = i;
   $("pn").textContent = n;
-  $("pg").style.strokeDashoffset = 264 * (1 - n / T);
+  $("pt").textContent = "/" + T;
   const nx = lv[bi + 1];
   $("pb").innerHTML =
     "<span>" +
@@ -112,7 +167,7 @@ function panels() {
     (nx ? nx[0] - n + " oyun daha, " + nx[1] + " olursun" : "Hepsini keşfettin!") +
     "</small>";
   $("stamps").innerHTML = GAMES.map(
-    (g) => `<span class="${seenSet.has(g.id) ? "on" : ""}" style="--c:${g.c}" title="${g.n}">${g.i}</span>`,
+    (g) => `<span class="${seenSet.has(g.id) ? "on" : ""}" title="${g.n}"></span>`,
   ).join("");
   const rc = seen()
     .map((id) => byId[id])
@@ -122,7 +177,7 @@ function panels() {
     ? rc
         .map(
           (g) =>
-            `<li><a href="${g.id}/"><i>${g.i}</i><span>${(window.YT ? YT(g.n) : g.n).replace("Yaxest ", "")}</span><b>${bestOf(g)}</b></a></li>`,
+            `<li><a href="${g.id}/"><img src="img/afis/${g.id}.webp" alt="" width="420" height="560" loading="lazy"><span>${(window.YT ? YT(g.n) : g.n).replace("Yaxest ", "")}</span><b>${bestOf(g)}</b></a></li>`,
         )
         .join("")
     : '<li class="none">Henüz rekor yok. İlk oyununu oyna!</li>';
@@ -139,15 +194,8 @@ $("rnd").onclick = () => go(GAMES[Math.floor(Math.random() * GAMES.length)].id);
 if (window.YI18N) {
   $("langslot").appendChild(YI18N.select());
   addEventListener("ylang", draw);
+  addEventListener("ylang", devam);
 }
-$("mq").innerHTML = [0, 1]
-  .map(() =>
-    GAMES.map(
-      (g) =>
-        `<span style="--c:${g.c}"><b>${g.i}</b>${(window.YT ? YT(g.n) : g.n).replace("Yaxest ", "")}</span>`,
-    ).join(""),
-  )
-  .join("");
 (function () {
   try {
     var a = JSON.parse(ls("yx-days", "[]")),
@@ -166,12 +214,19 @@ $("mq").innerHTML = [0, 1]
     $("streak").textContent = n;
     $("dname").textContent = g.n;
     $("ddesc").textContent = g.d;
-    $("dico").textContent = g.i;
+    $("dico").style.backgroundImage = `url(img/afis/${g.id}.webp)`;
     $("dgame").href = g.id + "/";
-    $("dgame").style.setProperty("--c", g.c);
   } catch (e) {}
 })();
 draw();
+devam();
+// Geri tuşuyla dönünce son açılan oyun rafa eklenmiş olsun
+addEventListener("pageshow", (e) => {
+  if (e.persisted) {
+    draw();
+    devam();
+  }
+});
 /* Diyar Gazetesi: oyundaki gazete.js'den okunur (her güncellemede kendiliğinden yenilenir) */
 const esc = (t) =>
   String(t == null ? "" : t).replace(
@@ -190,22 +245,27 @@ const esc = (t) =>
   }
   $("hlive").textContent = H[0].h;
   $("gzno").textContent = "Sayı " + Z.sayi + ", " + H[0].d;
-  $("gzlead").innerHTML =
-    '<span class="k">' + esc(H[0].k) + "</span><h3>" + esc(H[0].h) + "</h3><p>" + esc(H[0].s) + "</p>";
-  $("gzcols").innerHTML = H.slice(1, 4)
-    .map(
-      (n) =>
-        '<article><span class="k">' +
-        esc(n.k) +
-        "</span><h4>" +
-        esc(n.h) +
-        "</h4><p>" +
-        esc(n.s) +
-        "</p><time>" +
-        esc(n.d) +
-        "</time></article>",
-    )
-    .join("");
+  // Haberin konusuna göre oyundan bir kare; aynı kare art arda gelmez
+  const KARE = [
+    [/ork/i, "img/afis/s-diyar-ork.webp"],
+    [/esthar/i, "img/afis/s-kapi.webp"],
+    [/zindan|canavar/i, "img/afis/s-golem.webp"],
+    [/balık|gölet/i, "img/afis/s-sahne.webp"],
+    [/kasaba|kapı/i, "img/afis/s-diyar-kasaba.webp"],
+  ];
+  const YEDEK = ["img/afis/s-orman.webp", "img/afis/s-kent.webp", "img/afis/s-kasaba2.webp", "img/afis/s-sahne.webp"];
+  const kullanilan = new Set();
+  const kare = (n) => {
+    const m = KARE.find((k) => k[0].test(n.h) && !kullanilan.has(k[1]));
+    const u = m ? m[1] : YEDEK.find((x) => !kullanilan.has(x)) || YEDEK[0];
+    kullanilan.add(u);
+    return u;
+  };
+  const haber = (n, buyuk) =>
+    '<a class="' + (buyuk ? "hb-l" : "hb-k") + '" href="diyar/"><span class="hb-g"><img src="' + kare(n) + '" alt="" loading="lazy" width="1200" height="675"></span><span class="hb-y"><em>' +
+    esc(n.k) + "</em><b>" + esc(n.h) + "</b>" + (buyuk ? "<span>" + esc(n.s) + "</span>" : "") + "<time>" + esc(n.d) + "</time></span></a>";
+  $("gzlead").innerHTML = haber(H[0], true);
+  $("gzcols").innerHTML = H.slice(1, 5).map((n) => haber(n, false)).join("");
 })();
 /* Yapım aşamasında: projeler.js */
 (function () {
@@ -237,17 +297,15 @@ const esc = (t) =>
             '" aria-pressed="' +
             on +
             '">' +
-            (on ? T("✓ Takiptesin") : T("🔔 Çıkınca haber ver")) +
+            (on ? T("Takiptesin") : T("Çıkınca haber ver")) +
             "</button>" +
             (on
               ? '<p class="fnote">' + T("Yayına çıktığında bu sitede seni bir duyuru karşılayacak.") + "</p>"
               : "");
       return (
         '<article class="pj" style="--c:' +
-        esc(p.renk || "#ffd23f") +
-        '"><div class="pjh"><span class="pji" aria-hidden="true">' +
-        esc(p.ikon || "✨") +
-        "</span><div><h3>" +
+        esc(p.renk || "#ffb400") +
+        '"><div class="pjh"><div><h3>' +
         esc(p.ad) +
         '</h3><p class="pjt">' +
         esc(p.durum || "") +
@@ -300,7 +358,7 @@ const esc = (t) =>
     t.className = "ftoast";
     t.setAttribute("role", "status");
     t.innerHTML =
-      "<span>🎉 <b>" +
+      "<span><b>" +
       esc(nw.ad) +
       "</b> " +
       T("yayında! Takip ettiğin proje çıktı.") +

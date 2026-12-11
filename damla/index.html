@@ -20,7 +20,6 @@
 <meta name="twitter:image" content="https://yaxestgames.com/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Damla", "url": "https://yaxestgames.com/damla/", "description": "Aynı boydaki damlaları birleştir, büyüt. Kap taşmasın.", "genre": "Bulmaca", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -38,17 +37,33 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;font-weight:800;background:#ffd23f;color:#14102b;border:0;border-radius:999px;padding:14px 34px;min-height:48px;cursor:pointer;font-size:1.1rem}
 button:focus-visible{outline:3px solid #fff}
 .hid{display:none!important}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script></head><body>
 <header><a href="../">← Yaxest Games</a><span class="st"> Rekor <span id="bs">0</span></span></header>
 <div id="wrap"><canvas id="c"></canvas><div id="big">0</div>
 <div id="ov"><h2 id="ot">Yaxest Damla</h2><p id="op"><b>Sürükle</b> ve bırak: aynı boydaki damlalar birleşip büyür.<br>Kap taşmasın! En büyük damlayı yapmaya çalış.</p><button id="go">Başla</button></div></div>
-<script src="../lib.js"></script>
+<script src="../lib.js?v=20261211o1"></script>
 <script>
 const x=G.x;let bl,cur,cx0,cw,floorY,topY,k,cool,warn,mx,R;
-const COLS=['#ff5c8a','#ff9f43','#ffd23f','#3ddbb0','#3df0ff','#6aa8ff','#b388ff','#ff7ad9','#a3e635','#f6f3ff'];
+const COLS=['#e8402f','#ff8a1f','#ffc928','#1fbf85','#23c9e0','#2f7df0','#7a52d6','#b5551f','#86c81f','#dfe9f2'];
 const RAD=[13,17,22,28,35,43,52,62,73,85];
 function layout(){cw=Math.min(G.W-24,380);cx0=(G.W-cw)/2;floorY=G.H-22;topY=G.H*.2;k=cw/360;R=i=>RAD[i]*k}
 function mkNext(){cur={lv:G.pick([0,0,0,1,1,2,3]),x:mx}}
+/* ---- görünüm: yağmurlu pencere önünde cam kavanoz, jöle damlalar ---- */
+OY.sahne((x,W,H)=>{x.fillStyle=OY.lin(x,0,0,0,H,['#1c2e3d','#31505f','#54707a','#6b7f80']);x.fillRect(0,0,W,H);const r=OY.rng(8);
+ for(let i=0;i<46;i++){const R=10+r()*46;x.fillStyle=OY.rad(x,0,0,R,['rgba(255,220,150,.35)','rgba(255,190,110,.22)','rgba(255,190,110,0)']);x.save();x.translate(r()*W,H*(.2+r()*.5));x.fillRect(-R,-R,2*R,2*R);x.restore()}
+ for(let i=0;i<420;i++){const X=r()*W,Y=r()*H*.9,s=1+r()*r()*7;x.fillStyle='rgba(10,25,35,.35)';x.beginPath();x.ellipse(X,Y+s*.25,s,s*1.15,0,0,7);x.fill();x.fillStyle=OY.lin(x,0,Y-s,0,Y+s,['rgba(20,40,55,.5)','rgba(200,225,235,.65)']);x.beginPath();x.ellipse(X,Y,s*.9,s,0,0,7);x.fill();if(s>4&&r()<.4){x.fillStyle='rgba(200,225,235,.13)';x.fillRect(X-s*.4,Y-60-r()*80,s*.8,60+r()*80)}}
+ OY.dose(x,OY.doku('ceviz'),0,H-34,W,34,.8);x.fillStyle='rgba(255,220,160,.18)';x.fillRect(0,H-34,W,3)},{yan:.4});
+const DM={};
+function hazirla(){DM.k=k+'|'+G.H;DM.t=RAD.map((q,i)=>{const r=q*k;return OY.tuval(r*2+6,r*2+6,(x,w)=>{x.translate(w/2,w/2);const c=COLS[i];x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=OY.rad(x,0,0,r,[OY.acik(c,.22),c,c,OY.koyu(c,.38)],-r*.15,-r*.2);x.fill();
+  x.fillStyle=OY.rad(x,0,r*.5,r*.75,[OY.alfa(OY.acik(c,.75),.65),OY.alfa(OY.acik(c,.6),0)]);x.save();x.beginPath();x.arc(0,0,r*.95,0,7);x.clip();x.fillRect(-r,-r,2*r,2*r);x.restore();
+  const g=OY.rng(i+3);for(let b=0;b<5+i;b++){const a=g()*6.28,d=g()*r*.75,s=r*(.03+g()*.05);x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,s,0,7);x.fill()}
+  x.fillStyle='rgba(255,255,255,.85)';x.save();x.translate(-r*.38,-r*.52);x.rotate(-.65);x.beginPath();x.ellipse(0,0,r*.26,r*.11,0,0,7);x.fill();x.restore();
+  x.fillStyle='rgba(0,0,0,.28)';x.font='900 '+Math.round(r*.82)+'px "Bricolage Grotesque",system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,0,r*.1);x.fillStyle='#fff';x.fillText(i+1,0,r*.04)})});
+ const h=floorY-topY;DM.arka=OY.tuval(cw+40,h+70,(x,w,H)=>{x.translate(20,30);x.fillStyle='rgba(210,235,245,.16)';OY.rr(x,-8,-14,cw+16,h+30,[6,6,30,30]);x.fill();x.fillStyle=OY.lin(x,0,0,cw,0,['rgba(255,255,255,.25)','rgba(255,255,255,0)','rgba(255,255,255,0)','rgba(255,255,255,.12)']);x.fillRect(0,-10,cw,h+10)});
+ DM.on=OY.tuval(cw+40,h+70,(x)=>{x.translate(20,30);const gl=OY.lin(x,-9,0,cw+9,0,['rgba(235,248,255,.9)','rgba(190,220,232,.55)','rgba(190,220,232,.55)','rgba(235,248,255,.9)']);x.fillStyle=gl;x.fillRect(-9,-14,9,h+18);x.fillRect(cw,-14,9,h+18);OY.rr(x,-9,h,cw+18,14,[0,0,16,16]);x.fill();OY.rr(x,-14,-24,cw+28,14,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.3)';OY.rr(x,14,14,10,h*.6,5);x.fill();OY.rr(x,30,14,4,h*.4,2);x.fill()})}
 G.run({key:'damla',resize(){layout()},
  init(){layout();bl=[];mx=G.W/2;cool=0;warn=0;mkNext()},
  down(a){mx=a},move(a){mx=a},
@@ -66,11 +81,12 @@ G.run({key:'damla',resize(){layout()},
    bl=bl.filter(b=>!b.dead)}
   let over=false;for(const b of bl)if(b.age>1&&b.y-b.r<topY&&Math.abs(b.vy)<60)over=true;
   warn=over?warn+dt:Math.max(0,warn-dt*2);if(warn>2)G.over()},
- draw(){G.bg('#150b30','#2b1450');
-  G.rrect(cx0-6,topY-10,6,floorY-topY+16,3,'#6b6a9a');G.rrect(cx0+cw,topY-10,6,floorY-topY+16,3,'#6b6a9a');G.rrect(cx0-6,floorY,cw+12,8,3,'#6b6a9a');
-  x.strokeStyle=warn>0?'rgba(255,92,138,'+(.4+Math.sin(G.t*14)*.3)+')':'rgba(255,255,255,.15)';x.setLineDash([8,8]);x.beginPath();x.moveTo(cx0,topY);x.lineTo(cx0+cw,topY);x.stroke();x.setLineDash([]);
-  for(const b of bl){G.circle(b.x,b.y,b.r,COLS[b.lv],8);x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.3,0,7);x.fill();G.text(b.lv+1,b.x,b.y+1,b.r*.7,'rgba(20,16,43,.6)')}
-  if(cur&&G.state==='play'){const r=R(cur.lv);x.strokeStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(cur.x,topY);x.lineTo(cur.x,floorY);x.stroke();G.circle(cur.x,topY-r-6,r,COLS[cur.lv],10)}}
+ draw(){if(DM.k!==k+'|'+G.H)hazirla();const t=OY.dt();
+  x.drawImage(DM.arka,cx0-20,topY-30,DM.arka.W,DM.arka.H);
+  if(warn>0){x.fillStyle='rgba(224,43,32,'+(.35+Math.sin(G.t*14)*.25)+')';x.fillRect(cx0,topY-3,cw,6)}else{x.fillStyle='rgba(255,255,255,.35)';for(let X=cx0+6;X<cx0+cw-8;X+=22)x.fillRect(X,topY-1.5,11,3)}
+  if(cur&&G.state==='play'){const r=R(cur.lv);x.fillStyle='rgba(255,255,255,.28)';for(let Y=topY+14;Y<floorY-6;Y+=18)x.fillRect(cur.x-1.5,Y,3,8);OY.koy(x,DM.t[cur.lv],cur.x,topY-r-6)}
+  for(const b of bl){if(b.age===0&&b.lv)OY.sac(b.x,b.y,10,{renk:[COLS[b.lv],OY.acik(COLS[b.lv],.5)],hiz:170,yer:500,omur:.5,boy:4});const s=b.age<.18&&b.lv?1+.18*Math.sin(b.age/.18*3.14):1,q=Math.max(-.1,Math.min(.1,b.vy/2600));OY.koy(x,DM.t[b.lv],b.x,b.y,0,s*(1-q),s*(1+q))}
+  OY.parca(x,t);x.drawImage(DM.on,cx0-20,topY-30,DM.on.W,DM.on.H)}
 });
 
 </script>

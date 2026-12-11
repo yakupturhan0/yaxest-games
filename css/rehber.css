@@ -1,109 +1,291 @@
 /* Yaxest Games · oyun rehberi sayfaları (tools/rehber.py üretir) */
-:root {
-  color-scheme: dark;
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: #0b0820;
-  color: #f4f1ff;
-  font:
-    16px/1.65 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-}
-a {
-  color: #7aa2ff;
-}
 .w {
-  max-width: 780px;
-  margin: 0 auto;
-  padding: 20px 18px 60px;
-}
-.top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  border-bottom: 1px solid #241d52;
-}
-.top a {
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-h1 {
-  font-size: clamp(1.6rem, 5vw, 2.3rem);
-  line-height: 1.2;
-  margin: 0.6em 0 0.4em;
-}
-h2 {
-  font-size: 1.25rem;
-  margin: 1.8em 0 0.5em;
-  color: #ffd23f;
-}
-.cta {
-  display: inline-block;
-  background: #ffd23f;
-  color: #1a1530;
-  font-weight: 800;
-  padding: 13px 26px;
-  border-radius: 999px;
-  text-decoration: none;
-  margin: 14px 0;
-}
-ol,
-ul {
-  padding-left: 1.3em;
-}
-li {
-  margin: 0.4em 0;
+  padding: clamp(20px, 2.4vw, 40px) var(--kenar) 24px;
+  position: relative;
 }
 .bc {
-  font-size: 0.85rem;
-  color: #a9a3cf;
+  color: #0a0a0a;
+  font-weight: 700;
 }
 .bc a {
-  color: #a9a3cf;
+  color: #0a0a0a;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
+.bc a:hover,
+.bc a:focus-visible {
+  background: #0a0a0a;
+  color: var(--vurgu);
+}
+.w h1 {
+  margin: 4px 0 20px;
+}
+.w h1 + p {
+  color: #0a0a0a;
+  font-weight: 600;
+  font-size: 1.12rem;
+  max-width: 56ch;
+  margin: 0 0 calc(var(--verev) + 72px);
+}
+.w h2 {
+  font-size: clamp(2.2rem, 4vw, 4rem);
+  margin: 72px 0 20px;
+}
+.w ol,
+.w ul:not(.rel) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 62ch;
+  font-size: 1.12rem;
+}
+.w li {
+  margin: 0 0 10px;
+}
+.w ul:not(.rel) li {
+  position: relative;
+  padding-left: 30px;
+}
+.w ul:not(.rel) li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 16px;
+  height: 13px;
+  background: var(--vurgu);
+  transform: skewX(-18deg);
+}
+.w ol {
+  counter-reset: adim;
+}
+.w ol li {
+  counter-increment: adim;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  align-items: center;
+  min-height: 56px;
+}
+.w ol li::before {
+  content: counter(adim);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 3.4rem;
+  line-height: 1;
+  color: var(--vurgu);
+}
+.cta {
+  --kes: 18px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 68px;
+  padding: 0 48px;
+  background: #0a0a0a;
+  color: #fff;
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.9rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(var(--kes) 0, 100% 0, calc(100% - var(--kes)) 100%, 0 100%);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.cta:hover,
+.cta:focus-visible {
+  background: #fff;
+  color: #0a0a0a;
+}
+details {
+  max-width: 820px;
+  margin: 0 0 8px;
+  background: var(--bg2);
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+details[open] {
+  background: var(--card);
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 40px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 1.12rem;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  background: var(--card);
+}
+summary:focus-visible {
+  background: var(--vurgu);
+}
+details p {
+  margin: 0;
+  padding: 0 48px 26px 40px;
+  max-width: 64ch;
+}
+/* Oyun afişleri */
 .rel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 13.5vw, 230px), 1fr));
   gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+.rel li {
+  margin: 0;
+}
 .rel a {
+  position: relative;
   display: block;
-  background: #171235;
-  border: 1px solid #2b2461;
-  border-radius: 12px;
-  padding: 12px;
-  text-decoration: none;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: var(--bg2);
   color: #fff;
-  font-weight: 700;
-}
-details {
-  background: #171235;
-  border: 1px solid #2b2461;
-  border-radius: 12px;
-  padding: 10px 14px;
-  margin: 8px 0;
-}
-summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-footer {
-  color: #8e88b8;
-  font-size: 0.85rem;
-  margin-top: 40px;
-}
-.cta-oyna {
-  color: #fff;
-  font-weight: 800;
   text-decoration: none;
+  transition: color 0.2s;
+}
+.rel img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 88%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  transition: transform 0.6s var(--cik);
+}
+.rel a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card);
+  clip-path: polygon(0 18cqw, 100% 0, 100% 100%, 0 100%);
+  transform: translateY(74cqw);
+  transition:
+    transform 0.45s var(--cik),
+    background 0.25s;
+}
+.rel span {
+  position: absolute;
+  left: 8cqw;
+  right: 4cqw;
+  bottom: 7cqw;
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 13cqw;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rel a:hover::after,
+.rel a:focus-visible::after {
+  background: var(--vurgu);
+  transform: translateY(58cqw);
+}
+.rel a:hover,
+.rel a:focus-visible {
+  color: #0a0a0a;
+}
+.rel a:hover img,
+.rel a:focus-visible img {
+  transform: scale(1.08);
+}
+.cta-alt {
+  margin: 72px 0 0;
+  max-width: 62ch;
+  color: var(--mute);
+}
+/* Tek oyun sayfası: afiş oyunun renginde, sağda oyundan büyük kare */
+.rh-oyun {
+  --afis-boy: clamp(720px, 52vw, 820px);
+}
+.rh-oyun .w {
+  min-height: calc(var(--afis-boy) + 40px);
+}
+.rh-oyun .w h1 {
+  font-size: clamp(3rem, 5.8vw, 6.4rem);
+  max-width: 62%;
+  color: #0a0a0a;
+}
+.rh-oyun .w h1 + p {
+  max-width: min(52ch, 56%);
+  margin-bottom: 26px;
+}
+.rh-oyun .cta {
+  margin-bottom: calc(var(--verev) + 40px);
+}
+.rh-kapak {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: calc(var(--ust, -62px));
+  width: 34vw;
+  height: calc(var(--afis-boy));
+  object-fit: cover;
+  object-position: 50% 40%;
+  clip-path: polygon(34% 0, 100% 0, 100% calc(100% - var(--verev)), 0 calc(100% - var(--verev) + var(--verev) * 0.34));
+}
+@media (max-width: 800px) {
+  .w h1 + p {
+    margin-bottom: 100px;
+  }
+  body:not(.rh-oyun) {
+    --afis-boy: 420px;
+  }
+  .rh-oyun {
+    --afis-boy: 260px;
+  }
+  .rh-oyun .bc,
+  .rh-oyun .bc a,
+  .rh-oyun .w h1,
+  .rh-oyun .w h1 + p {
+    color: #fff;
+  }
+  .rh-oyun .w h1 {
+    font-size: 11.6vw;
+    max-width: none;
+  }
+  .rh-oyun .w h1 + p {
+    max-width: none;
+    font-size: 1.02rem;
+    margin-bottom: 16px;
+  }
+  .rh-kapak {
+    position: static;
+    display: block;
+    width: calc(100% + var(--kenar) * 2);
+    height: 52vw;
+    margin: 4px calc(var(--kenar) * -1) 8px;
+    clip-path: polygon(0 10vw, 100% 0, 100% calc(100% - 10vw), 0 100%);
+  }
+  .cta {
+    background: var(--vurgu);
+    color: #0a0a0a;
+    width: 100%;
+    padding: 0 24px;
+    justify-content: center;
+    font-size: 1.6rem;
+    text-align: center;
+  }
+  .rel {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .w h2 {
+    margin-top: 56px;
+  }
 }

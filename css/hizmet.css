@@ -1,0 +1,121 @@
+/* Yaxest Games · hizmet sayfası stilleri */
+body {
+  --afis-boy: clamp(540px, 42vw, 760px);
+}
+main {
+  padding: clamp(24px, 3vw, 48px) var(--kenar) 72px;
+}
+main h1 {
+  font-size: clamp(3.2rem, 7.6vw, 8rem);
+  max-width: 9.5em;
+}
+.lead {
+  color: #0a0a0a;
+  font-weight: 600;
+  font-size: 1.12rem;
+  max-width: 60ch;
+  margin: 20px 0;
+}
+.lead + p {
+  margin: 0 0 calc(var(--verev) + 72px);
+}
+main h2 {
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  margin: 88px 0 24px;
+}
+main p {
+  max-width: 66ch;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 6px;
+}
+.c {
+  padding: 32px 28px;
+  background: var(--bg2);
+}
+.c h3 {
+  margin: 0 0 8px;
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.9rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.p {
+  color: var(--vurgu);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 2rem;
+}
+.c ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--mute);
+}
+.c li::marker {
+  color: var(--vurgu);
+}
+main .btn {
+  background: #0a0a0a;
+  color: #fff;
+  margin: 0 4px 8px 0;
+}
+main .btn:hover,
+main .btn:focus-visible {
+  color: #0a0a0a;
+}
+.g {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+}
+.g a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  margin-right: -5px;
+  background: var(--card);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  clip-path: polygon(13px 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.g a:hover,
+.g a:focus-visible {
+  background: var(--vurgu);
+  color: #0a0a0a;
+}
+main p a:not(.btn) {
+  color: var(--vurgu);
+  font-weight: 700;
+  text-decoration: none;
+}
+small {
+  color: var(--mute);
+  font-size: 1rem;
+}
+@media (max-width: 720px) {
+  body {
+    --afis-boy: 710px;
+  }
+  main h1 {
+    font-size: 13.4vw;
+  }
+  main .btn {
+    width: 100%;
+  }
+  .g {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .g a:first-child,
+  .g a:last-child {
+    grid-column: 1 / -1;
+  }
+}
