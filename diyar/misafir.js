@@ -69,14 +69,19 @@ function ver(d,p){var xp=Math.round(xpYari(p));p.gold=(p.gold||0)+HEDIYE.gold;p.
 function start(){ls(GK,'1')}
 function cik(){ls(GK,null)}
 /* Hesap açıldıktan / girildikten hemen sonra çağrılır: misafir karakteri hesaba taşı. Dönüş: 'tasindi' | 'hesapta-var' | '' */
-function migrate(){var s=window.YXAcct&&YXAcct.state&&YXAcct.state();var g=ls(SK);if(!s)return'';ls(GK,null);if(!g)return'';
+/* yeni=true: hesap az önce AÇILDI (hediye hakkı). Giriş yapılırken ÇAĞRILMAMALI ta ki buluttaki kayıt indirilene kadar:
+   yedek birleştirme en yeni kaydı seçer, misafirin taze kaydı gerçek karakteri ezebilirdi. */
+var bekle='';
+function migrate(yeni){var s=window.YXAcct&&YXAcct.state&&YXAcct.state();var g=ls(SK);if(!s)return'';ls(GK,null);bekle='';if(!g)return'';
  var key='yd1-'+s.uid,var0=ls(key);
- if(var0){/* hesapta zaten karakter var: onu kullan, misafiri yedekte tut (silme) */ls('yd1-misafir-yedek',g);ls(SK,null);return'hesapta-var'}
- try{var p=JSON.parse(g);/* bu hesapta Diyar karakteri yoktu: kayıt hediyesi bir kez */if(!p.khd)p.khd=1;p.msg=p.msg||{};delete p.nkOk;ls(key,JSON.stringify(p));ls(SK,null);return'tasindi'}catch(e){return''}}
+ if(var0){/* hesapta zaten karakter var: onu kullan, misafiri yedekte tut (silme) */ls('yd1-misafir-yedek',g);ls(SK,null);bilgi('🛡️','Hesabındaki karakter yüklendi','Bu hesapta zaten bir Diyar karakterin vardı; onunla devam ediyorsun. Misafir karakterin bu cihazda yedekte saklandı.');return'hesapta-var'}
+ try{var p=JSON.parse(g);/* kayıt hediyesi yalnızca YENİ hesapta ve hesap başına bir kez (yd-khd-<uid>) */if(yeni&&!ls('yd-khd-'+s.uid)){p.khd=1;ls('yd-khd-'+s.uid,'1')}else if(p.khd===1)p.khd=2;p.msg=p.msg||{};delete p.nkOk;ls(key,JSON.stringify(p));ls(SK,null);return'tasindi'}catch(e){return''}}
 /* Hesap kaydedildiği anda (buluta yedeklemeden ÖNCE, 'yx-acct' olayı) taşı: yedekleme başarısız olsa bile karakter kaybolmaz */
-addEventListener('yx-acct',function(){if(ls(GK)==='1'&&window.YXAcct&&YXAcct.state&&YXAcct.state())migrate()});
+addEventListener('yx-acct',function(){if(bekle==='up'&&ls(GK)==='1'&&window.YXAcct&&YXAcct.state&&YXAcct.state())migrate(true)});
 /* giriş ekranındaki "Hemen oyna" */
 function bagla(){var b=document.getElementById('gguest');if(b&&!b._b){b._b=1;b.onclick=function(){start();var d=D();if(d&&d.toChar)d.toChar()}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bagla);else bagla();
-window.YMS={on:on,start:start,cik:cik,davet:davet,migrate:migrate,HEDIYE:HEDIYE};
+function bilgi(r,h,t){build();el.innerHTML='<div class="k"><div class="r">'+r+'</div><h2>'+h+'</h2><p>'+t+'</p><div class="ar"><button class="go" type="button">Tamam</button></div></div>';el.classList.add('on');el.querySelector('button').onclick=kapat}
+function hazirla(up){bekle=up?'up':'in'}
+window.YMS={hazirla:hazirla,bilgi:bilgi,on:on,start:start,cik:cik,davet:davet,migrate:migrate,HEDIYE:HEDIYE};
 })();

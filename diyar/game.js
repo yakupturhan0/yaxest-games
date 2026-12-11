@@ -29,7 +29,8 @@ function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').text
   if(up&&$('pw2').value!==p){$('gerr').textContent='Şifreler aynı değil';return}
   if(!window.YXAcct||!YXAcct.conf()){$('gerr').textContent='Hesap sistemi şu an hazır değil';return}
   $('gin').disabled=true;
-  (up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)).then(function(){/* misafir karakteri hesaba taşı */try{if(window.YMS)YMS.migrate()}catch(x){}toChar()}).catch(function(er){/* hesap açıldı ama bulut yedeği o an yazılamadıysa: yine de devam et (yedek sonra eşitlenir) */if(acct()&&!acct().guest){try{if(window.YMS)YMS.migrate()}catch(x){}toChar();return}$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
+  try{if(window.YMS)YMS.hazirla(up)}catch(x){}
+  (up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)).then(function(){/* misafir karakteri hesaba taşı (girişte bulut kaydı indirildikten SONRA) */try{if(window.YMS)YMS.migrate(up)}catch(x){}toChar()}).catch(function(er){/* hesap açıldı ama bulut yedeği o an yazılamadı: yine de devam et. Girişte bulut okunamadıysa misafiri TAŞIMA (gerçek karakteri ezebilir), sadece misafir modunu kapat */if(acct()&&!acct().guest){try{if(window.YMS){if(up)YMS.migrate(true);else YMS.cik()}}catch(x){}toChar();return}$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
 var selCls='savasci';
 function detHtml(k){var c=Y.CLASSES[k];return'<b>'+c.ic+' '+esc(c.n)+'</b> · '+esc(c.role)+'<div class="sk"><span>👊</span><div>Temel saldırı: '+(c.melee?'yakın':'uzak')+' menzil</div></div>'+c.sk.map(function(s){return'<div class="sk"><span>'+s.ic+'</span><div><b>'+esc(s.n)+'</b> · '+s.cd+' sn</div></div>'}).join('')}
 function clsDet(){$('det').innerHTML=detHtml(selCls)}
