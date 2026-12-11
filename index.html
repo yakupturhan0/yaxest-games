@@ -2,7 +2,7 @@
 <html lang="tr">
 <head><script src="js/koruma.js"></script>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dunya.yaxestgames.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="copyright" content="© 2026 Yakup Turhan (Yaxest). Tüm hakları saklıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yaxest Games | Ücretsiz tarayıcı oyunları, indirmeden oyna</title>
@@ -35,10 +35,12 @@
 <header class="hero">
 <picture class="hbg"><source media="(max-width:700px)" srcset="img/home/diyar-gece-m.webp"><img src="img/home/diyar-gece.webp" alt="Yaxest Diyarı'nda karlı bir gece: fenerlerle aydınlanan kasaba meydanı ve şenlik ağacı" width="1600" height="900" fetchpriority="high"></picture>
 <div class="hin">
+<div class="durum" aria-label="Sunucu durumu"><time id="saat" datetime=""></time><a class="srv" id="srv" href="#topluluk"><i aria-hidden="true"></i><span id="srvt">Sunucu kontrol ediliyor</span></a></div>
 <a class="live" href="#haberler"><span class="dot" aria-hidden="true"></span><span>Kasabadan son haber:</span> <b id="hlive">Diyar Beta'da, kapılar açık</b></a>
 <h1 class="px">Kılıcını kap.<br>Diyar seni bekliyor.</h1>
 <p class="lead">Arkadaşlarınla zindan fethet, kayıp kent Esthar'ı bul, kasabada kendi evini kur. Tarayıcıda saniyeler içinde açılır, telefonda da oynanır.</p>
 <div class="row"><a class="btn big" href="diyar/">⚔️ Diyar'a gir</a><a class="btn alt" href="#oyunlar"><b id="cnt">42</b> <span>hızlı oyun</span></a><button class="btn ghost" id="rnd" type="button">🎲 Şansıma bir oyun</button></div>
+<div class="sezon" id="sezon"><div class="sz-ust"><b>Kış Sezonu</b><span id="szk"></span></div><div class="sz-bar" role="progressbar" aria-label="Kış Sezonu ilerlemesi" aria-valuemin="0" aria-valuemax="100" id="szbar"><i id="szb"></i></div><div class="sz-alt"><span>Başladı <time datetime="2026-11-21">21 Kasım</time></span><span>Bitiş <time datetime="2027-01-07">7 Ocak</time></span></div></div>
 </div>
 <ul class="feats" aria-label="Diyar'da seni bekleyenler">
 <li><a href="diyar/"><img src="img/home/diyar-ork.webp" alt="Ork Savaş Kampı'nda dalgalara karşı savaş" width="1200" height="675" loading="lazy"><b>Ork Savaş Kampı</b><span>Her üç saatte haritanın başka bir yerinde kurulur.</span></a></li>
@@ -51,6 +53,15 @@
 <div class="paper"><div class="mast"><b>Diyar Gazetesi</b><span id="gzno"></span></div>
 <div class="pbody"><article class="plead" id="gzlead"></article><div class="pcols" id="gzcols"></div></div>
 <a class="pgo" href="diyar/">Gazetenin tamamı kasaba meydanında. Diyar'a gir</a></div>
+</section>
+<section class="pano" id="topluluk" aria-labelledby="toh">
+<div class="sec"><h2 id="toh">Diyar'da şu an</h2><p>Sunucudan canlı: dünyalar, en güçlü klanlar ve düello şampiyonları. Dakikada bir yenilenir.</p></div>
+<div class="pano-g">
+<article class="pk"><h3>Dünyalar <span class="pk-say" id="pkon"></span></h3><ol class="pk-dunya" id="pkw"><li class="pk-bos">Yükleniyor…</li></ol></article>
+<article class="pk"><h3>En güçlü klanlar</h3><ol class="pk-liste" id="pkc"><li class="pk-bos">Yükleniyor…</li></ol></article>
+<article class="pk"><h3>Düello şampiyonları</h3><ol class="pk-liste" id="pkd"><li class="pk-bos">Yükleniyor…</li></ol></article>
+</div>
+<p class="pano-not" id="pkn"></p>
 </section>
 <aside class="bento" id="pasaport" aria-label="Kişisel panelin">
 <a class="tile day" id="dgame" href="#"><h3>Günün oyunu</h3><span class="big" id="dico"></span><b class="n" id="dname"></b><p id="ddesc"></p><span class="go">Oyna</span><div class="st"><span>🔥</span> <b id="streak">0</b> <span>günlük seri</span></div></a>

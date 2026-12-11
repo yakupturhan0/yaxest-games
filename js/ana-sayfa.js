@@ -322,6 +322,59 @@ const esc = (t) =>
   }
 })();
 
+/* ---------- Canlı saat (Türkiye), Kış Sezonu bandı, sunucu durumu ve "Diyar'da şu an" panosu ---------- */
+(function () {
+  const saat = $("saat");
+  const tick = () => {
+    const d = new Date();
+    saat.textContent = d.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    saat.dateTime = d.toISOString();
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  // Kış Sezonu: 21 Kasım 2026 – 7 Ocak 2027 (Diyar'daki Kış Şenliği ile aynı)
+  const BAS = Date.UTC(2026, 10, 20, 21), BIT = Date.UTC(2027, 0, 6, 21);
+  const sezon = () => {
+    const n = Date.now(), p = Math.max(0, Math.min(1, (n - BAS) / (BIT - BAS)));
+    const kalan = Math.ceil((BIT - n) / 864e5);
+    if (n > BIT) { $("sezon").hidden = true; return; }
+    $("szb").style.width = (p * 100).toFixed(1) + "%";
+    $("szbar").setAttribute("aria-valuenow", String(Math.round(p * 100)));
+    $("szk").textContent = n < BAS ? "Yakında" : kalan + " gün kaldı";
+  };
+  sezon();
+
+  const API = "https://dunya.yaxestgames.com/pano";
+  const srv = $("srv"), srvt = $("srvt");
+  const sayi = (n) => Number(n || 0).toLocaleString("tr-TR");
+  const WN = ["Gün Doğumu", "Kızıl Vadi", "Kurt Geçidi", "Zirve", "Yıldız Ovası"];
+  const bos = (t) => `<li class="pk-bos">${esc(t)}</li>`;
+  async function yukle() {
+    try {
+      const r = await fetch(API, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      srv.className = "srv acik";
+      srvt.textContent = "Sunucu açık · " + sayi(d.online) + " oyuncu";
+      $("pkon").textContent = sayi(d.online) + " çevrimiçi";
+      $("pkw").innerHTML = (d.worlds || []).map((w) =>
+        `<li><b>${esc(WN[w.w - 1] || "Dünya " + w.w)}</b><small>${sayi(w.n)} / ${sayi(w.max)}</small><span class="bar"><i style="width:${Math.min(100, (w.n / (w.max || 150)) * 100).toFixed(1)}%"></i></span></li>`).join("") || bos("Dünya bilgisi yok.");
+      $("pkc").innerHTML = (d.clans || []).map((c) =>
+        `<li><b><span class="tg">[${esc(c.tag)}]</span>${esc(c.n)}</b><small>Sv ${sayi(c.lv)} · ${sayi(c.m)} üye</small></li>`).join("") || bos("Henüz klan kurulmadı. İlk klanı sen kur!");
+      $("pkd").innerHTML = (d.duel || []).map((x) =>
+        `<li><b>${esc(x.n)}</b><small>${sayi(x.w)} galibiyet</small></li>`).join("") || bos("Henüz düello yapılmadı. Arenada ilk sen ol!");
+      $("pkn").textContent = "Son güncelleme: " + new Date(d.t || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      srv.className = "srv kapali";
+      srvt.textContent = "Sunucuya ulaşılamadı";
+      ["pkw", "pkc", "pkd"].forEach((id) => { if ($(id).querySelector(".pk-bos")) $(id).innerHTML = bos("Şu an sunucuya ulaşılamıyor. Biraz sonra tekrar dene."); });
+    }
+  }
+  yukle();
+  setInterval(() => { if (!document.hidden) yukle(); }, 60e3);
+})();
+
 /* karakter kartı */
 function myChar() {
   try {

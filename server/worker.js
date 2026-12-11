@@ -94,6 +94,12 @@ export class World {
     if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); return new Response('bad', { status: 400 }); }
     const wh = +req.headers.get('x-world') || 0; if (wh && wh !== this.wn) { this.wn = wh; await this.state.storage.put('_wn', wh); }
     if (pn === '/olcum') { try { await this.omFlush(); } catch (e) {} const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('oy:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
+    if (pn === '/pano') { /* herkese açık topluluk panosu: yalnızca takma ad, klan etiketi/adı ve sayılar (hesap kimliği yok) */
+      const L = await this.g('lb', {}), ix = await this.g('cidx', {});
+      const duel = Object.keys(L).map(k => L[k]).filter(x => x && x.w > 0).sort((a, b) => b.w - a.w).slice(0, 5).map(x => ({ n: clean(x.n, 16), w: x.w | 0, l: x.l | 0 }));
+      const clans = Object.keys(ix).map(t => ({ tag: clean(t, 4), n: clean(ix[t].n, 24), lv: lvl(ix[t].xp || 0), m: ix[t].m | 0, xp: ix[t].xp | 0 })).sort((a, b) => b.xp - a.xp).slice(0, 5).map(c => ({ tag: c.tag, n: c.n, lv: c.lv, m: c.m }));
+      return new Response(JSON.stringify({ duel, clans }));
+    }
     if (pn === '/who') return new Response(JSON.stringify(this.all().map(w => this.A(w)).filter(a => a.id).map(a => ({ w: this.me(), id: a.id, pk: a.pk, n: a.nick, lv: a.lv, x: Math.round(a.x), y: Math.round(a.y), cg: a.cg || '', ip: a.ip || '', mu: a.mu || 0 }))));
     if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
     if (pn === '/admop') return this.admop(await req.json());
@@ -798,6 +804,15 @@ export default {
       const out = [];
       for (let i = 1; i <= WORLDS; i++) { let n = 0; try { n = +(await (await env.WORLD.get(env.WORLD.idFromName('dunya-' + i)).fetch('https://w/count')).text()) || 0; } catch (e) {} out.push({ w: i, n, max: MAXP }); }
       return new Response(JSON.stringify(out), { headers: CORS });
+    }
+    if (u.pathname === '/pano') { /* ana sayfa canlı panosu; 60 sn önbellek (her ziyaretçi 5 dünyayı yormasın) */
+      const now = Date.now();
+      if (!globalThis.__pano || now - globalThis.__pano.t > 60e3) {
+        const w = []; for (let i = 1; i <= WORLDS; i++) { let n = 0; try { n = +(await (await env.WORLD.get(env.WORLD.idFromName('dunya-' + i)).fetch('https://w/count')).text()) || 0; } catch (e) {} w.push({ w: i, n, max: MAXP }); }
+        let top = { duel: [], clans: [] }; try { top = await (await env.WORLD.get(env.WORLD.idFromName('dunya-1')).fetch('https://w/pano')).json(); } catch (e) {}
+        globalThis.__pano = { t: now, d: { t: now, worlds: w, online: w.reduce((s, x) => s + x.n, 0), ...top } };
+      }
+      return new Response(JSON.stringify(globalThis.__pano.d), { headers: { ...CORS, 'cache-control': 'public, max-age=30' } });
     }
     if (u.pathname === '/adm') {
       const org = req.headers.get('origin') || '', okO = /^https:\/\/(www\.)?yaxestgames\.com$/.test(org) || /^http:\/\/localhost(:\d+)?$/.test(org);
