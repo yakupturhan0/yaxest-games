@@ -1,0 +1,578 @@
+/* Yaxest Games · yönetim paneli. Çalışma aracı: sık, okunaklı, çizgisiz. */
+body.yon {
+  --teh: #d93a14;
+  min-height: 100vh;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+body.yon::before {
+  content: none;
+}
+* {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+/* ---------- Üst şerit ---------- */
+.yb {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: max(4px, env(safe-area-inset-top)) 24px 8px;
+  background: var(--vurgu);
+  color: #0a0a0a;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 0 100%);
+}
+.yb-l {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+.yb-l svg {
+  width: 50px;
+  fill: #0a0a0a;
+}
+.yb h1 {
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.8rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+#who {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+#who button.alt {
+  background: #0a0a0a;
+  color: #fff;
+}
+#who button.alt:hover,
+#who button.alt:focus-visible {
+  background: #fff;
+  color: #0a0a0a;
+}
+#who .er {
+  color: #0a0a0a;
+}
+/* ---------- Bölüm menüsü (yalnız yönetici kartları açıkken) ---------- */
+.yt {
+  display: none;
+}
+body:has(#srv:not([hidden])) .yt {
+  display: flex;
+}
+.yt button {
+  background: none;
+  color: var(--mute);
+  font-size: 1.02rem;
+}
+.yt button:hover {
+  background: var(--bg2);
+  color: #fff;
+}
+.yt button[aria-current] {
+  background: var(--vurgu);
+  color: #0a0a0a;
+}
+main {
+  min-width: 0;
+  padding: 20px 24px 64px;
+}
+@media (min-width: 900px) {
+  body.yon:has(#srv:not([hidden])) {
+    display: grid;
+    grid-template-columns: 188px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .yb {
+    grid-column: 1 / -1;
+  }
+  .yt {
+    flex-direction: column;
+    gap: 2px;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding: 20px 0 20px 16px;
+  }
+  .yt button {
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 44px;
+  }
+  .iki {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+  }
+  .iki[data-s="olcum"] {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+/* ---------- Kart ---------- */
+.card {
+  min-width: 0;
+  padding: 20px;
+  background: #121212;
+}
+.dar {
+  max-width: 720px;
+}
+.bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 40px;
+  margin-bottom: 10px;
+}
+main h2 {
+  font-size: 1.7rem;
+  margin-right: auto;
+}
+main h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+main h4 {
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mute);
+}
+h3 small {
+  font-weight: 500;
+  color: var(--mute);
+}
+.mute {
+  color: var(--mute);
+}
+p.mute {
+  max-width: 80ch;
+  margin-bottom: 8px;
+}
+p:empty {
+  display: none;
+}
+.ok {
+  color: #74d68a;
+  font-weight: 700;
+}
+.er {
+  color: #ff7a45;
+  font-weight: 700;
+}
+/* ---------- Giriş ---------- */
+.giris {
+  max-width: 420px;
+  margin: 8vh auto 0;
+  padding: 44px 32px;
+  clip-path: polygon(0 18px, 100% 0, 100% calc(100% - 18px), 0 100%);
+}
+.giris h2 {
+  font-size: 2.6rem;
+  margin-bottom: 16px;
+}
+.giris .row {
+  display: grid;
+}
+#le {
+  margin-top: 10px;
+}
+/* ---------- Form ---------- */
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+select {
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ffb400'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px;
+  cursor: pointer;
+}
+select option {
+  background: #fff;
+  color: #0a0a0a;
+}
+input:focus,
+select:focus-visible {
+  background-color: #fff;
+  color: #0a0a0a;
+}
+input:focus::placeholder {
+  color: #5c5c5c;
+}
+input::placeholder {
+  color: #a0a0a0;
+  opacity: 1;
+}
+input:disabled {
+  opacity: 0.4;
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--vurgu);
+}
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chk:has(:focus-visible) {
+  background: var(--card);
+}
+button {
+  --kes: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--vurgu);
+  color: #0a0a0a;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  clip-path: polygon(var(--kes) 0, 100% 0, calc(100% - var(--kes)) 100%, 0 100%);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button.alt {
+  background: #333;
+  color: #fff;
+}
+/* Geri alınması zor işlemler */
+button.teh {
+  background: var(--teh);
+  color: #fff;
+}
+button:hover,
+button.alt:hover,
+button.teh:hover,
+button:focus-visible {
+  background: #fff;
+  color: #0a0a0a;
+}
+button.teh:hover,
+button.teh:focus-visible {
+  color: #b3260c;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+td button {
+  min-height: 34px;
+  padding: 0 16px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.row > * {
+  flex: 1 1 130px;
+}
+.row > button,
+.row > .chk {
+  flex: 0 0 auto;
+}
+.row > .az {
+  flex: 0 1 84px;
+}
+/* Yanlış basılmasın: tehlikeli düğme komşusundan uzak durur */
+.ayri {
+  margin-left: 22px;
+}
+.alt-s {
+  margin: 16px 0 10px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chips button {
+  min-height: 38px;
+  padding: 0 18px;
+}
+.et {
+  padding: 4px 10px;
+  background: #262626;
+  font-weight: 600;
+}
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2px 6px;
+}
+.it {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 2px 10px;
+  background: #1c1c1c;
+}
+.it span {
+  flex: 1;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.it input {
+  flex: none;
+  width: 96px;
+  min-height: 38px;
+  text-align: right;
+}
+/* ---------- Tablolar: satırlar zemin tonuyla ayrılır, taşan yalnız tablo kayar ---------- */
+.tablo {
+  overflow-x: auto;
+  margin-top: 10px;
+  scrollbar-color: #555 transparent;
+}
+.tablo table {
+  width: 100%;
+  margin-bottom: 4px;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  font-variant-numeric: tabular-nums;
+}
+.tablo tr {
+  background: #121212;
+}
+.tablo tr:nth-child(even) {
+  background: #1e1e1e;
+}
+.tablo tr:hover {
+  background: #303030;
+}
+.tablo tr:first-child {
+  background: none;
+}
+.tablo th,
+.tablo td {
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.tablo th {
+  color: var(--mute);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tablo td:has(button) {
+  /* Satır düğmesi, tablo kaysa da sağda görünür kalır */
+  position: sticky;
+  right: 0;
+  width: 1%;
+  background: inherit;
+  text-align: right;
+  vertical-align: middle;
+}
+.sayi-t td:not(:first-child),
+.sayi-t th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.sayi-t td:first-child {
+  white-space: nowrap;
+}
+.sayilar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sy {
+  flex: 1 1 130px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  background: #1e1e1e;
+}
+.sy b {
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--vurgu);
+  white-space: nowrap;
+}
+/* ---------- Seçili oyuncu ---------- */
+#pd {
+  margin-top: 14px;
+}
+.kim {
+  padding: 14px 16px;
+  background: #1e1e1e;
+}
+.kim .ad {
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+.nok::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: currentColor;
+  transform: skewX(-14deg);
+}
+.blok {
+  margin-top: 8px;
+  padding: 2px 16px 16px;
+  background: #1a1a1a;
+}
+.blok h3 {
+  margin-top: 14px;
+}
+.blok.tehlike {
+  background: #35160d;
+}
+.tehlike input,
+.tehlike select {
+  background-color: #52241a;
+}
+.tehlike input:focus,
+.tehlike select:focus-visible {
+  background-color: #fff;
+}
+.tehlike input::placeholder,
+.tehlike .mute {
+  color: #e6c8bf;
+}
+.tehlike button.alt {
+  background: #0a0a0a;
+}
+.durumu {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px;
+  background: #0a0a0a;
+}
+@media (max-width: 899px) {
+  .yb {
+    padding-inline: 16px;
+    gap: 10px;
+  }
+  .yb h1 {
+    font-size: 1.5rem;
+  }
+  .yb-l svg {
+    width: 40px;
+  }
+  #who b {
+    display: none;
+  }
+  .yt {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    overflow-x: auto;
+    padding: 8px 12px;
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  .yt button {
+    flex: none;
+    padding: 0 18px;
+  }
+  main {
+    padding: 8px 0 48px;
+  }
+  .card {
+    padding: 18px 16px;
+    margin-bottom: 8px;
+  }
+  .giris {
+    margin: 24px 0 0;
+    max-width: none;
+  }
+  input:not([type="checkbox"]),
+  select,
+  button,
+  .chips button,
+  td button,
+  .it input,
+  .chk {
+    min-height: 44px;
+  }
+  #pl {
+    scroll-margin-top: 60px;
+  }
+  .tablo {
+    margin-inline: -16px;
+  }
+  .tablo .tablo {
+    margin-inline: 0;
+  }
+  .tablo > :not(table):not(.tablo) {
+    padding-inline: 16px;
+  }
+  .tablo > p,
+  .tablo > h3,
+  .tablo > .sayilar {
+    position: sticky;
+    left: 0;
+    max-width: 100vw;
+  }
+  .tablo > .tablo {
+    overflow: visible;
+  }
+  .tablo > .sayilar {
+    padding: 0;
+    margin-inline: 16px;
+  }
+  .tablo th:first-child,
+  .tablo td:first-child {
+    padding-left: 16px;
+  }
+  .sayi-t th,
+  .sayi-t td {
+    padding-inline: 8px;
+  }
+  .items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blok .ayri {
+    margin-left: 12px;
+  }
+}

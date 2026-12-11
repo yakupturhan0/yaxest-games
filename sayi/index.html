@@ -21,7 +21,6 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Sayı", "url": "https://yaxestgames.com/sayi/", "description": "Hızlı hesap yap, doğru sonucu seç. Süre kısalır.", "genre": "Bulmaca", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -46,6 +45,15 @@ button:focus-visible{outline:3px solid #fff}
 .o{background:#2b2559;color:#f6f3ff;border-radius:18px;min-height:76px;font-size:1.6rem;padding:0}
 .o:active{background:#3a3470}
 #big{top:4%}
+</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script>
+<style>
+#q{font-family:"Bricolage Grotesque",cursive!important;font-weight:700!important;color:#f4f6f0!important;text-shadow:0 0 6px rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25);top:24%!important}
+#barw{top:calc(24% + 8.4rem)!important;height:16px!important;border-radius:0!important;background:rgba(0,0,0,.35)!important;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}#bar{background:var(--sy-tebesir) left/auto 100%!important;transition:none}
+#pad{gap:14px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important;max-width:620px;margin:0 auto}
+html body .o{border-radius:0!important;min-height:84px!important;background:var(--sy-kagit) center/cover!important;color:#141414!important;font:900 2.1rem var(--oy-yz)!important;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:transform .12s,background .12s;box-shadow:none!important;border:0!important}
+html body .o:is(:hover,:focus-visible){background:#ffb400!important;transform:scale(1.04)}html body .o:active{transform:scale(.96)}
 </style></head><body>
 <header><a href="../">← Yaxest Games</a><span class="st"> Rekor <span id="bs">0</span></span></header>
 <div id="wrap"><div id="q">—</div><div id="barw"><div id="bar"></div></div><div id="pad"></div><div id="big">0</div>
@@ -53,6 +61,12 @@ button:focus-visible{outline:3px solid #fff}
 <script>
 const $=id=>document.getElementById(id);
 
+/* ---- görünüm: sınıf tahtası ---- */
+OY.sahne((x,W,H,A)=>{OY.dose(x,OY.doku('beton','#c9bea4','#ddd3bb',5),0,0,W,H,1.2);x.fillStyle='rgba(60,40,20,.15)';x.fillRect(0,0,W,H);
+ const m=W>800?A.x-40:8,w=W>800?A.w+80:W-16,y=A.y+12,h=A.h*.62;x.fillStyle='rgba(0,0,0,.35)';x.fillRect(m+6,y+10,w,h);OY.dose(x,OY.doku('ahsap','#5a3417','#9a6236'),m-14,y-14,w+28,h+28,.6);x.save();x.beginPath();x.rect(m,y,w,h);x.clip();OY.dose(x,OY.doku('beton','#1e3a2c','#2a4a38',9),m,y,w,h,1.4);const r=OY.rng(3);x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=18;x.lineCap='round';for(let i=0;i<9;i++){x.beginPath();x.moveTo(m+r()*w,y+r()*h);x.quadraticCurveTo(m+r()*w,y+r()*h,m+r()*w,y+r()*h);x.stroke()}x.fillStyle='rgba(255,255,255,.55)';x.font='700 26px "Bricolage Grotesque",sans-serif';x.globalAlpha=.25;for(const[s,a,b]of[['7 × 8 = 56',.08,.2],['12 + 9',.72,.82],['π',.85,.25],['√49',.1,.85],['3²',.6,.12]]){x.fillText(s,m+w*a,y+h*b)}x.restore();
+ x.fillStyle='#6b4022';x.fillRect(m-20,y+h+10,w+40,16);x.fillStyle='#f4f1ea';x.fillRect(m+w*.2,y+h+2,40,9);x.fillStyle='#ffd45a';x.fillRect(m+w*.2+50,y+h+3,30,8);x.fillStyle='#3a3a3a';OY.rr(x,m+w*.7,y+h-4,60,14,3);x.fill();x.fillStyle='#c9b48e';x.fillRect(m+w*.7,y+h-8,60,6)},{yan:.2});
+OY.css('sy-kagit',OY.tuval(256,128,x=>{OY.dose(x,OY.doku('kagit'),0,0,256,128,.7);x.fillStyle='rgba(80,120,200,.18)';for(let y=22;y<128;y+=18)x.fillRect(0,y,256,1.5);x.fillStyle=OY.lin(x,0,0,0,128,['rgba(255,255,255,.4)','rgba(0,0,0,0)','rgba(0,0,0,.12)']);x.fillRect(0,0,256,128)},1));
+OY.css('sy-tebesir',OY.tuval(400,16,x=>{x.fillStyle='#ffb400';x.fillRect(0,0,400,16);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,2,400,4)},1));
 let state='menu',best=0,sc=0,ans=0,T=6,left=0,overAt=0,raf=0,lt=0;
 try{best=+localStorage.getItem('ys-best')||0}catch(e){}$('bs').textContent=best;
 const R=n=>Math.floor(Math.random()*n);

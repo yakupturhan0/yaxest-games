@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=27;
+var SAYI=28;
 var HABER=[
+ {d:'12 Aralık',k:'Manşet',h:'Diyar derinlik kazandı',s:'Ressamların eskizleri gerçek oldu: kasaba artık her yönden dolaşılabilen, gölgeleri ve uzaktaki tepeleri olan bir dünya. Kamerayı çevirebilir, yere ya da canavara tıklayarak ilerleyebilir, göl kıyısında oltayı suya kendi elinle atabilirsin. Ayarlar baştan yazıldı; eski telefonlar için kalite kendiliğinden ayarlanıyor.'},
  {d:'11 Aralık',k:'Manşet',h:'Kasabanın ressamları yeni bir Diyar çiziyor',s:'Lonca panosuna ilk eskizler asıldı: gür ormanlar, derinliği olan yollar, ışığı yakalayan yapraklar. Diyar\x27ın görüntüsü büyük bir değişime hazırlanıyor ve hedef bu eskizlerin seviyesi. Ressamlar acele etmiyor; yeni görünüm parça parça, önce ormanlardan başlayarak kasabaya gelecek. Maceracıların ilerlemesi, eşyası ve evi olduğu gibi kalacak.'},
  {d:'12 Aralık',k:'Manşet',h:'Yollar açıldı, yataklar paylaşıldı',s:'Artık yere işaret eden maceracı oraya yürüyor; canavarı gösteren doğruca üstüne atılıyor, klavyeyi sevenler de eskisi gibi yolunu buluyor. Komşular birbirini takılmadan yürürken görüyor, savaşçının atılışı geri sekmiyor. Evlerde de misafirler ev sahibiyle aynı yatağa uzanabiliyor; kapıdan çıkan da artık içeride hayalet gibi kalmıyor.'},
  {d:'11 Aralık',k:'Kasaba',h:'Kapıya yeni bir bekçi dikildi',s:'Diyar\x27ın kapısında artık kılık değiştirmiş otomatonları ayıklayan sessiz bir bekçi duruyor. Gerçek maceracılar çoğu zaman onu fark etmeden geçiyor; ara sıra tek bir mühür bastırması istenebilir. Pazarı ve düello meydanını sahte yolculardan korumak için.'},

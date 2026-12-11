@@ -11,15 +11,14 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <meta name="description" content="Yaxest Games mağazası: oyun oynayarak jeton kazan, karakterini giydir, arayüz temasını değiştir.">
-<meta name="theme-color" content="#0b0820">
+<meta name="theme-color" content="#07080d">
 <link rel="canonical" href="https://yaxestgames.com/magaza/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/ortak.css?v=20261208a"><link rel="stylesheet" href="../css/magaza.css?v=20261208a">
+<link rel="stylesheet" href="../css/ortak.css?v=20261211e"><link rel="stylesheet" href="../css/magaza.css?v=20261211e">
 </head>
 <body>
 <header class="yhead"><div class="yhead-in"><a class="ylogo" href="../">Yaxest<span>.</span>Games</a><nav class="ynav" aria-label="Site menüsü"><ul><li><a href="../">Ana sayfa</a></li><li><a href="../oyunlar.html">Oyunlar</a></li><li><a href="../diyar/">Diyar</a></li><li><a href="../rehber/">Rehber</a></li><li><a href="../magaza/" aria-current="page">Mağaza</a></li><li><a href="../hesap/">Hesap</a></li></ul></nav></div></header>
-<div class="top"><div class="in"><h1>Mağaza</h1><span class="yx-chip">🪙 <b data-yx="coins">0</b></span><span id="langslot"></span></div></div>
+<div class="top"><div class="in"><h1>Mağaza</h1><span class="yx-chip"><i class="jeton" aria-hidden="true"></i> <b data-yx="coins">0</b></span><span id="langslot"></span></div></div>
 <main>
 <section class="stage" aria-label="Karakter">
  <span class="pvn" id="pvn" hidden>Önizleme</span>
@@ -45,6 +44,7 @@
 <div class="bar2" id="bar" hidden><div class="in"><div class="bav" id="bav"></div><div class="tx"><span id="bn"></span><small id="bs"></small></div><button class="btn alt" id="bx" type="button" aria-label="Vazgeç">✕</button><button class="btn" id="bb" type="button">Satın al</button></div></div>
 <div id="vw" role="dialog" aria-modal="true" aria-label="Karakter"><button class="nv x" id="vx" type="button" aria-label="Kapat">✕</button><button class="nv l" id="vl" type="button" aria-label="Önceki">‹</button><button class="nv r" id="vr" type="button" aria-label="Sonraki">›</button><div class="tt" id="vt"></div><div class="stg" id="vs"><div id="vp"></div></div><div class="md" id="vm"></div><div class="ds" id="vd"></div><div class="act"><button class="btn" id="va" type="button"></button></div><div class="hint">↔ sürükle: döndür · ‹ › karakter değiştir</div></div>
 <div id="modal" hidden role="dialog" aria-modal="true"><div class="bx"><h3>Yeni eşya!</h3><div class="pic" id="mpic"></div><b id="mnm"></b><button class="btn" id="mok" type="button">Tak</button><button class="btn alt" id="mcl" type="button">Kapat</button></div></div>
-<script src="../games.js"></script><script src="../i18n-dict.js"></script><script src="../i18n.js"></script><script src="../economy.js"></script><script src="../backup.js"></script>
-<script src="../js/magaza.js?v=20261208a"></script>
+<script src="../games.js"></script><script src="../i18n-dict.js?v=20261211e"></script><script src="../i18n.js"></script><script src="../economy.js"></script><script src="../backup.js"></script>
+<script src="../js/magaza.js?v=20261211e"></script>
+<script src="../lib/gsap.min.js"></script><script src="../lib/ScrollTrigger.min.js"></script><script src="../js/hareket.js?v=20261211e"></script>
 </body></html>

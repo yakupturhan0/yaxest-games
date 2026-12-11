@@ -1,27 +1,99 @@
 /* =========================================================
    Yaxest Games · ortak stiller
-   Tüm site sayfalarında (ana sayfa hariç tutulan bölümler kendi
-   dosyasında) kullanılan renkler, site menüsü, alt bilgi, tablo
-   ve form doğrulama görünümü. Sayfaya özel stiller css/ altındaki
-   kendi dosyalarındadır.
+   Yazı tipleri, renkler, site menüsü, alt bilgi, tablo ve form
+   doğrulama görünümü. Sayfaya özel stiller css/ altındaki kendi
+   dosyalarındadır.
    ========================================================= */
 
-/* ---------- Renkler ve ölçüler (CSS değişkenleri) ---------- */
-:root {
-  --y-zemin: #0b0820;
-  --y-zemin2: #14102b;
-  --y-kart: #1a1440;
-  --y-yazi: #f6f3ff;
-  --y-soluk: #a9a3cf;
-  --y-cizgi: rgba(255, 255, 255, 0.12);
-  --y-sari: #ffd23f;
-  --y-pembe: #ff5c8a;
-  --y-nane: #3ddbb0;
-  --y-hata: #ff6b7a;
-  --y-radius: 14px;
+/* ---------- Yazı tipleri (sitenin kendi sunucusundan) ----------
+   Yaxest: Mona Sans (kalınlık + genişlik ekseni), Rusça harfler Onest. Lisanslar: fonts/ */
+@font-face {
+  font-family: "Yaxest";
+  src: url("../fonts/mona-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Yaxest";
+  src: url("../fonts/mona-sans-latin-ext-wdth-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: "Yaxest";
+  src: url("../fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* ---------- Ekran okuyucuya özel metin ---------- */
+/* ---------- Renkler ve ölçüler ----------
+   Adlar economy.js temalarıyla ortak: mağazadan tema alan oyuncuda bu renkler değişir. */
+:root {
+  color-scheme: dark;
+  --yazi: "Yaxest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #0a0a0a;
+  --bg2: #161616;
+  --card: #2b2b2b;
+  --ink: #fff;
+  --mute: #bdbdbd;
+  --pink: #ffb400;
+  --yellow: #ffb400;
+  --mint: #ffd980;
+  --blue: #ffd980;
+  --cyan: #ffd980;
+  /* Sitenin vurgu rengi: logodaki sarı. Temayla birlikte değişir, hiçbir temada pembeye dönmez. */
+  --vurgu: var(--yellow);
+  --dolgu: rgba(255, 255, 255, 0.1);
+  --hata: #ff7a45;
+  --kenar: clamp(20px, 4.4vw, 72px);
+  --kes: 16px;
+  --verev: clamp(44px, 7vw, 128px);
+  --cik: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#yx-toast,
+#ych .yxp,
+#yx-gift {
+  font-family: var(--yazi) !important;
+}
+
+::selection {
+  background: var(--vurgu);
+  color: var(--bg);
+}
+
 .gizli-metin {
   position: absolute;
   width: 1px;
@@ -31,187 +103,444 @@
   white-space: nowrap;
 }
 
-/* ---------- Site üst bilgisi ve menü (her sayfada aynı) ---------- */
+/* ---------- Dev başlık yazısı ---------- */
+.dev,
+main h1 {
+  font-weight: 900;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+/* ---------- Sayfalar arası verev geçiş (tarayıcı desteklemiyorsa sayfa normal açılır) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition {
+    background: #ffb400;
+  }
+  ::view-transition-old(root) {
+    animation: verev-cik 0.5s cubic-bezier(0.7, 0, 0.25, 1) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: verev-gir 0.5s 0.11s cubic-bezier(0.7, 0, 0.25, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes verev-cik {
+  from {
+    clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%);
+  }
+}
+@keyframes verev-gir {
+  from {
+    clip-path: polygon(140% 0, 180% 0, 140% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 180% 0, 140% 100%, -40% 100%);
+  }
+}
+
+/* ---------- Düğme: verev kesim, üzerine gelince verev dolgu ---------- */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 56px;
+  padding: 0 34px;
+  border: 0;
+  clip-path: polygon(var(--kes) 0, 100% 0, calc(100% - var(--kes)) 100%, 0 100%);
+  background: var(--vurgu);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.06rem;
+  font-stretch: 92%;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 -20px;
+  z-index: -1;
+  background: #fff;
+  transform: translateX(-104%) skewX(-16deg);
+  transition: transform 0.5s var(--cik);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: skewX(-16deg);
+}
+.btn:hover,
+.btn:focus-visible {
+  color: #0a0a0a;
+}
+.btn:active {
+  scale: 0.97;
+}
+.btn.alt {
+  background: rgba(255, 255, 255, 0.17);
+  color: var(--ink);
+}
+.btn.alt:hover,
+.btn.alt:focus-visible {
+  color: #0a0a0a;
+}
+.btn.kucuk {
+  --kes: 12px;
+  min-height: 44px;
+  padding: 0 26px;
+  font-size: 0.97rem;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn:disabled::before {
+  content: none;
+}
+
+/* ---------- Site menüsü (iç sayfalar) ---------- */
 .yhead {
-  background: rgba(11, 8, 32, 0.92);
-  border-bottom: 1px solid var(--y-cizgi);
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
   position: relative;
   z-index: 30;
+  overflow-x: clip;
+  font-family: var(--yazi);
 }
-
 .yhead-in {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 10px 20px;
+  padding: 18px var(--kenar) 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 10px clamp(16px, 4vw, 56px);
   flex-wrap: wrap;
 }
-
 .ylogo {
-  color: var(--y-yazi);
-  font-weight: 800;
-  font-size: 1.1rem;
+  color: var(--ink);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+  line-height: 44px;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
-
 .ylogo span {
-  color: var(--y-sari);
+  color: var(--vurgu);
 }
-
 .ynav ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
 }
-
+.ynav li {
+  margin: 0;
+}
 .ynav a {
-  display: inline-block;
-  padding: 8px 12px;
-  border-radius: 999px;
-  color: var(--y-soluk);
-  font-weight: 600;
-  font-size: 0.95rem;
+  --kes: 11px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+  font-stretch: 92%;
   text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(var(--kes) 0, 100% 0, calc(100% - var(--kes)) 100%, 0 100%);
+  transition: color 0.25s;
 }
-
-.ynav a:hover {
-  color: var(--y-yazi);
-  background: rgba(255, 255, 255, 0.07);
+.ynav a::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  background: var(--vurgu);
+  transform: translateX(-104%) skewX(-14deg);
+  transition: transform 0.4s var(--cik);
 }
-
-/* Bulunulan sayfa vurgulanır */
+.ynav a:hover,
+.ynav a:focus-visible,
 .ynav a[aria-current="page"] {
-  color: var(--y-zemin);
-  background: var(--y-sari);
+  color: var(--bg);
 }
-
-/* Dar ekranda menü yatay kaydırılır, satır kırılmaz */
-@media (max-width: 640px) {
+.ynav a:hover::before,
+.ynav a:focus-visible::before,
+.ynav a[aria-current="page"]::before {
+  transform: skewX(-14deg);
+}
+@media (max-width: 720px) {
   .yhead-in {
-    padding: 8px 12px;
-    gap: 6px;
+    padding-top: 12px;
+    gap: 2px;
   }
-
   .ynav {
-    width: 100%;
-    overflow-x: auto;
+    width: calc(100% + 24px);
+    margin-inline: -12px;
   }
-
   .ynav ul {
-    flex-wrap: nowrap;
+    justify-content: space-between;
   }
-
   .ynav a {
-    padding: 7px 10px;
-    font-size: 0.88rem;
-    white-space: nowrap;
+    padding: 0 clamp(7px, 2.3vw, 14px);
+    font-size: clamp(0.8rem, 3.9vw, 1rem);
+    font-stretch: 78%;
   }
 }
 
 /* ---------- Alt bilgi ---------- */
 .yfoot {
-  max-width: 1120px;
-  margin: 48px auto 0;
-  padding: 24px 20px 40px;
-  border-top: 1px solid var(--y-cizgi);
-  color: var(--y-soluk);
-  font-size: 0.9rem;
+  position: relative;
+  margin-top: 96px;
+  padding: calc(var(--verev) + 12px) var(--kenar) 56px;
+  background: var(--vurgu);
+  color: var(--bg);
+  clip-path: polygon(0 var(--verev), 100% 0, 100% 100%, 0 100%);
+  font-weight: 600;
 }
-
 .yfoot ul {
   list-style: none;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   padding: 0;
   display: flex;
-  gap: 16px;
+  gap: 0 32px;
   flex-wrap: wrap;
 }
-
+.yfoot li {
+  margin: 0;
+}
+.yfoot p {
+  margin: 0;
+}
 .yfoot a {
-  color: var(--y-sari);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bg);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: translate 0.3s var(--cik);
+}
+.yfoot a:hover,
+.yfoot a:focus-visible {
+  background: #0a0a0a;
+  color: var(--vurgu);
 }
 
-/* ---------- Veri tablosu ---------- */
+/* ---------- Veri tablosu: çizgi yok, satırlar zemin tonuyla ayrılır ---------- */
 .ytab {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95rem;
 }
-
 .ytab caption {
   text-align: left;
-  color: var(--y-soluk);
-  padding: 0 0 10px;
+  color: var(--mute);
+  padding: 0 0 14px;
 }
-
 .ytab th,
 .ytab td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--y-cizgi);
+  padding: 14px 18px;
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
-
 .ytab thead th {
-  position: sticky;
-  top: 0;
-  background: var(--y-kart);
-  color: var(--y-yazi);
+  color: var(--mute);
   font-weight: 700;
   white-space: nowrap;
 }
-
-.ytab tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
+.ytab tbody tr:nth-child(odd) {
+  background: var(--bg2);
 }
-
+.ytab tbody tr {
+  transition: background 0.2s;
+}
 .ytab tbody tr:hover {
-  background: rgba(255, 210, 63, 0.08);
+  background: var(--card);
 }
-
 .ytab tfoot th,
 .ytab tfoot td {
-  border-bottom: 0;
-  border-top: 2px solid var(--y-cizgi);
+  padding-top: 24px;
   font-weight: 700;
 }
-
 .ytab .sayi {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Form doğrulama görünümü ---------- */
-/* :user-invalid kullanıcı alanla etkileşime girdikten sonra devreye girer */
+/* ---------- Form ---------- */
 input:user-invalid,
 textarea:user-invalid,
 select:user-invalid {
-  border-color: var(--y-hata) !important;
+  background-color: #7a1a0a !important;
+  color: #fff !important;
 }
-
 .form-hata {
-  color: var(--y-hata);
-  font-weight: 600;
+  color: var(--hata);
+  font-weight: 700;
   margin: 4px 0 0;
   min-height: 1.2em;
 }
-
 .form-ipucu {
-  color: var(--y-soluk);
-  font-size: 0.85rem;
+  color: var(--mute);
+  font-size: 0.9rem;
   margin: 2px 0 0;
 }
 
-/* ---------- Klavye odağı her yerde görünür ---------- */
+/* ---------- Dil seçici, jeton ---------- */
+.ylang {
+  min-height: 44px;
+  max-width: 124px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.97rem;
+  font-stretch: 92%;
+  cursor: pointer;
+}
+.ylang option {
+  background: #161616;
+  color: #fff;
+}
+.yx-chip {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 6px !important;
+  min-height: 44px;
+  color: var(--ink) !important;
+  font-size: 1.02rem !important;
+}
+.jeton {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--vurgu);
+  transform: skewX(-14deg);
+  flex: none;
+}
+#yx-toast {
+  width: max-content;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: var(--vurgu) !important;
+  color: #0a0a0a !important;
+  padding: 14px 34px !important;
+}
+#yx-gift .b {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--card) !important;
+}
+
+/* ---------- Klavye odağı: çerçeve yerine dolgu ---------- */
 :focus-visible {
-  outline: 3px solid var(--y-sari);
-  outline-offset: 3px;
+  outline: 0;
+}
+:where(a, button, summary, [tabindex="0"]):focus-visible {
+  background-color: var(--vurgu);
+  color: #0a0a0a;
+}
+:where(select):focus-visible {
+  background-color: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/*=ic-sayfa=*/
+/* ---------- İç sayfalar: üstte verev kesimli sarı afiş, menü ve büyük başlık onun üstünde ---------- */
+body:not(.ana) {
+  margin: 0;
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--yazi);
+  font-size: 1.03rem;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body:not(.ana)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--afis-boy, clamp(290px, 31vw, 500px));
+  background: var(--afis, var(--vurgu));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--verev)), 0 100%);
+}
+body:not(.ana) .yhead,
+body:not(.ana) .top {
+  --ink: #0a0a0a;
+  color: #0a0a0a;
+}
+body:not(.ana) .yhead .ylogo span {
+  color: #fff;
+}
+body:not(.ana) .ynav a:hover,
+body:not(.ana) .ynav a:focus-visible,
+body:not(.ana) .ynav a[aria-current="page"] {
+  color: #fff;
+}
+body:not(.ana) .ynav a::before {
+  background: #0a0a0a;
+}
+body:not(.ana) .top .jeton {
+  background: #0a0a0a;
+}
+body:not(.ana) .yx-chip {
+  color: inherit !important;
+}
+main h1,
+.top h1 {
+  font-weight: 900;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  font-size: clamp(4rem, 11vw, 11.5rem);
+  margin: 0;
+  color: #0a0a0a;
+}
+main h2 {
+  font-weight: 900;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }

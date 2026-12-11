@@ -1,0 +1,3 @@
+Karakter modelleri ve animasyonlar: KayKit - Adventurers ve Skeletons paketleri, Kay Lousberg (www.kaylousberg.com).
+Lisans: Creative Commons Zero (CC0 1.0). Kisisel, egitim ve ticari kullanima aciktir; kaynak gostermek zorunlu degildir.
+Modeller bu oyun icin kucultuldu ve duzenlendi.

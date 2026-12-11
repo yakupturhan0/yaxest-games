@@ -95,7 +95,7 @@ function put(s){var A=all();A[cur]=s;try{localStorage.setItem(KEY,JSON.stringify
 var css=document.createElement('style');
 css.textContent='html,body{overscroll-behavior:none}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas{touch-action:none}'+
 '#yoyb{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px);width:44px;height:44px;border-radius:50%;border:0;padding:0;background:rgba(31,26,66,.9);color:#fff;z-index:99998;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0}'+
-'#yoyb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#yoyb b{position:relative;font:800 15px/1 "Bricolage Grotesque",system-ui,sans-serif}#yoyb i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#ff5c8a;color:#fff;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px;display:none}#yoyb.dot i{display:block}'+
+'#yoyb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#yoyb b{position:relative;font:800 15px/1 "Bricolage Grotesque",system-ui,sans-serif}#yoyb i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#d0281c;color:#fff;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px;display:none}#yoyb.dot i{display:block}'+
 '#yoyb.pop{animation:yoyp .7s cubic-bezier(.2,1.6,.4,1)}@keyframes yoyp{40%{transform:scale(1.35)}}'+
 '#yoyp button,#yoyp .it,#yoyp .bt{border-radius:0!important;margin:0;height:auto;min-height:44px;min-width:0;width:auto;box-sizing:border-box;line-height:1.25;letter-spacing:0;text-transform:none;transform:none;font-family:"Bricolage Grotesque",system-ui,sans-serif}#yoyp .x{border-radius:50%!important;min-height:44px}#yoyp .it{width:100%}'+
 '#yoyp{position:fixed;inset:0;z-index:100000;display:none;align-items:flex-end;justify-content:center;background:rgba(8,6,22,.6);font-family:"Bricolage Grotesque",system-ui,sans-serif;color:#f6f3ff;-webkit-user-select:none;user-select:none}#yoyp.on{display:flex}'+
@@ -142,14 +142,14 @@ var fxc=null;
 function burst(kind,big){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;kind=EF[kind]?kind:'konfeti';
  if(!fxc){fxc=document.createElement('canvas');fxc.id='yoyfx';document.body.appendChild(fxc)}
  var d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;fxc.width=W*d;fxc.height=H*d;var x=fxc.getContext('2d');x.setTransform(d,0,0,d,0,0);
- var cols=[G0.c,'#ffd23f','#ff5c8a','#3ddbb0','#6aa8ff','#fff'],P=[],n=big?140:80,i;
+ var cols=[G0.c,'#ffd23f','#ff7a1a','#3ddbb0','#6aa8ff','#fff'],P=[],n=big?140:80,i;
  for(i=0;i<n;i++){var a=Math.random()*6.283,sp=(kind==='fisek'?4+Math.random()*7:2+Math.random()*7)*(big?1.2:1);
   var ox=kind==='konfeti'||kind==='kalp'?W*(.2+Math.random()*.6):W/2+(kind==='fisek'?(i%3-1)*W*.25:0),oy=kind==='konfeti'||kind==='kalp'?-20-Math.random()*80:H*(kind==='fisek'?.35+(i%3)*.05:.45);
   P.push({x:ox,y:oy,vx:kind==='konfeti'||kind==='kalp'?(Math.random()-.5)*3:Math.cos(a)*sp,vy:kind==='konfeti'||kind==='kalp'?2+Math.random()*4:Math.sin(a)*sp,c:cols[i%cols.length],r:3+Math.random()*4,rot:Math.random()*6,l:1})}
  var t0=performance.now();(function fr(){var t=(performance.now()-t0)/1000;x.clearRect(0,0,W,H);var alive=0;
   P.forEach(function(p){if(p.l<=0)return;p.x+=p.vx;p.y+=p.vy;p.vy+=kind==='konfeti'||kind==='kalp'?.05:.12;p.vx*=.99;p.rot+=.15;p.l-=kind==='konfeti'||kind==='kalp'?.006:.014;if(p.l<=0)return;alive++;x.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));x.fillStyle=p.c;
    if(kind==='yildiz'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.beginPath();for(var k=0;k<10;k++){var rr=k%2?p.r*.45:p.r*1.4,aa=k*Math.PI/5;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.restore()}
-   else if(kind==='kalp'){x.font=(p.r*4)+'px sans-serif';x.fillText('❤',p.x,p.y)}
+   else if(kind==='kalp'){x.font=(p.r*4)+'px sans-serif';x.fillText('◆',p.x,p.y)}
    else if(kind==='kivilcim'){x.fillRect(p.x,p.y,2,p.r*2.2)}
    else if(kind==='fisek'){x.beginPath();x.arc(p.x,p.y,p.r*.6,0,7);x.fill()}
    else{x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*.5,p.r*2,p.r);x.restore()}});

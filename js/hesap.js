@@ -41,13 +41,13 @@ function draw() {
   av();
   if (!A || !A.conf()) {
     v.innerHTML =
-      '<div class="notice">🛠️ ' +
+      '<div class="notice">' +
       esc(
         T(
           "Hesap sistemi çok yakında açılıyor. Bu arada ilerlemeni Mağaza → Yedek bölümünden kodla yedekleyebilirsin.",
         ),
       ) +
-      '</div><a class="btn alt" href="../magaza/">💾 ' +
+      '</div><a class="btn alt" href="../magaza/">' +
       esc(T("Yedek al")) +
       "</a>";
     return;
@@ -55,17 +55,17 @@ function draw() {
   const s = A.state();
   if (s) {
     v.innerHTML =
-      '<section class="card"><div class="me"><span class="pill">✓ ' +
+      '<section class="card"><div class="me"><span class="pill">' +
       esc(T("Giriş yapıldı")) +
       "</span><b>" +
       esc(s.email) +
       "</b></div>" +
-      '<div class="fine">☁️ ' +
+      '<div class="fine">' +
       esc(T("Son eşitleme")) +
       ': <b id="last">' +
       esc(when(s.last)) +
       '</b></div><div class="msg" id="msg" role="status"></div>' +
-      '<div class="row"><button class="btn" id="sy" type="button">🔄 ' +
+      '<div class="row"><button class="btn" id="sy" type="button">' +
       esc(T("Şimdi eşitle")) +
       '</button><button class="btn alt" id="so" type="button">' +
       esc(T("Çıkış yap")) +
@@ -76,7 +76,7 @@ function draw() {
       esc(T("Hesabın ve buluttaki ilerlemen kalıcı olarak silinir. Bu cihazdaki oyun verin kalır.")) +
       '</p><div class="msg" id="msg2" role="status"></div><label>' +
       esc(T("Şifren")) +
-      '<input id="dpw" type="password" autocomplete="current-password"></label><button class="btn danger" id="dl" type="button">🗑️ ' +
+      '<input id="dpw" type="password" autocomplete="current-password"></label><button class="btn danger" id="dl" type="button">' +
       esc(T("Hesabımı sil")) +
       "</button></section>";
     // Diyar ayarlarındaki "Hesabımı sil" buraya #sil ile gelir: silme bölümüne kaydır
@@ -91,7 +91,7 @@ function draw() {
           say(T("Güncellendi, sayfa yenileniyor…"), true);
           setTimeout(() => location.reload(), 900);
         } else {
-          say("✅ " + T("Her şey güncel"), true);
+          say(T("Her şey güncel"), true);
           $("last").textContent = when(A.state().last);
         }
       } catch (e) {
@@ -142,7 +142,7 @@ function draw() {
     (mode === "in" ? "current-password" : "new-password") +
     '" minlength="6" required><button type="button" id="eye" aria-label="' +
     esc(T("Göster")) +
-    '">👁</button></span></label>' +
+    '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.600-4.600 6-7 10-7s7.400 2.400 10 7c-2.600 4.600-6 7-10 7s-7.400-2.400-10-7z"/><circle cx="12" cy="12" r="3.200"/></svg></button></span></label>' +
     (mode === "up"
       ? "<label>" +
         esc(T("Şifreni tekrar yaz")) +
@@ -200,7 +200,7 @@ function draw() {
       }
       try {
         await A.reset(e);
-        say("✅ " + T("Şifre yenileme bağlantısı e-postana gönderildi"), true);
+        say(T("Şifre yenileme bağlantısı e-postana gönderildi"), true);
       } catch (x) {
         fail(x);
       }
@@ -233,7 +233,7 @@ function draw() {
       let n = 0;
       if (mode === "up") await A.signUp(e, p);
       else n = await A.signIn(e, p);
-      say("✅ " + T("Giriş yapıldı"), true);
+      say(T("Giriş yapıldı"), true);
       if (n > 0) setTimeout(() => location.reload(), 800);
       else setTimeout(draw, 500);
     } catch (x) {

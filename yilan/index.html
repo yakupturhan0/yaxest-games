@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet"><title>Yaxest Yılan: ücretsiz online oyun | Yaxest Games</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://formsubmit.co wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Yaxest Yılan: ücretsiz online oyun | Yaxest Games</title>
 <!--seo-->
 <meta name="description" content="Yaxest Yılan: Elmaları ye, uzadıkça hızlan. Duvara ve kendine çarpma. Hemen tarayıcıda ücretsiz oyna, indirme yok. Telefonda da çalışır.">
 <link rel="canonical" href="https://yaxestgames.com/yilan/">
@@ -17,6 +17,17 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Yaxest Yılan", "url": "https://yaxestgames.com/yilan/", "description": "Elmaları ye, uzadıkça hızlan. Duvara ve kendine çarpma.", "genre": "Arcade", "applicationCategory": "Game", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en", "de", "es", "fr", "pt", "ru", "it"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "Yaxest Games", "url": "https://yaxestgames.com/"}}</script>
 <!--/seo-->
 <style>*{box-sizing:border-box;margin:0}body{background:#14102b;color:#f6f3ff;font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:12px;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow-x:hidden}header{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header a{color:#a9a3cf;text-decoration:none}h1{font-size:1.4rem;font-weight:800}.stat{color:#ffd23f;font-weight:700}button{font:inherit;font-weight:700;background:#ffd23f;color:#14102b;border:0;border-radius:999px;padding:12px 26px;min-height:44px;cursor:pointer}button:focus-visible{outline:3px solid #fff}</style>
+<link rel="stylesheet" href="../oyun-ortak.css?v=20261211o1">
+<script src="../oyun-ortak.js?v=20261211o1"></script>
+<style>
+body{padding:0 0 max(16px,env(safe-area-inset-bottom))!important;color:#fff!important}
+body>header h1{display:none}.stat{color:#b9b9b9!important}.stat span{color:#fff;font-weight:900;font-size:1.1rem}
+html body canvas#c{width:min(calc(100% - 32px),calc(100dvh - 220px))!important;max-width:680px!important;background:#2f6b22!important;border-radius:0!important}
+html body button#r{font:900 1.2rem/1 var(--oy-yz)!important;font-style:italic!important;background:#ffb400!important;color:#0a0a0a!important;border-radius:0!important;min-height:58px!important;min-width:240px;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);transition:transform .16s,background .16s}
+html body button#r:is(:hover,:focus-visible){background:#fff!important;transform:scale(1.04)}
+@media(max-width:760px){.stat{font-size:0!important}.stat #s{font-size:1.3rem}.stat #b{display:none}}
+body>p{color:#fff!important;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.6);padding:0 20px}
+</style>
 <style>body{touch-action:none}canvas{width:min(100%,calc(100dvh - 240px));min-width:240px;max-width:420px;aspect-ratio:1;background:#1f1a42;border-radius:18px;touch-action:none}p{color:#a9a3cf;font-size:.9rem;text-align:center}</style></head><body>
 <header><a href="../">← Yaxest Games</a><h1>🐍 Yılan</h1><span class="stat">Skor <span id="s">0</span> · Rekor <span id="b">0</span></span></header>
 <canvas id="c" width="400" height="400"></canvas>
@@ -24,6 +35,14 @@
 <p>Ok tuşları, WASD veya ekranda kaydırma ile yönlendir.</p>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),N=20,S=20;
+c.width=c.height=800;x.scale(2,2);
+/* ---- görünüm: bahçe ---- */
+OY.sahne((x,W,H,A)=>{OY.dose(x,OY.doku('cim','#24561c','#4b8a2e',5),0,0,W,H,1);const r=OY.rng(8);for(let i=0;i<W*H/9000;i++){const X=r()*W,Y=r()*H;if(X>A.x-30&&X<A.x+A.w+30&&Y>A.y-30&&Y<A.y+A.h+30)continue;const t=r();if(t<.5){const c=['#fff','#ffd45a','#e0301c'][(r()*3)|0];for(let k=0;k<6;k++){x.fillStyle=c;x.beginPath();x.arc(X+Math.cos(k*1.047)*4,Y+Math.sin(k*1.047)*4,3,0,7);x.fill()}x.fillStyle='#c97a00';x.beginPath();x.arc(X,Y,2.6,0,7);x.fill()}else if(t<.62){const s=8+r()*16;x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(X+3,Y+5,s,s*.7,0,0,7);x.fill();x.fillStyle=OY.rad(x,X,Y,s,['#c3c6c8','#8d9295','#5b6063'],X-s*.3,Y-s*.3);x.beginPath();x.ellipse(X,Y,s,s*.75,r()*3,0,7);x.fill()}else{x.fillStyle='rgba(15,50,10,.4)';x.beginPath();x.ellipse(X,Y,12+r()*18,6+r()*9,0,0,7);x.fill()}}
+ const g=16;x.fillStyle='rgba(0,0,0,.4)';x.fillRect(A.x-g+4,A.y-g+10,A.w+2*g,A.h+2*g);OY.dose(x,OY.doku('cam','#6b3f1c','#a8703a'),A.x-g,A.y-g,A.w+2*g,A.h+2*g,.6);x.fillStyle='rgba(255,230,180,.25)';x.fillRect(A.x-g,A.y-g,A.w+2*g,3);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(A.x-4,A.y-4,A.w+8,A.h+8)},{yan:0});
+const YL={};
+YL.zem=OY.tuval(400,400,x=>{OY.dose(x,OY.doku('cim','#4a8f2c','#79bd46',3),0,0,400,400,.5);for(let i=0;i<20;i++)for(let j=0;j<20;j++)if((i+j)%2){x.fillStyle='rgba(10,50,0,.13)';x.fillRect(i*20,j*20,20,20)}x.fillStyle=OY.lin(x,0,0,0,18,['rgba(0,0,0,.4)','rgba(0,0,0,0)']);x.fillRect(0,0,400,18);x.fillStyle=OY.lin(x,0,0,14,0,['rgba(0,0,0,.3)','rgba(0,0,0,0)']);x.fillRect(0,0,14,400)},2);
+YL.elma=OY.tuval(30,30,x=>{x.translate(15,16);x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(2,7,9,4,0,0,7);x.fill();x.fillStyle=OY.rad(x,0,0,11,['#ff7a5a','#d0281c','#8a0f0a'],-3,-4);x.beginPath();x.moveTo(0,-5);x.bezierCurveTo(5,-9,10,-5,9,1);x.bezierCurveTo(8,7,4,9,0,7.5);x.bezierCurveTo(-4,9,-8,7,-9,1);x.bezierCurveTo(-10,-5,-5,-9,0,-5);x.fill();x.fillStyle='#5a3316';x.fillRect(-.8,-10,1.8,6);x.fillStyle='#4fae3a';x.beginPath();x.ellipse(4,-9,4.5,2.2,-.5,0,7);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-4,-2,1.6,2.6,.5,0,7);x.fill()},3);
+YL.bas=OY.tuval(34,30,x=>{x.translate(15,15);x.fillStyle='#d0281c';x.fillRect(10,-.8,6,1.6);OY.yol(x,[15,-.8,19,-3,18,0,19,3,15,.8]);x.fill();x.fillStyle='#1c5226';x.beginPath();x.ellipse(0,0,12,10,0,0,7);x.fill();x.fillStyle=OY.lin(x,0,-10,0,10,['#7ad04a','#4aa033','#2f7a28']);x.beginPath();x.ellipse(0,0,11,9,0,0,7);x.fill();for(const q of[-1,1]){x.fillStyle='#fff';x.beginPath();x.arc(3,q*5.4,3.5,0,7);x.fill();x.fillStyle='#0c0c0c';x.beginPath();x.arc(4.3,q*5.4,1.9,0,7);x.fill();x.beginPath();x.arc(9.5,q*2,.8,0,7);x.fill()}},3);
 let sn,d,nd,ap,sc,t,best=0;
 try{best=+localStorage.getItem('yy-best')||0}catch(e){}
 document.getElementById('b').textContent=best;
@@ -34,10 +53,11 @@ if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(p=>p.x==h.x&&p.y==h.y)){window.YS&&YS.p
 sn.unshift(h);
 if(h.x==ap.x&&h.y==ap.y){window.YS&&YS.play('ok');sc++;document.getElementById('s').textContent=sc;rnd();clearInterval(t);t=setInterval(step,Math.max(60,130-sc*3))}else sn.pop();draw()}
 function over(){clearInterval(t);if(sc>best){best=sc;document.getElementById('b').textContent=best;try{localStorage.setItem('yy-best',best)}catch(e){}}
-x.fillStyle='rgba(20,16,43,.8)';x.fillRect(0,0,400,400);x.fillStyle='#ff5c8a';x.font='800 40px sans-serif';x.textAlign='center';x.fillText(window.YT?YT('Oyun bitti'):'Oyun bitti',200,205)}
-function draw(){x.fillStyle='#1f1a42';x.fillRect(0,0,400,400);
-x.fillStyle='#ff5c8a';x.beginPath();x.arc(ap.x*S+10,ap.y*S+10,8,0,7);x.fill();
-sn.forEach((p,i)=>{x.fillStyle=i?'#3ddbb0':'#ffd23f';x.beginPath();x.roundRect(p.x*S+1,p.y*S+1,S-2,S-2,6);x.fill()})}
+x.fillStyle='rgba(10,10,10,.72)';x.fillRect(0,0,400,400);x.fillStyle='#ffb400';OY.yol(x,[78,160,344,160,322,228,56,228]);x.fill();x.fillStyle='#0a0a0a';x.font='italic 900 38px "Bricolage Grotesque",sans-serif';x.textAlign='center';x.fillText(window.YT?YT('Oyun bitti'):'Oyun bitti',200,205)}
+function draw(){x.drawImage(YL.zem,0,0,400,400);OY.koy(x,YL.elma,ap.x*S+10,ap.y*S+9);
+const P=sn.map(p=>[p.x*S+10,p.y*S+10]),n=P.length,ciz=(dx,dy,w,c)=>{if(n<2)return;x.lineJoin=x.lineCap='round';x.strokeStyle=c;x.lineWidth=w;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0]+dx,p[1]+dy):x.moveTo(p[0]+dx,p[1]+dy));x.stroke()};
+ciz(2,4,16,'rgba(0,30,0,.3)');ciz(0,0,17,'#1c5226');ciz(0,0,14.5,'#3f9430');ciz(0,-1.5,8,'#62b840');x.lineCap='butt';if(n>1){x.setLineDash([5,5]);x.strokeStyle='#d8e86a';x.lineWidth=5;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([])}
+OY.koy(x,YL.bas,P[0][0],P[0][1],Math.atan2(d.y,d.x))}
 function turn(a,b){if(a!==-d.x||b!==-d.y)nd={x:a,y:b}}
 addEventListener('keydown',e=>{const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[e.key.toLowerCase()];if(m){e.preventDefault();turn(...m)}});
 let tx,ty;

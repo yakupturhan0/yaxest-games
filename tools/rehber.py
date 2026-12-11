@@ -7,8 +7,8 @@ BASE = os.environ.get('YX_BASE', 'https://yaxestgames.com/')
 E = lambda s: html.escape(s, quote=True)
 src = open(f'{ROOT}/games.js', encoding='utf-8').read()
 G = []
-for m in re.finditer(r"\{id:'([a-z]+)',n:'([^']+)',i:'([^']*)',c:'[^']*',k:'([^']+)',d:(?:'((?:[^'\\]|\\.)*)'|\"([^\"]*)\")", src):
-    G.append(dict(id=m[1], n=m[2], i=m[3], k=m[4], d=(m[5] or m[6]).replace("\\'", "'")))
+for m in re.finditer(r"\{id:'([a-z]+)',n:'([^']+)',i:'([^']*)',c:'([^']*)',k:'([^']+)',d:(?:'((?:[^'\\]|\\.)*)'|\"([^\"]*)\")", src):
+    G.append(dict(id=m[1], n=m[2], i=m[3], c=m[4], k=m[5], d=(m[6] or m[7]).replace("\\'", "'")))
 CSP = re.search(r'<meta http-equiv="Content-Security-Policy"[^>]*>', open(f'{ROOT}/index.html', encoding='utf-8').read())[0]
 PLAY = 'Yaxest Games\'te tüm oyunlar ücretsizdir, indirme ve kayıt gerekmez; isteğe bağlı hesap açarsan ilerlemen her cihazda seninle olur.'
 
@@ -78,10 +78,10 @@ SHELL = '''<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <script type="application/ld+json">{ld}</script>
-<link rel="stylesheet" href="../../css/ortak.css?v=20261208a">
-<link rel="stylesheet" href="../../css/rehber.css?v=20261208a">
+<link rel="stylesheet" href="../../css/ortak.css?v=20261211e">
+<link rel="stylesheet" href="../../css/rehber.css?v=20261211f">
 </head>
-<body>
+<body{oyun}>
 <header class="yhead"><div class="yhead-in"><a class="ylogo" href="../../">Yaxest<span>.</span>Games</a><nav class="ynav" aria-label="Site menüsü"><ul><li><a href="../../">Ana sayfa</a></li><li><a href="../../oyunlar.html">Oyunlar</a></li><li><a href="../../diyar/">Diyar</a></li><li><a href="../../rehber/" aria-current="page">Rehber</a></li><li><a href="../../magaza/">Mağaza</a></li><li><a href="../../hesap/">Hesap</a></li></ul></nav></div></header>
 <main class="w">
 {body}
@@ -116,13 +116,13 @@ def page(g):
               {"@type": "ListItem", "position": 3, "name": g['n'], "item": url}]},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
-    body = (f'<nav class="bc"><a href="../../">Yaxest Games</a> › <a href="../">Rehber</a> › {E(g["n"])}</nav>\n'
-            f'<h1>{E(h)}</h1>\n<p>{E(intro)}</p>\n<a class="cta" href="../../{g["id"]}/">▶ Şimdi oyna: {E(g["n"])}</a>\n'
+    body = (f'<img class="rh-kapak" src="../../img/afis/{g["id"]}.webp" alt="" width="420" height="560">\n<nav class="bc"><a href="../../">Yaxest Games</a> › <a href="../">Rehber</a> › {E(g["n"])}</nav>\n'
+            f'<h1>{E(h)}</h1>\n<p>{E(intro)}</p>\n<a class="cta" href="../../{g["id"]}/">Şimdi oyna: {E(g["n"])}</a>\n'
             f'<h2>Nasıl oynanır?</h2>\n<ol>{"".join(f"<li>{E(s)}</li>" for s in steps)}</ol>\n'
             f'<h2>İpuçları</h2>\n<ul>{"".join(f"<li>{E(s)}</li>" for s in tips)}</ul>\n'
             f'<h2>Sık sorulan sorular</h2>\n{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in faq)}\n'
-            '<h2>Benzer oyunlar</h2>\n<ul class="rel">' + ''.join('<li><a href="../%s/">%s</a></li>' % (x['id'], E(x['n'])) for x in rel) + '</ul>\n')
-    return SHELL.format(csp=CSP, title=E(title), desc=E(desc), url=url, base=BASE, ld=json.dumps(ld, ensure_ascii=False), body=body, play=E(PLAY))
+            '<h2>Benzer oyunlar</h2>\n<ul class="rel">' + ''.join('<li><a href="../%s/"><img src="../../img/afis/%s.webp" alt="" width="420" height="560" loading="lazy"><span>%s</span></a></li>' % (x['id'], x['id'], E(x['n'])) for x in rel) + '</ul>\n')
+    return SHELL.format(csp=CSP, title=E(title), desc=E(desc), url=url, base=BASE, ld=json.dumps(ld, ensure_ascii=False), body=body, play=E(PLAY), oyun=' class="rh-oyun"')
 
 os.makedirs(f'{ROOT}/rehber', exist_ok=True)
 for g in G:
@@ -134,12 +134,12 @@ for g in G:
 groups = {}
 for g in G: groups.setdefault(g['k'], []).append(g)
 order = ['Masa', 'Tycoon', 'Arcade', 'Refleks', 'Bulmaca']
-sec = ''.join(f'<h2>{E(k)} oyunları</h2>\n<ul class="rel">' + ''.join(f'<li><a href="{x["id"]}/">{E(x["n"])}</a></li>' for x in groups[k]) + '</ul>\n' for k in order if k in groups)
+sec = ''.join(f'<h2>{E(k)} oyunları</h2>\n<ul class="rel">' + ''.join(f'<li><a href="{x["id"]}/"><img src="../../img/afis/{x["id"]}.webp" alt="" width="420" height="560" loading="lazy"><span>{E(x["n"])}</span></a></li>' for x in groups[k]) + '</ul>\n' for k in order if k in groups)
 url = BASE + 'rehber/'
 hub = SHELL.format(csp=CSP, title='Ücretsiz online oyun rehberi: nasıl oynanır, ipuçları | Yaxest Games',
     desc='Yaxest Games oyun rehberi: okey, tavla, pişti, satranç, tycoon ve 30\'dan fazla mini oyunun kuralları, ipuçları ve sık sorulan soruları.',
     url=url, base=BASE, ld=json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Yaxest Games oyun rehberi", "url": url}, ensure_ascii=False),
-    body=f'<nav class="bc"><a href="../">Yaxest Games</a> › Rehber</nav>\n<h1>Oyun rehberi</h1>\n<p>Yaxest Games\'teki {len(G)} oyunun kuralları, ipuçları ve sık sorulan soruları. Hepsi ücretsiz, indirmeden tarayıcıda oynanır.</p>\n{sec}', play=E(PLAY))
+    body=f'<nav class="bc"><a href="../">Yaxest Games</a> › Rehber</nav>\n<h1>Oyun rehberi</h1>\n<p>Yaxest Games\'teki {len(G)} oyunun kuralları, ipuçları ve sık sorulan soruları. Hepsi ücretsiz, indirmeden tarayıcıda oynanır.</p>\n{sec}', play=E(PLAY), oyun='')
 hub = hub.replace('../../', '../')
 open(f'{ROOT}/rehber/index.html', 'w', encoding='utf-8').write(hub)
 print('ok', len(G), 'rehber sayfası + merkez')

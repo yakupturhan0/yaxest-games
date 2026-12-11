@@ -47,7 +47,7 @@
     requestAnimationFrame(loop);
   };
   // yardımcı çizimler
-  var tc={};G.text=function(s,px,py,size,col,al){s=String(s);if(window.YI18N){var k=YI18N.lang+'|'+s,v=tc[k];if(v==null){v=tc[k]=YI18N.t(s)}s=v}x.fillStyle=col||'#fff';x.font='800 '+Math.round(size)+'px "Bricolage Grotesque",system-ui,sans-serif';x.textAlign=al||'center';x.textBaseline='middle';x.fillText(s,px,py)};
+  var tc={};G.text=function(s,px,py,size,col,al){s=String(s);if(window.YI18N){var k=YI18N.lang+'|'+s,v=tc[k];if(v==null){v=tc[k]=YI18N.t(s)}s=v}x.fillStyle=col||'#fff';x.font='800 '+Math.round(size)+'px "Bricolage Grotesque",system-ui,sans-serif';x.textAlign=al||'center';x.textBaseline='middle';if(!G.golgesiz){var g=x.fillStyle;x.fillStyle='rgba(0,0,0,.5)';x.fillText(s,px,py+Math.max(1.5,size*.07));x.fillStyle=g}x.fillText(s,px,py)};
   G.bg=function(c1,c2){var g=x.createLinearGradient(0,0,0,G.H);g.addColorStop(0,c1||'#0f0b2b');g.addColorStop(1,c2||'#241458');x.fillStyle=g;x.fillRect(0,0,G.W,G.H)};
   G.circle=function(px,py,r,col,glow){x.save();if(glow){x.shadowColor=col;x.shadowBlur=glow}x.fillStyle=col;x.beginPath();x.arc(px,py,Math.max(0,r),0,7);x.fill();x.restore()};
   G.rrect=function(px,py,w,h,r,col){x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(px,py,w,h,r);else x.rect(px,py,w,h);x.fill()};

@@ -29,6 +29,11 @@ const el = (h) => {
   d.innerHTML = h;
   return d.firstElementChild;
 };
+/* Sitede pembe yok: pembe/mor verilen rengi logonun sarısına çevirir */
+const renk = (c) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(String(c).slice(i, i + 2), 16));
+  return r > g && b > g + 12 ? "#ffb400" : c;
+};
 const ITEM = (slot, val) => C.ITEMS[slot + ":" + val];
 const price = (id) => YX.price(C.ITEMS[id].price);
 function stage() {
@@ -49,17 +54,17 @@ function stage() {
   });
   $("lvt").textContent = T(ttl);
   const tg = [];
-  if (s.pk.sans) tg.push("🍀 +%" + s.pk.sans * 10);
-  if (s.pk.tuccar) tg.push("🧾 -%" + s.pk.tuccar * 5);
+  if (s.pk.sans) tg.push(T("Şans") + " +%" + s.pk.sans * 10);
+  if (s.pk.tuccar) tg.push(T("Tüccar") + " -%" + s.pk.tuccar * 5);
   if (s.boost > Date.now()) {
     const m = Math.ceil((s.boost - Date.now()) / 60000);
-    tg.push("⚡ 2× · " + m + " " + T("dk"));
+    tg.push("2× " + m + " " + T("dk"));
   }
   $("tags").innerHTML =
     tg.map((x) => "<span>" + x + "</span>").join("") +
     "<span>" +
     T("Toplam kazanılan") +
-    " 🪙 " +
+    ' <i class="jeton"></i> ' +
     s.t +
     "</span>";
   $("pvn").hidden = !pv;
@@ -85,10 +90,10 @@ function bar() {
   $("bs").textContent = short ? short + " " + T("jeton eksik") : "";
   $("bav").innerHTML = YX.av(eqv(), "h");
   const bb = $("bb");
-  bb.innerHTML = T("Satın al") + " <b>🪙 " + p + "</b>";
+  bb.innerHTML = T("Satın al") + " <b><i class=jeton></i> " + p + "</b>";
   bb.disabled = short > 0;
   if (YX.locked && YX.locked(sel)) {
-    bb.innerHTML = "🔒 " + T("Yalnızca kurucunun izniyle");
+    bb.innerHTML = T("Yalnızca kurucunun izniyle");
     bb.disabled = true;
     $("bs").textContent = T("Eşsiz karakter · kimse satın alamaz");
   }
@@ -107,7 +112,7 @@ function card(slot, val, name, isOpt) {
     pic = '<div class="pic">' + YX.av(cfg, "n") + "</div>";
   } else pic = '<div class="pic">' + (val || slot !== "sp" ? YX.av(cfg, "n") : "") + "</div>";
   if (!val) {
-    pic = '<div class="sw">🚫</div>';
+    pic = '<div class="sw"></div>';
   }
   const b = document.createElement("button");
   b.type = "button";
@@ -128,7 +133,7 @@ function card(slot, val, name, isOpt) {
     "</span>" +
     (rr
       ? '<span style="font-size:.68rem;font-weight:800;letter-spacing:.04em;color:' +
-        rr[1] +
+        renk(rr[1]) +
         '">' +
         T(rr[0]) +
         "</span>"
@@ -138,12 +143,12 @@ function card(slot, val, name, isOpt) {
       : own
         ? on
           ? '<span class="ow">' + T("Takılı") + "</span>"
-          : '<span class="ow">✓ ' + T("Sahipsin") + "</span>"
-        : '<span class="pr">🪙 ' + price(id) + "</span>");
+          : '<span class="ow">' + T("Sahipsin") + "</span>"
+        : '<span class="pr"><i class=jeton></i> ' + price(id) + "</span>");
   if (slot === "sp" && val) {
     const z = document.createElement("span");
     z.className = "zm";
-    z.textContent = "🔍";
+    z.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>';
     z.setAttribute("role", "button");
     z.setAttribute("aria-label", "İncele");
     z.onclick = (e) => {
@@ -205,7 +210,7 @@ function drawPerk(p) {
     b.className = "btn";
     b.type = "button";
     b.disabled = mx || s.c < cost;
-    b.innerHTML = mx ? T("Maks") : T("Geliştir") + " <b>🪙 " + cost + "</b>";
+    b.innerHTML = mx ? T("Maks") : T("Geliştir") + " <b><i class=jeton></i> " + cost + "</b>";
     b.onclick = () => {
       const r = YX.perkBuy(k.id);
       if (r.ok) {
@@ -241,8 +246,6 @@ function drawTheme(p) {
       '</span><br><i style="background:' +
       t.yellow +
       '"></i><i style="background:' +
-      t.pink +
-      '"></i><i style="background:' +
       t.mint +
       '"></i><i style="background:' +
       t.blue +
@@ -251,7 +254,7 @@ function drawTheme(p) {
       '" style="color:' +
       t.yellow +
       '">' +
-      (own ? (on ? T("Takılı") : "✓ " + T("Sahipsin")) : "🪙 " + price(id)) +
+      (own ? (on ? T("Takılı") : T("Sahipsin")) : '<i class="jeton"></i> ' + price(id)) +
       "</span>";
     b.onclick = () => {
       if (own) {
@@ -293,7 +296,7 @@ function drawMisc(p) {
       "2× Jeton",
       T("15 dakika boyunca kazandığın her jeton iki katı.") +
         (bst ? " · " + Math.ceil((s.boost - Date.now()) / 60000) + " " + T("dk") : ""),
-      T("Al") + " <b>🪙 " + YX.price(25) + "</b>",
+      T("Al") + " <b><i class=jeton></i> " + YX.price(25) + "</b>",
       s.c < YX.price(25),
       () => {
         if (YX.boostBuy().ok) {
@@ -311,7 +314,7 @@ function drawMisc(p) {
       "🧪",
       "Tüp Cebi",
       T("Tüp oyununda her seviyede ücretsiz ek tüp:") + " " + cep + "/" + C.CEP.length,
-      mx ? T("Maks") : T("Geliştir") + " <b>🪙 " + cc + "</b>",
+      mx ? T("Maks") : T("Geliştir") + " <b><i class=jeton></i> " + cc + "</b>",
       mx || s.c < cc,
       () => {
         if (YX.cepBuy().ok) {
@@ -341,7 +344,7 @@ function drawMisc(p) {
         C0.ic[t],
         YX.RN[t] + " " + C0.n,
         T("Şansı en yüksek: ") + T(YX.RN[t]),
-        T("Aç") + " <b>🪙 " + c + "</b>",
+        T("Aç") + " <b><i class=jeton></i> " + c + "</b>",
         s.c < c,
         () => {
           const q = YX.chestBuy(k, t);
@@ -351,7 +354,7 @@ function drawMisc(p) {
           else YX.toast(T("Jetonun yetmiyor"));
         },
       );
-      r.querySelector(".t").style.color = YX.RCOL[t];
+      r.querySelector(".t").style.color = renk(YX.RCOL[t]);
       p.appendChild(r);
     });
   });
@@ -387,19 +390,19 @@ function drawBackup(p) {
       "Jetonların, karakterin ve tycoon ilerlemen bu cihazda tutulur. Telefonu değiştirirsen veya tarayıcı verisini silersen kaybolmaması için yedek al.",
     ) +
     "</p>" +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="bk1" type="button">📋 ' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="bk1" type="button">' +
     T("Yedek kodunu kopyala") +
-    '</button><button class="btn alt" id="bk2" type="button">⬇ ' +
+    '</button><button class="btn alt" id="bk2" type="button">' +
     T("Dosya olarak indir") +
-    '</button><button class="btn alt" id="bk3" type="button">📤 ' +
+    '</button><button class="btn alt" id="bk3" type="button">' +
     T("Paylaş") +
     "</button></div>" +
     "<b>" +
     T("Yedeği geri yükle") +
-    '</b><textarea id="bkt" rows="4" placeholder="YX1-..." aria-label="YX1" style="width:100%;margin:8px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:inherit;font-size:.8rem"></textarea>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bk4" type="button">♻ ' +
+    '</b><textarea id="bkt" rows="4" placeholder="YX1-..." aria-label="YX1" style="width:100%;margin:8px 0;border:0;background:var(--card);color:var(--ink);padding:10px;font:inherit;font-size:.8rem"></textarea>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bk4" type="button">' +
     T("Geri yükle") +
-    '</button><label class="btn alt" style="cursor:pointer">📁 ' +
+    '</button><label class="btn alt" style="cursor:pointer">' +
     T("Dosyadan seç") +
     '<input id="bkf" type="file" accept=".txt,.yaxest,text/plain" hidden></label></div>' +
     '<p style="color:var(--mute);font-size:.85rem;margin-top:10px">' +
@@ -574,9 +577,9 @@ draw();
     drag = null,
     auto = 0;
   const MOODS = [
-    ["n", "😐"],
-    ["h", "😄"],
-    ["s", "😢"],
+    ["n", "Normal"],
+    ["h", "Mutlu"],
+    ["s", "Üzgün"],
   ];
   function cfg() {
     const c = Object.assign({}, S().eq);
@@ -596,7 +599,7 @@ draw();
         '" aria-pressed="' +
         (m[0] === vm) +
         '">' +
-        m[1] +
+        T(m[1]) +
         "</button>",
     ).join("");
     $("vm")
@@ -611,7 +614,7 @@ draw();
     const it = C.ITEMS[id],
       pr = it ? price(id) : 0,
       eq = S().eq.sp === sp[0];
-    $("vd").textContent = own ? (eq ? T("Takılı") : T("Sahipsin")) : "🪙 " + pr;
+    $("vd").innerHTML = own ? (eq ? T("Takılı") : T("Sahipsin")) : '<i class="jeton"></i> ' + pr;
     const a = $("va");
     a.hidden = false;
     a.disabled = false;
@@ -625,10 +628,10 @@ draw();
         paint();
       };
     } else if (YX.locked && YX.locked(id)) {
-      a.textContent = "🔒 " + T("Yalnızca kurucunun izniyle");
+      a.textContent = T("Yalnızca kurucunun izniyle");
       a.disabled = true;
     } else {
-      a.textContent = T("Satın al") + " 🪙 " + pr;
+      a.innerHTML = T("Satın al") + ' <i class="jeton"></i> ' + pr;
       a.disabled = S().c < pr;
       a.onclick = () => {
         const r = YX.buy(id);
