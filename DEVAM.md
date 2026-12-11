@@ -92,7 +92,18 @@ Admin: hediye silme, susturma, yasak kaldırma ve temize çıkarma artık onay s
 
 Bu işler o sırada çalışan ajanlarda sürüyordu. Kopyayı aldığın anda bitmemiş olabilirler. Dosya tarihlerine ve yedek klasörüne bakarak durumu kontrol et.
 
-1. **Moda** (`moda/`): Karakter gerçekçi yetişkin oranlarıyla baştan çiziliyor. Ayrıca güzel bir manken yüzü, boy ve kilo kaydırıcısı, vücut tipi (İnce / Normal / Balık etli / Atletik) ve gerçekçi arka planlar geliyor. Eski kayıtlı kombinler açılmaya devam etmeli. Oyun her yaşa açık; müstehcen içerik yok.
+1. ~~**Moda** (`moda/`)~~ **bitti (12 Aralık).** Yetişkin oranlı model, manken yüzü, Boy ve Kilo kaydırıcısı (uçlar Kısa/Uzun, Narin/Dolgun), vücut tipi (İnce / Normal / Balık etli / Atletik) ve 10 gerçekçi sahne çalışıyor. Bu turda düzeltilenler:
+   - Gövde şeritlerle gerildiği için kenarlar basamaklıydı. Şerit sayısı artırıldı (50 → 150), kenarlar artık düz.
+   - Kalça kıyafetlerden genişti ve kotun, şortun yanından ten görünüyordu. Kalça ile bacak hattı kıyafetlere oturtuldu.
+   - En uzun boyda saç ve şapka tuvalin üstünden taşıyordu. Figür ayak hizasından %93'e küçültüldü.
+   - Yüzde keskin kenarlı açık bir leke vardı. Aynı yoldaki elipsler birbirine bağlanıyordu, bu ayrıldı.
+   - Boyun kısaltıldı ve kaşlar indirildi.
+   - Üst giysi yokken çizim her karede hata veriyordu (`P` adı gölgelenmişti). Düzeltildi.
+   - Temel iç giysi artık kapalı atlet ve şort; çıplak ya da iç çamaşırı görünümü yok.
+   - Gardıroptaki "Giy" eski kaydı düzeltmeden yüklüyordu. Artık eksik alanlar tamamlanıyor; beden bilgisi olmayan eski bir kombin giyilince oyuncunun bedeni korunuyor.
+   - Kalan pembe izler (fotoğraf yazısı, renk örneği) siyah-sarıya çevrildi. Sürüm etiketi `?v=20261212m1`.
+   - Test: Playwright, 1366×768, 860×396, 390×844. Eski biçimde `ym-cur`, `ym-wd`, `ym-own`, `ym-show` ve `ym-best` kayıtlarıyla açıldı. Kaydırıcılar, 4 vücut tipi, gardırop, şans, Moda Şovu ve fotoğraf denendi: sayfa hatası 0, konsol hatası 0, 404 yok. Bütün alt giysi ve elbiseler, 4 poz ve şapka/kanat en uzun boyda ayrıca çizilip bakıldı.
+   - Hâlâ kaba duranlar: Kıvırcık ve Örgü saç çizimleri ile bazı kumaş dokularındaki dikey lekeler. Bunlar ayrı bir çizim işi.
 2. **Tavla, Okey, Pişti, Satranç** (`room.js` ve klasörleri): Arayüz ve çizim yenileniyor.
 3. **Rapper Tycoon:** Stüdyo oyunu (`studyo/`) özgün çizimli bir rapçi idle oyununa dönüştürülüyor. Dokunarak performans, şarkı kaydı, hayran, kıyafet ve takılar, mekânlar, arabalar olacak. Eski Stüdyo kaydı silinmeyip çevrilecek. Gerçek reklam ya da ödeme yok.
 4. **Kafe:** Para göstergesi menü tahtasının üstüne biniyor; küçük düzeltme.

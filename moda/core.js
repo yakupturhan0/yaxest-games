@@ -276,8 +276,9 @@ YM.render=function(c,st,t,opt){opt=opt||{};var pose=POSES[st.pose]||POSES[0];var
  var B=katman(1,k),b=B.x;b.lineCap='round';b.lineJoin='round';b.translate(0,br*.4);
  var sk=drawBody(b,st,X);b.save();b.translate(300,800);b.scale(.86,.92);b.translate(-300,-800);drawTop(b,st,X,['shoes']);b.restore();
  var hasTop=st.items.top||st.items.dress,hasBot=st.items.bottom||st.items.dress;
- if(!hasTop){paint(b,P(torsoD(360,'sweet')),'#efe6da',null,{lw:2.6});line(b,'M270,308 Q300,326 330,308',2,mix('#efe6da',-.2))}
- if(!hasBot){paint(b,sym('M300,438 L260,438 C254,452 250,466 252,478 C270,488 288,490 300,490'),'#efe6da',null,{lw:2.6})}
+ /* temel giysi (çıplak görünüm yok): kapalı atlet ve diz üstü tayt-şort */
+ if(!hasBot){paint(b,sym('M300,386 L258,386 C253,416 249,444 248,470 C248,492 250,510 253,528 C270,535 287,534 298,528 L300,478'),'#d9d3c9',null,{lw:2.6,v:[386,534]});line(b,'M300,480 L298,528',1.6,mix('#d9d3c9',-.25))}
+ if(!hasTop){paint(b,YM.u.P(torsoD(406,'crew')),'#efe9df',null,{lw:2.6,v:[260,410]});line(b,'M262,402 L338,402',1.6,mix('#efe9df',-.18))}
  drawTop(b,st,X,['bottom','dress','top']);
  ['L','R'].forEach(function(q){if(!st._sl||!st._sl[q])hand(b,X.arms[q],sk)});
  drawTop(b,st,X,['neck','hand','bag']);
