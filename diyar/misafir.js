@@ -13,6 +13,9 @@ if(window.YMS)return;
 var GK='yd-guest',SK='yd1-misafir',HEDIYE={gold:3000,gem:50,pot:5};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function on(){return ls(GK)==='1'&&!(window.YXAcct&&YXAcct.state&&YXAcct.state())}
+/* ---------- huni ölçümü (sunucu /mh): b=başladı, 3=Sv3, c=davette "Hesap aç", k=hesap açtı. Kimlik: bu cihazda üretilen rastgele kod (yd-gid); her olay bir kez. ---------- */
+function gid(){var g=ls('yd-gid');if(!g||!/^[a-z0-9]{8,16}$/.test(g)){g='';for(var i=0;i<12;i++)g+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)];ls('yd-gid',g)}return g}
+function olay(e){var f='yd-gid-'+e;if(ls(f))return;ls(f,'1');try{fetch('https://dunya.yaxestgames.com/mh',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({e:e,id:gid()})}).catch(function(){})}catch(x){}}
 function D(){return window.__yd}
 function P(){var d=D();return d&&d.P}
 
@@ -46,7 +49,7 @@ function davet(neden){var p=P();if(!on()||!p)return;build();var m=METIN[neden]||
   '<div class="ar"><button class="go" type="button" data-k>🎁 Hesap aç, hediyeyi al</button><button class="al" type="button" data-s>'+(neden==='dunya'?'Şimdilik tek başıma oynayacağım':'Sonra, oynamaya devam et')+'</button></div>'+
   '<small>Hesap açmak ücretsiz. Yalnızca e-posta ve şifre. Karakterin, seviyen ve eşyaların aynen taşınır.</small></div>';
  el.classList.add('on');var d=D();if(d&&d.G)d.G.paused=true;
- el.querySelector('[data-k]').onclick=function(){kapat();var d2=D();if(d2&&d2.goGate)d2.goGate()};
+ el.querySelector('[data-k]').onclick=function(){olay('c');kapat();var d2=D();if(d2&&d2.goGate)d2.goGate()};
  el.querySelector('[data-s]').onclick=function(){kapat()};
  el.querySelector('[data-k]').focus()}
 function kapat(){if(!el)return;el.classList.remove('on');var d=D();if(d&&d.G&&!document.querySelector('.pan.on'))d.G.paused=false}
@@ -55,7 +58,7 @@ function xpYari(p){try{return D().Y.xpNeed(p.lv)*.5}catch(e){return 100}}
 /* ---------- seviye dönüm noktaları: 3, 6, 10 (her biri bir kez) ---------- */
 var GOS=[3,6,10];
 setInterval(function(){var d=D(),p=d&&d.P;if(!p||!d.G)return;
- document.body.classList.toggle('ymsg',on()&&p.lv>=2);if(btn)btn.classList.toggle('vis',on()&&p.lv>=2&&!!document.querySelector('#hud.on'));
+ document.body.classList.toggle('ymsg',on()&&p.lv>=2);if(on()){olay('b');if(p.lv>=3)olay('3')}if(btn)btn.classList.toggle('vis',on()&&p.lv>=2&&!!document.querySelector('#hud.on'));
  if(on()){build();if(d.G.paused||document.querySelector('.pan.on')||(el&&el.classList.contains('on')))return;
   p.msg=p.msg||{};for(var i=0;i<GOS.length;i++){var g=GOS[i];if(p.lv>=g&&!p.msg[g]){p.msg[g]=1;try{d.saveNow&&d.saveNow()}catch(e){}davet(g);return}}}
  /* kayıt hediyesi: hesap açılınca, oyuna ilk girişte bir kez */
@@ -75,7 +78,7 @@ var bekle='';
 function migrate(yeni){var s=window.YXAcct&&YXAcct.state&&YXAcct.state();var g=ls(SK);if(!s)return'';ls(GK,null);bekle='';if(!g)return'';
  var key='yd1-'+s.uid,var0=ls(key);
  if(var0){/* hesapta zaten karakter var: onu kullan, misafiri yedekte tut (silme) */ls('yd1-misafir-yedek',g);ls(SK,null);bilgi('🛡️','Hesabındaki karakter yüklendi','Bu hesapta zaten bir Diyar karakterin vardı; onunla devam ediyorsun. Misafir karakterin bu cihazda yedekte saklandı.');return'hesapta-var'}
- try{var p=JSON.parse(g);/* kayıt hediyesi yalnızca YENİ hesapta ve hesap başına bir kez (yd-khd-<uid>) */if(yeni&&!ls('yd-khd-'+s.uid)){p.khd=1;ls('yd-khd-'+s.uid,'1')}else if(p.khd===1)p.khd=2;p.msg=p.msg||{};delete p.nkOk;ls(key,JSON.stringify(p));ls(SK,null);return'tasindi'}catch(e){return''}}
+ if(yeni)olay('k');try{var p=JSON.parse(g);/* kayıt hediyesi yalnızca YENİ hesapta ve hesap başına bir kez (yd-khd-<uid>) */if(yeni&&!ls('yd-khd-'+s.uid)){p.khd=1;ls('yd-khd-'+s.uid,'1')}else if(p.khd===1)p.khd=2;p.msg=p.msg||{};delete p.nkOk;ls(key,JSON.stringify(p));ls(SK,null);return'tasindi'}catch(e){return''}}
 /* Hesap kaydedildiği anda (buluta yedeklemeden ÖNCE, 'yx-acct' olayı) taşı: yedekleme başarısız olsa bile karakter kaybolmaz */
 addEventListener('yx-acct',function(){if(bekle==='up'&&ls(GK)==='1'&&window.YXAcct&&YXAcct.state&&YXAcct.state())migrate(true)});
 /* giriş ekranındaki "Hemen oyna" */

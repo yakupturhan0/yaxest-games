@@ -94,6 +94,14 @@ export class World {
     if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); return new Response('bad', { status: 400 }); }
     const wh = +req.headers.get('x-world') || 0; if (wh && wh !== this.wn) { this.wn = wh; await this.state.storage.put('_wn', wh); }
     if (pn === '/olcum') { try { await this.omFlush(); } catch (e) {} const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('oy:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
+    if (pn === '/mh') { /* misafir hunisi (yalnızca dunya-1): mh:<gün> = {b:{id:1}, 3:{..}, c:{..}, k:{..}}; kimlik cihazda üretilen rastgele kısa koddur, kişisel veri değildir */
+      if (req.method === 'POST') { let b = {}; try { b = await req.json(); } catch (e) {} const e = String(b.e || ''), id = String(b.id || '');
+        if (!/^[b3ck]$/.test(e) || !/^[a-z0-9]{8,16}$/.test(id)) return new Response('{}', { status: 400 });
+        const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), k = 'mh:' + day, v = (await this.state.storage.get(k)) || { b: {}, 3: {}, c: {}, k: {} }, T = v[e] || (v[e] = {});
+        if (!T[id] && Object.keys(T).length < 5000) { T[id] = 1; await this.state.storage.put(k, v); }
+        if (!this.mhSil || this.mhSil !== day) { this.mhSil = day; for (let d = day - 90; d < day - 60; d++) await this.state.storage.delete('mh:' + d); }
+        return new Response('{}'); }
+      const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('mh:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
     if (pn === '/pano') { /* herkese açık topluluk panosu: yalnızca takma ad, klan etiketi/adı ve sayılar (hesap kimliği yok) */
       const L = await this.g('lb', {}), ix = await this.g('cidx', {});
       const duel = Object.keys(L).map(k => L[k]).filter(x => x && x.w > 0).sort((a, b) => b.w - a.w).slice(0, 5).map(x => ({ n: clean(x.n, 16), w: x.w | 0, l: x.l | 0 }));
@@ -814,6 +822,15 @@ export default {
       }
       return new Response(JSON.stringify(globalThis.__pano.d), { headers: { ...CORS, 'cache-control': 'public, max-age=30' } });
     }
+    if (u.pathname === '/mh') { /* misafir hunisi olayı: hesapsız oyuncu başladı / Sv3 / davette "Hesap aç"a bastı / hesap açtı */
+      const org = req.headers.get('origin') || '', okO = /^https:\/\/(www\.)?yaxestgames\.com$/.test(org) || /^http:\/\/localhost(:\d+)?$/.test(org);
+      const H = { 'access-control-allow-origin': okO ? org : 'https://yaxestgames.com', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'vary': 'origin', 'content-type': 'application/json' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
+      if (req.method !== 'POST' || !okO) return new Response('{}', { status: 403, headers: H });
+      const t = (await req.text()).slice(0, 200);
+      const r = await env.WORLD.get(env.WORLD.idFromName('dunya-1')).fetch('https://w/mh', { method: 'POST', body: t });
+      return new Response('{}', { status: r.status, headers: H });
+    }
     if (u.pathname === '/adm') {
       const org = req.headers.get('origin') || '', okO = /^https:\/\/(www\.)?yaxestgames\.com$/.test(org) || /^http:\/\/localhost(:\d+)?$/.test(org);
       const H = { 'access-control-allow-origin': okO ? org : 'https://yaxestgames.com', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'vary': 'origin', 'content-type': 'application/json' };
@@ -834,6 +851,13 @@ export default {
         const gunler = days.map(d => { const T = M[d], ks = Object.keys(T); return { d, aktif: ks.length, yeni: (coh[d] || []).length, dk: ks.reduce((s, k) => s + T[k][1], 0), oturum: ks.reduce((s, k) => s + T[k][2], 0), d1: ret(d, 1), d7: ret(d, 7) }; });
         const w7 = new Set(); days.filter(d => d > today - 7).forEach(d => Object.keys(M[d]).forEach(k => w7.add(k)));
         return new Response(JSON.stringify({ today, gunler, haftalik: w7.size }), { headers: H }); }
+      if (b.op === 'misafir') { /* misafir hunisi: son 40 gün; başlayanların kaçı Sv3'e geldi, davete tıkladı, hesap açtı (kimlik bazında, günler arası) */
+        const o = await (await D(1).fetch('https://w/mh')).json(), today = Math.floor((Date.now() + 3 * 36e5) / 864e5), ilk = {}, set = { 3: new Set(), c: new Set(), k: new Set() };
+        const days = Object.keys(o).map(Number).sort((x, y) => x - y);
+        for (const d of days) { for (const id in o[d].b || {}) if (!ilk[id]) ilk[id] = d; for (const e of ['3', 'c', 'k']) for (const id in o[d][e] || {}) set[e].add(id); }
+        const gunler = days.map(d => { const c = Object.keys(ilk).filter(id => ilk[id] === d); return { d, b: c.length, s3: c.filter(id => set[3].has(id)).length, c: c.filter(id => set.c.has(id)).length, k: c.filter(id => set.k.has(id)).length, kGun: Object.keys(o[d].k || {}).length }; });
+        const say = f => gunler.filter(f).reduce((a, g) => ({ b: a.b + g.b, s3: a.s3 + g.s3, c: a.c + g.c, k: a.k + g.k }), { b: 0, s3: 0, c: 0, k: 0 });
+        return new Response(JSON.stringify({ today, gunler, h7: say(g => g.d > today - 7), h30: say(g => g.d > today - 30) }), { headers: H }); }
       const r = await (await D(1).fetch('https://w/admop', { method: 'POST', body: JSON.stringify({ ...b, tok: undefined, by: pl.email }) })).json();
       if (r.live) { r.sent = await live(r.live); delete r.live; }
       if (b.op === 'find') { const on = (await who()).filter(x => x.pk === r.pk)[0]; r.on = on || null; }
