@@ -103,7 +103,9 @@ Bu işler o sırada çalışan ajanlarda sürüyordu. Kopyayı aldığın anda b
    - Gardıroptaki "Giy" eski kaydı düzeltmeden yüklüyordu. Artık eksik alanlar tamamlanıyor; beden bilgisi olmayan eski bir kombin giyilince oyuncunun bedeni korunuyor.
    - Kalan pembe izler (fotoğraf yazısı, renk örneği) siyah-sarıya çevrildi. Sürüm etiketi `?v=20261212m1`.
    - Test: Playwright, 1366×768, 860×396, 390×844. Eski biçimde `ym-cur`, `ym-wd`, `ym-own`, `ym-show` ve `ym-best` kayıtlarıyla açıldı. Kaydırıcılar, 4 vücut tipi, gardırop, şans, Moda Şovu ve fotoğraf denendi: sayfa hatası 0, konsol hatası 0, 404 yok. Bütün alt giysi ve elbiseler, 4 poz ve şapka/kanat en uzun boyda ayrıca çizilip bakıldı.
-   - Hâlâ kaba duranlar: Kıvırcık ve Örgü saç çizimleri ile bazı kumaş dokularındaki dikey lekeler. Bunlar ayrı bir çizim işi.
+   - Kalkık eldeki balon en uzun boyda tuvalden taşıyordu, ipi kısaltıldı. Moda Şovu yıldızları sarı/koyu yapıldı (önceden gri/pembeydi).
+   - Hâlâ kaba duranlar: Kıvırcık ve Örgü saç çizimleri, bazı kumaş dokularındaki dikey lekeler, yanaktaki sert kenarlı ışık elipsleri ve boynun kalın dış çizgisi. Bunlar ayrı bir çizim işi.
+   - Yapılmadı: yeni etiketler (Beden, Boy, Kilo, Narin, Dolgun, vücut tipleri) `i18n-dict.js`'e eklenmedi; `rehber/moda/` eski oyunu anlatıyor olabilir; kare süresi yalnız masaüstü ekran kartında ölçüldü (yaklaşık 0,5–0,9 ms).
 2. **Tavla, Okey, Pişti, Satranç** (`room.js` ve klasörleri): Arayüz ve çizim yenileniyor.
 3. **Rapper Tycoon:** Stüdyo oyunu (`studyo/`) özgün çizimli bir rapçi idle oyununa dönüştürülüyor. Dokunarak performans, şarkı kaydı, hayran, kıyafet ve takılar, mekânlar, arabalar olacak. Eski Stüdyo kaydı silinmeyip çevrilecek. Gerçek reklam ya da ödeme yok.
 4. **Kafe:** Para göstergesi menü tahtasının üstüne biniyor; küçük düzeltme.
