@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=24;
+var SAYI=25;
 var HABER=[
+ {d:'11 Aralık',k:'Kasaba',h:'Kapıya yeni bir bekçi dikildi',s:'Diyar\x27ın kapısında artık kılık değiştirmiş otomatonları ayıklayan sessiz bir bekçi duruyor. Gerçek maceracılar çoğu zaman onu fark etmeden geçiyor; ara sıra tek bir mühür bastırması istenebilir. Pazarı ve düello meydanını sahte yolculardan korumak için.'},
  {d:'11 Aralık',k:'Manşet',h:'Kasabanın kapısı herkese açıldı',s:'Yolcular artık kapıda kâğıt doldurmadan içeri giriyor: “Hemen oyna” diyen doğrudan kasabaya adım atıyor. Üçüncü seviyeye ulaşan misafirlere lonca bir davet mektubu yolluyor; kaydını yaptıran maceracı karakterini olduğu gibi yanında götürüyor, üstüne altın, elmas, iksir ve bir nadir sandıkla karşılanıyor.'},
  {d:'11 Aralık',k:'Manşet',h:'Maceracıların şikâyetleri dinlendi',s:'Kendinden biraz güçlü canavarlar artık yenilmez değil: iyi bir silahla iki seviye üstündeki kurdu devirmek mümkün. Lonca panosu her gün başka bir zindan ya da göletten balık siparişi asıyor. Herkes yeniden kendi tasarladığı kıyafetle dolaşıyor, evine giren de artık kapının önünde kalmıyor.'},
  {d:'6 Aralık',k:'Manşet',h:'Esthar\x27ın hikâyesi ilk kez anlatıldı',s:'Diyar\x27a ilk adımını atanlar artık kapıda bir masal dinliyor: ışığın kenti, uyanan Çekirdek ve kubbenin ardında unutulan bekçi. Kaçıranlar lobideki panodan yeniden izleyebilir. Ayrıca yorgun telefonlarda kasabanın sokakları artık takılmadan akıyor.'},

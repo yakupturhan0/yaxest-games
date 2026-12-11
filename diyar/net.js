@@ -21,8 +21,8 @@ function pickWorld(first){if(!G)return;if(window.YMS&&YMS.on()){if(!first)YMS.da
 function on(){return !!(ws&&ws.readyState===1&&me)}
 function init(api){D=api;G=D.G;P=D.P;Y=D.Y;TS=Y.TS;loadH();chUi();live=1;retry=0;if(window.YSoc)try{YSoc.init({D:D,Net:window.YNet})}catch(e){console.error(e)}if(window.YMS&&YMS.on()){live=0;D.say('🌐 Misafir olarak tek başına oynuyorsun. Arkadaşlarınla aynı dünyada oynamak için hesap aç (üstteki 💾 düğmesi).','sys');return}if(!(window.YD_NET)||!window.YXAcct||!YXAcct.token){D.say('🌐 Çevrimiçi kapalı: hesap modülü yok.','sys');return}pickWorld(true)}
 function connect(){if(!live||ws||!G)return;
-  YXAcct.token().then(function(s){if(!live||ws)return;var w;try{w=new WebSocket(url())}catch(e){return}ws=w;
-    D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,nick:P.nick,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};
+  YXAcct.token().then(function(s){/* bot doğrulaması (açıksa): her bağlanışta taze token */return(window.YBOT?YBOT.al('giris'):Promise.resolve('')).then(function(ts){return Object.assign({},s,{ts:ts})})}).then(function(s){if(!live||ws)return;var w;try{w=new WebSocket(url())}catch(e){return}ws=w;
+    D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,ts:s.ts||'',nick:P.nick,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};
     w.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}hand(m)};
     w.onclose=function(ev){if(!me&&retry<2)D.say('🌐 Bağlantı kapandı (kod '+(ev&&ev.code)+').','sys');ws=null;me=null;others={};if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*Math.pow(2,retry++)))}};
     w.onerror=function(){try{w.close()}catch(e){}}}).catch(function(e){if(retry<1)D.say('🌐 Çevrimiçi için hesabına giriş yapmalısın (Hesap menüsü). '+((e&&e.code)||''),'sys');if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,3000*Math.pow(2,retry++)))}})}
@@ -45,7 +45,8 @@ function hand(m){
   else if(m.t==='adm'){applyAdm(m.q)}
   else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yakupt196@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
-  else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
+  else if(m.t==='err'&&m.m==='bot'){live=0;D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.','sys')}
+   else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
   else if(m.t==='evr'){if(window.YKN)YKN.hand(m)}else if(m.t==='mkr'){if(window.YK&&YK.mkHand)YK.mkHand(m)}
   else if(m.t==='dgr'){if(window.YDG)try{YDG.hand(m)}catch(e){}}else if(window.YSoc){YSoc.hand(m)}}
 /* yönetici eşyası/ayarı: sunucudan gelir, kayda bir kez uygulanır (P.adm kimlik listesi çift teslimi önler) */

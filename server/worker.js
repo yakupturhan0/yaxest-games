@@ -156,6 +156,18 @@ export class World {
   setA(w, f) { const a = this.A(w); f(a); try { w.serializeAttachment(a); } catch (e) {} return a; }
 
   /* ---- giriş ---- */
+  /* bot doğrulaması (Cloudflare Turnstile): yalnızca TS_KEY + TS_SECRET tanımlıysa. Doğrulanan hesap bu dünyada 24 saat yeniden sorulmaz.
+     Cloudflare'e ulaşılamazsa oyuncular kilitlenmesin diye geçer (fail-open). */
+  async insan(pk, tok, ip, now) {
+    if (!(this.env.TS_KEY && this.env.TS_SECRET)) return true;
+    const k = 'tv:' + pk, v = await this.g(k, 0); if (v && now - v < 864e5) return true;
+    tok = String(tok || ''); if (!tok || tok.length > 4096) return false;
+    let j; try { const f = new FormData(); f.append('secret', this.env.TS_SECRET); f.append('response', tok); if (ip) f.append('remoteip', ip);
+      j = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })).json(); } catch (e) { return true; }
+    const hostOk = !j.hostname || /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
+    if (j && j.success && hostOk) { await this.state.storage.put(k, now); return true; }
+    return false;
+  }
   async hi(ws, m, now) {
     const prev = this.A(ws); if (prev.id) return;
     if ((prev.hn || 0) >= 3) { try { ws.close(1008, 'many'); } catch (e) {} return; }
@@ -165,6 +177,7 @@ export class World {
     const pk = await pkOf(uid);
     const bn = await this.g('ban:' + pk, null);
     if (bn && (!bn.until || bn.until > now)) { this.snd(ws, { t: 'ban', m: bn.reason || '', until: bn.until || 0 }); try { ws.close(1008, 'ban'); } catch (e) {} return; }
+    if (!(await this.insan(pk, m.ts, prev.ip, now))) { this.snd(ws, { t: 'err', m: 'bot' }); try { ws.close(1008, 'bot'); } catch (e) {} return; }
     const mtv = await this.g('mt:' + pk, 0);
     for (const o of this.all()) { if (o !== ws && this.A(o).pk === pk) { this.snd(o, { t: 'dup' }); this.bc({ t: 'leave', id: this.A(o).id }, o); try { o.serializeAttachment({}); o.close(1000, 'dup'); } catch (e) {} } }
     const nick = clean(m.nick, 16) || 'Oyuncu';
@@ -822,6 +835,7 @@ export default {
       }
       return new Response(JSON.stringify(globalThis.__pano.d), { headers: { ...CORS, 'cache-control': 'public, max-age=30' } });
     }
+    if (u.pathname === '/ts') return new Response(JSON.stringify({ k: (env.TS_KEY && env.TS_SECRET) ? env.TS_KEY : '' }), { headers: { ...CORS, 'cache-control': 'public, max-age=300' } });
     if (u.pathname === '/mh') { /* misafir hunisi olayı: hesapsız oyuncu başladı / Sv3 / davette "Hesap aç"a bastı / hesap açtı */
       const org = req.headers.get('origin') || '', okO = /^https:\/\/(www\.)?yaxestgames\.com$/.test(org) || /^http:\/\/localhost(:\d+)?$/.test(org);
       const H = { 'access-control-allow-origin': okO ? org : 'https://yaxestgames.com', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'vary': 'origin', 'content-type': 'application/json' };

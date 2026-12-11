@@ -66,3 +66,4 @@ html body #s-gate .ayrac::before,html body #s-gate .ayrac::after{content:"";flex
  html body #s-gate .btn.guest{grid-column:1;grid-row:5;width:calc(100% - 18px);margin:8px 0 0 18px;min-height:46px;font-size:1rem}
  html body #s-gate .ayrac{grid-column:1;grid-row:6;margin:6px 0 0 18px}
 }
+html body #s-gate .gnot a{color:#f2c35e;text-decoration:underline}
