@@ -6,7 +6,7 @@ var wn=0,WNAMES=['Gün Doğumu','Kızıl Vadi','Kurt Geçidi','Zirve','Yıldız 
 function url(){var b=window.YD_NET||'';return b&&wn?b+(b.indexOf('?')<0?'?':'&')+'w='+wn:b}
 function wUrl(){return(window.YD_NET||'').replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws.*$/,'/worlds')}
 /* dünya seçici: girmeden önce bir dünya seç */
-function pickWorld(first){if(!G)return;var old=0;try{old=+localStorage.getItem('yx-world')||0}catch(e){}
+function pickWorld(first){if(!G)return;if(window.YMS&&YMS.on()){if(!first)YMS.davet('dunya');return}var old=0;try{old=+localStorage.getItem('yx-world')||0}catch(e){}
   /* lobiden dünya seçildiyse doğrudan bağlan */if(first&&window.YD_WAUTO!=null){var wa=window.YD_WAUTO;window.YD_WAUTO=null;if(wa>0){wn=wa;try{localStorage.setItem('yx-world',wa)}catch(e){}live=1;retry=0;connect()}else{wn=0;live=0;D.say('🌐 Çevrimdışı oynuyorsun. /dunya yazarak istediğin an dünya seçebilirsin.','sys')}return}
   var el=document.getElementById('wpick');if(!el){el=document.createElement('div');el.id='wpick';el.style.cssText='position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(5,3,15,.88)';document.body.appendChild(el)}
   G.paused=true;el.style.display='flex';
@@ -19,7 +19,7 @@ function pickWorld(first){if(!G)return;var old=0;try{old=+localStorage.getItem('
   var fb=[1,2,3,4,5].map(function(i){return{w:i,n:0,max:150,known:0}});draw(fb);
   try{fetch(wUrl()).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)&&l.length&&el.style.display!=='none')draw(l)}).catch(function(){})}catch(e){}}
 function on(){return !!(ws&&ws.readyState===1&&me)}
-function init(api){D=api;G=D.G;P=D.P;Y=D.Y;TS=Y.TS;loadH();chUi();live=1;retry=0;if(window.YSoc)try{YSoc.init({D:D,Net:window.YNet})}catch(e){console.error(e)}if(!(window.YD_NET)||!window.YXAcct||!YXAcct.token){D.say('🌐 Çevrimiçi kapalı: hesap modülü yok.','sys');return}pickWorld(true)}
+function init(api){D=api;G=D.G;P=D.P;Y=D.Y;TS=Y.TS;loadH();chUi();live=1;retry=0;if(window.YSoc)try{YSoc.init({D:D,Net:window.YNet})}catch(e){console.error(e)}if(window.YMS&&YMS.on()){live=0;D.say('🌐 Misafir olarak tek başına oynuyorsun. Arkadaşlarınla aynı dünyada oynamak için hesap aç (üstteki 💾 düğmesi).','sys');return}if(!(window.YD_NET)||!window.YXAcct||!YXAcct.token){D.say('🌐 Çevrimiçi kapalı: hesap modülü yok.','sys');return}pickWorld(true)}
 function connect(){if(!live||ws||!G)return;
   YXAcct.token().then(function(s){if(!live||ws)return;var w;try{w=new WebSocket(url())}catch(e){return}ws=w;
     D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,nick:P.nick,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};

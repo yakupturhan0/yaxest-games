@@ -79,7 +79,7 @@ function liveDraw(){var el=L&&L.querySelector('#lblive');if(!el)return;if(!LV.le
 function liveStart(){LV=liveItems();LVi=0;liveDraw();clearInterval(LVt);LVt=setInterval(function(){if(!L||!L.classList.contains('on')||!L.isConnected){clearInterval(LVt);return}var el=L.querySelector('#lblive');if(!el)return;el.classList.add('fade');setTimeout(function(){LV=liveItems();LVi++;liveDraw();el.classList.remove('fade')},300)},4500)}
 function open(){var a=api();if(!a||!a.P())return;build();setTimeout(liveStart,50);var P=a.P(),Y=a.Y,c=Y.CLASSES[P.cls];
   $('#lbn').textContent=P.nick||'Kahraman';$('#lbc').textContent=(c?c.ic+' '+c.n:'')+' · Sv '+P.lv;$('#lbg').textContent='🪙 '+fmt(P.gold||0);
-  var j=0;try{j=YX.coins()}catch(e){}$('#lbj').textContent='💎 '+fmt(P.gem|0);$('#lbj').title='Elmas';$('#lbj').onclick=function(){if(window.YSH)YSH.open('gem')};$('#lbg').onclick=function(){if(window.YSH)YSH.open('hot')};$('#lbwn').textContent='Dünya: '+wname(curW());
+  var j=0;try{j=YX.coins()}catch(e){}$('#lbj').textContent='💎 '+fmt(P.gem|0);$('#lbj').title='Elmas';$('#lbj').onclick=function(){if(window.YSH)YSH.open('gem')};$('#lbg').onclick=function(){if(window.YSH)YSH.open('hot')};$('#lbwn').textContent=window.YMS&&YMS.on()?'Misafir · tek başına':'Dünya: '+wname(curW());
   $('#lbcls').innerHTML=Object.keys(Y.CLASSES).map(function(k){var q=Y.CLASSES[k];return'<button type="button" data-k="'+k+'" aria-pressed="'+(k===P.cls)+'" title="'+esc(q.n)+'">'+q.ic+'</button>'}).join('');
   L.querySelectorAll('#lbcls button').forEach(function(b){b.onclick=function(){a.switchCls(b.dataset.k);a.save();open()}});
   try{var pc=$('#lbpt').getContext('2d');pc.clearRect(0,0,44,44);pc.save();pc.beginPath();pc.arc(22,22,21,0,6.3);pc.clip();YL.hero(pc,22,66,P.ap,0,false,.78);pc.restore();if(window.YTR&&YPX.pk()==='soldier'){var _pt=YTR.portrait(P.cls,!!(P.ap&&P.ap.fd),44);if(_pt){var _im=new Image();_im.onload=function(){pc.clearRect(0,0,44,44);pc.save();pc.beginPath();pc.arc(22,22,21,0,6.3);pc.clip();pc.drawImage(_im,0,0,44,44);pc.restore()};_im.src=_pt}}}catch(e){}
@@ -92,8 +92,8 @@ function draw(t){var cv=$('#lbhero');if(!cv)return;var c=cv.getContext('2d'),P=a
 function close(){if(L){L.classList.remove('on');hide()}cancelAnimationFrame(raf)}
 function show(html){$('#lbsh').innerHTML=html;$('#lbsheet').classList.add('on');var x=$('#lbsh h2 button');if(x)x.onclick=hide}
 function hide(){if(L)$('#lbsheet').classList.remove('on')}
-function play(){var w=curW();window.YD_WAUTO=w;close();api().enter()}
-function worlds(){var cur=curW();function render(list){var h='<h2>🌍 Dünya seç <button aria-label="Kapat">✕</button></h2><p style="margin:0 0 6px;font-size:.8rem;color:#bfa987">Karakterin, klanın ve arkadaşların her dünyada aynı. Dünya sadece kiminle aynı yerde olduğunu belirler.</p>';
+function play(){var w=window.YMS&&YMS.on()?0:curW();window.YD_WAUTO=w;close();api().enter()}
+function worlds(){if(window.YMS&&YMS.on()){YMS.davet('dunya');return}var cur=curW();function render(list){var h='<h2>🌍 Dünya seç <button aria-label="Kapat">✕</button></h2><p style="margin:0 0 6px;font-size:.8rem;color:#bfa987">Karakterin, klanın ve arkadaşların her dünyada aynı. Dünya sadece kiminle aynı yerde olduğunu belirler.</p>';
     list.forEach(function(w){var p=w.max?Math.round(w.n/w.max*100):0,col=p>80?'#ff6b6b':p>50?'#ffd23f':'#5be39a';h+='<button class="row'+(w.w===cur?' sel':'')+'" data-w="'+w.w+'"'+(w.n>=w.max?' disabled':'')+'><span style="font-size:1.3rem">🏰</span><b>'+esc(wname(w.w))+'<br><small>Dünya '+w.w+(w.known?' · '+w.n+' oyuncu':'')+'</small></b><span class="bar"><i style="width:'+Math.max(4,p)+'%;background:'+col+'"></i></span></button>'});
     h+='<button class="row'+(cur===0?' sel':'')+'" data-w="0"><span style="font-size:1.3rem">🌙</span><b>Tek başıma oyna<br><small>Çevrimdışı · diğer oyuncular görünmez</small></b></button>';show(h);
     L.querySelectorAll('#lbsh [data-w]').forEach(function(b){b.onclick=function(){try{localStorage.setItem('yx-world',b.dataset.w)}catch(e){}$('#lbwn').textContent='Dünya: '+wname(+b.dataset.w);hide()}})}
@@ -123,7 +123,7 @@ function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.
   $('#s3').onclick=function(){try{localStorage.setItem('yd-lowfx',low?'0':'1')}catch(e){}var on=!low;window.YD_LOWFX=on;document.body.classList.toggle('lowfx',on);settings()};
   $('#s4').onclick=function(){try{localStorage.setItem('yd-vib',vib?'0':'1')}catch(e){}settings()};
   $('#s6').onclick=function(){try{localStorage.setItem('yd-ses',(snd+1)%3)}catch(e){}settings()};
-  $('#s7').onclick=function(){a.signOut()};
+  $('#s7').onclick=function(){if(window.YMS&&YMS.on()){close();__yd.goGate();return}a.signOut()};if(window.YMS&&YMS.on()){var s7=$('#s7');s7.innerHTML='<span>💾</span><b>Hesap aç<br><small>Misafir karakterin taşınır · 🎁 kayıt hediyesi</small></b><span class="tg on">Aç</span>';var s9=$('#s9');if(s9)s9.style.display='none'}
   var armed=0;$('#s8').onclick=function(){if(!armed){armed=1;$('#s8').querySelector('small').textContent='Emin misin? Silmek için tekrar bas';setTimeout(function(){armed=0},4000);return}a.del()}}
 window.YLB={open:open,close:close};
 /* oyun bu dosyadan önce karakter ekranını açtıysa lobiyi şimdi aç */

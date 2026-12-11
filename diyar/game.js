@@ -7,7 +7,7 @@ var P=null,G=null,KEY='yd1-',raf=0,lastT=0,saveT=0,sprite=null,mmc=null;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function hyp(a,b){return Math.sqrt(a*a+b*b)}
 function show(id){try{if(window.YF&&id!=='hud')YF.hide()}catch(e){}['s-load','s-gate','s-char'].forEach(function(x){$(x).classList.toggle('on',x===id)});$('hud').classList.toggle('on',id==='hud');cv.style.display=id==='hud'?'block':'none'}
-function acct(){try{return window.YXAcct&&YXAcct.state()}catch(e){return null}}
+function acct(){try{var s=window.YXAcct&&YXAcct.state();if(s)return s;/* misafir modu: hesapsız, bu cihazda */return window.YMS&&YMS.on()?{uid:'misafir',email:'Misafir',guest:1}:null}catch(e){return null}}
 function loadSave(){try{var a=acct();return a?JSON.parse(localStorage.getItem(KEY+a.uid)||'null'):null}catch(e){return null}}
 function saveNow(){var a=acct();if(!P||!a)return;try{if(G&&G.mode==='world'){P.x=G.px;P.y=G.py}P.sv=Date.now();localStorage.setItem(KEY+a.uid,JSON.stringify(P))}catch(e){}}
 var CKEYS=['lv','xp','wl','al','sw','sa','sr','sl','wt'];
@@ -29,7 +29,7 @@ function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').text
   if(up&&$('pw2').value!==p){$('gerr').textContent='Şifreler aynı değil';return}
   if(!window.YXAcct||!YXAcct.conf()){$('gerr').textContent='Hesap sistemi şu an hazır değil';return}
   $('gin').disabled=true;
-  (up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)).then(function(){toChar()}).catch(function(er){$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
+  (up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)).then(function(){/* misafir karakteri hesaba taşı */try{if(window.YMS)YMS.migrate()}catch(x){}toChar()}).catch(function(er){/* hesap açıldı ama bulut yedeği o an yazılamadıysa: yine de devam et (yedek sonra eşitlenir) */if(acct()&&!acct().guest){try{if(window.YMS)YMS.migrate()}catch(x){}toChar();return}$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
 var selCls='savasci';
 function detHtml(k){var c=Y.CLASSES[k];return'<b>'+c.ic+' '+esc(c.n)+'</b> · '+esc(c.role)+'<div class="sk"><span>👊</span><div>Temel saldırı: '+(c.melee?'yakın':'uzak')+' menzil</div></div>'+c.sk.map(function(s){return'<div class="sk"><span>'+s.ic+'</span><div><b>'+esc(s.n)+'</b> · '+s.cd+' sn</div></div>'}).join('')}
 function clsDet(){$('det').innerHTML=detHtml(selCls)}
@@ -114,6 +114,7 @@ var NKW={taken:'Bu takma ad alınmış. Örn: ekine rakam ekle (Ad1).',reserved:
 function nickOk(n){return/^[A-Za-z0-9_ğüşöçıİĞÜŞÖÇ]{3,16}$/.test(n)}
 function mkChar(){var n=$('nick').value.trim(),er=$('cerr');er.textContent='';
   if(!nickOk(n)){er.textContent='Takma ad 3–16 harf/rakam olmalı (boşluk yok)';return}
+  if(acct()&&acct().guest){mk();return}/* misafir: ad hesap açılınca kilitlenir */
   var bt=$('cmk');bt.disabled=true;er.textContent='Takma ad kontrol ediliyor…';
   var done=0,tm=setTimeout(function(){if(done)return;done=1;bt.disabled=false;er.textContent='';mk()},9000);
   function mk(){P=fix({nick:n,cls:selCls,lv:1,xp:0,gold:selGold,ap:selAp,cs:selCs});saveNow();toChar()}
@@ -848,7 +849,9 @@ window.addEventListener('blur',keyReset);document.addEventListener('visibilitych
 function boot(){try{YA.dom(document.body)}catch(e){}if(!window.YXAcct||!YXAcct.conf()){show('s-gate');$('gerr').textContent='Hesap sistemi şu an hazır değil.';return}
   if(acct())toChar();else show('s-gate')}
 window.addEventListener('yx-acct',function(){if(!G&&!acct())show('s-gate')});
-window.__yd={qProg:function(t,k,n){qProg(t,k,n)},respawn:respawn,die:die,stat:function(){return{camps:G.camps.length,spawns:G.spawns.length}},openAtlas:function(){if(!G||!P)return;openPan('p-npc');$('npt').innerHTML='🧭 Kaşif Defteri';$('npc').innerHTML=atlasHtml()},banner:banner,openChat:function(i){if(!G)return;chatTab=i||chatTab;drawChat();openPan('p-chat')},hurt:function(d){hurt(d)},dmgMon:function(m,d){dmgMon(m,d)},addFx:function(o){addFx(o)},get G(){return G},get P(){return P},get ctx(){return ctx},get VW(){return VW},get VH(){return VH},get dpr(){return dpr},say:say,floatTxt:floatTxt,saveNow:saveNow,openPan:openPan,closePan:closePan,giveXp:giveXp,mkMon:mkMon,moveE:moveE,inTownF:inTownF,S:S,enter:enter,cast:cast,attack:attack,interact:interact,openNpc:openNpc,enterDg:enterDg,dgStage:dgStage,dgDone:dgDone,dgReward:dgReward,exitDg:exitDg,killMon:killMon,die:die,respawn:respawn,drawSkills:drawSkills,Y:Y,myInv:myInv,itName:itName,itIc:itIc,itVal:itVal,closePan:closePan};
+/* misafir → hesap aç: oyundan çıkıp kayıt ekranına geç (kayıt kaydedilir) */
+function goGate(){if(G){if(window.YNet)try{YNet.leave()}catch(e){}clearInterval(giftT);cancelAnimationFrame(raf);raf=0;saveNow();G=null}if(window.YLB)try{YLB.close()}catch(e){}show('s-gate');gMode(1)}
+window.__yd={goGate:goGate,toChar:function(){toChar()},qProg:function(t,k,n){qProg(t,k,n)},respawn:respawn,die:die,stat:function(){return{camps:G.camps.length,spawns:G.spawns.length}},openAtlas:function(){if(!G||!P)return;openPan('p-npc');$('npt').innerHTML='🧭 Kaşif Defteri';$('npc').innerHTML=atlasHtml()},banner:banner,openChat:function(i){if(!G)return;chatTab=i||chatTab;drawChat();openPan('p-chat')},hurt:function(d){hurt(d)},dmgMon:function(m,d){dmgMon(m,d)},addFx:function(o){addFx(o)},get G(){return G},get P(){return P},get ctx(){return ctx},get VW(){return VW},get VH(){return VH},get dpr(){return dpr},say:say,floatTxt:floatTxt,saveNow:saveNow,openPan:openPan,closePan:closePan,giveXp:giveXp,mkMon:mkMon,moveE:moveE,inTownF:inTownF,S:S,enter:enter,cast:cast,attack:attack,interact:interact,openNpc:openNpc,enterDg:enterDg,dgStage:dgStage,dgDone:dgDone,dgReward:dgReward,exitDg:exitDg,killMon:killMon,die:die,respawn:respawn,drawSkills:drawSkills,Y:Y,myInv:myInv,itName:itName,itIc:itIc,itVal:itVal,closePan:closePan};
 setTimeout(boot,60);
 window.addEventListener('yl-img',function(){try{if(typeof drawNewPrev==='function'&&$('cnew')&&$('cnew').style.display!=='none')drawNewPrev();if(P)setAv();if($('s-wd').classList.contains('on'))drawWd();var pn=$('p-npc');if(pn&&pn.classList.contains('on')&&/Kahraman/.test($('npt').textContent))drawHeroShop()}catch(e){}});
 })();

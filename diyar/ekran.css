@@ -54,3 +54,15 @@ body.perf-low #hud *,body.perf-low #hud *::before,body.perf-low #hud *::after,bo
 /* kayıt: koşullar onay kutusu */
 html body .scr label.onay{display:flex!important;gap:8px;align-items:flex-start;font-family:inherit!important;letter-spacing:0!important;font-size:.82rem!important;color:#e8d3aa;margin:10px 0 0!important;line-height:1.4}
 html body .scr label.onay input{width:20px!important;min-height:20px!important;height:20px;flex:none;margin:1px 0 0;accent-color:#f2c35e}
+/* giriş: hesapsız oyna */
+html body #s-gate .btn.guest{width:100%;min-height:54px;font-size:1.1rem;margin:4px 0 0}
+html body #s-gate .gnot{font-size:.8rem;margin:6px 0 4px}
+html body #s-gate .ayrac{display:flex;align-items:center;gap:10px;color:#a8946f;font-size:.8rem;margin:8px 0 10px}
+html body #s-gate .ayrac::before,html body #s-gate .ayrac::after{content:"";flex:1;height:1px;background:rgba(217,164,65,.3)}
+@media (orientation:landscape) and (max-height:560px){
+ html body #s-gate .card::before{grid-row:3/5}
+ html body #s-gate form{grid-row:2/7}
+ html body #s-gate .card>.sub.gnot{display:none}
+ html body #s-gate .btn.guest{grid-column:1;grid-row:5;width:calc(100% - 18px);margin:8px 0 0 18px;min-height:46px;font-size:1rem}
+ html body #s-gate .ayrac{grid-column:1;grid-row:6;margin:6px 0 0 18px}
+}
