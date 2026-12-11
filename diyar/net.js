@@ -31,7 +31,7 @@ function hand(m){
   if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m)}
   else if(m.t==='join'){add(m.p);D.say('🌐 '+m.p.n+' diyara katıldı.','x')}
   else if(m.t==='leave'){delete others[m.id]}
-  else if(m.t==='p'){var o=others[m.id];if(o){if(Math.abs(m.x-o.x)+Math.abs(m.y-o.y)>500){o.dx=m.x;o.dy=m.y}o.x=m.x;o.y=m.y;o.f=m.f;if(m.lv)o.lv=m.lv;if(m.k)o.atkT=performance.now()}}
+  else if(m.t==='p'){var o=others[m.id];if(o){if(Math.abs(m.x-o.x)+Math.abs(m.y-o.y)>500){o.dx=m.x;o.dy=m.y}o.x=m.x;o.y=m.y;o.f=m.f;o.h=m.h?1:0;if(m.lv)o.lv=m.lv;if(m.k)o.atkT=performance.now()}}
   else if(m.t==='snap'){if(G.mode==='world'&&isFinite(m.x)&&isFinite(m.y)&&!G.dead){G.px=m.x;G.py=m.y;lastX=m.x;lastY=m.y}}
   else if(m.t==='c'){if(window.YSoc&&YSoc.blocked(m.k))return;var k=m.ch==='l'?'l':m.ch==='k'?'k':m.ch==='p'?'p':'w',cg=m.cg||(others[m.id]&&others[m.id].cg)||(m.id===me&&window.YSoc?YSoc.myClan():'')||'';bub(m.id,m.m);var mn=m.id!==me&&mentioned(m.m);msgs[k].push({n:m.n,m:m.m,me:m.id===me,cg:cg,t:Date.now(),mn:mn});if(msgs[k].length>50)msgs[k].shift();if(mn){D.say('🔔 '+m.n+' senden bahsetti: '+m.m,'sys');try{D.floatTxt(G.px,G.py-100,'🔔 '+m.n,'#ffd23f')}catch(e){}}saveH();
     D.say('('+CH[k][0]+') '+m.n+(cg&&k!=='k'?' ['+cg+']':'')+': '+m.m,'x');
@@ -78,18 +78,19 @@ function bubble(ctx,id,x,y){var b=bubs[id];if(!b)return;var age=(performance.now
   ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='#1b1640';ctx.lineWidth=2.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,w,h,10);else ctx.rect(bx,by,w,h);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(x-7,by+h-1);ctx.lineTo(x,by+h+9);ctx.lineTo(x+7,by+h-1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.96)';ctx.fillRect(x-6,by+h-3,12,4);
   ctx.fillStyle='#1b1640';ctx.textAlign='center';ctx.textBaseline='middle';L.forEach(function(l,i){ctx.fillText(l,x,by+10+i*16)});ctx.restore()}
-function apx(){var a=Object.assign({},P.ap||{});a.cl=P.cls;try{var pt=window.YX2&&YX2.pet&&YX2.pet();if(pt)a.pt=pt}catch(e){}return a}
+function apx(){var a=Object.assign({},P.ap||{});a.cl=P.cls;try{if(window.YPX)a.pk=YPX.pk()}catch(e){}try{var pt=window.YX2&&YX2.pet&&YX2.pet();if(pt)a.pt=pt}catch(e){}return a}
 var lastPt=null;function petChk(){try{var pt=window.YX2&&YX2.pet?YX2.pet():'';if(lastPt===null){lastPt=pt;return false}if(pt!==lastPt){lastPt=pt;return true}}catch(e){}return false}
 function drawOPet(ctx,o,sx,sy,mv,t,dt){var pt=o.ap&&o.ap.pt;if(!pt||!window.YX2||!YX2.PETS||!YX2.PETS[pt])return;var fa=o.fa||0,tx=sx-Math.cos(fa)*46+Math.sin(fa)*14,ty=sy-Math.sin(fa)*46+10;if(!o.pp||Math.hypot(o.pp.x-tx,o.pp.y-ty)>400)o.pp={x:tx,y:ty,i:0};var k=Math.min(1,(dt||.016)*3.2);o.pp.x+=(tx-o.pp.x)*k;o.pp.y+=(ty-o.pp.y)*k;o.pp.i=mv?0:o.pp.i+(dt||.016);try{YX2.drawPet(ctx,pt,o.pp.x,o.pp.y,t,o.pp.i>20)}catch(e){}}
 var CLK={savasci:1,tank:1,buyucu:1,sifaci:1,suikastci:1};
 function draw(ctx,camX,camY,t,W,H){if(!on()||G.mode!=='world')return;camX0=camX;camY0=camY;var pdt=Math.min(.1,Math.max(0,t-(draw.lt||t)));draw.lt=t;
   try{bubble(ctx,me,G.px,G.py+15+YL.topY(P.ap||YL.def())-50)}catch(e){}
-  for(var id in others){var o=others[id],sx=o.dx,sy=o.dy,cx=o.dx-camX,cy=o.dy-camY;if(cx<-80||cy<-90||cx>W+80||cy>H+80)continue;
+  for(var id in others){var o=others[id],sx=o.dx,sy=o.dy,cx=o.dx-camX,cy=o.dy-camY;if(cx<-80||cy<-90||cx>W+80||cy>H+80)continue;if(o.h)continue;/* evin içinde */
     var mv=Math.abs(o.x-o.dx)+Math.abs(o.y-o.dy)>3;
     drawOPet(ctx,o,sx,sy,mv,t,pdt);
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(sx,sy+22,20,8,0,0,6.28);ctx.fill();
     var oc=o.ap&&CLK[o.ap.cl]?o.ap.cl:'savasci',vap=(o.ap&&o.ap.body!=='svg'&&o.ap.body!=='hamster')?o.ap:null;if(mv)o.fa=Math.atan2(o.y-o.dy,o.x-o.dx);var fa=o.fa||0,wb=vap&&Math.sin(fa)<-.3;
-    if(window.YTR&&YTR.ready()&&YTR.hero(ctx,sx,sy+21,{cls:oc,fx:Math.cos(fa),fy:Math.sin(fa),mv:mv,t:t,atk:o.atkT!=null&&performance.now()-o.atkT<180},o._tr||(o._tr={}))){}else if(window.YPX&&YPX.on()&&YPX.hero(ctx,sx,sy+21,{cls:oc,ap:o.ap,founder:o.ap&&o.ap.fd,fx:Math.cos(fa),fy:Math.sin(fa),mv:mv,t:t})){}else{
+    /* oyuncu, kendi seçtiği görünümle çizilir (o.ap.pk; eski istemci: kendi tasarımı) */var rpk=(o.ap&&o.ap.pk)||'own';
+    if(rpk==='soldier'&&window.YTR&&YTR.ready()&&YTR.hero(ctx,sx,sy+21,{cls:oc,fx:Math.cos(fa),fy:Math.sin(fa),mv:mv,t:t,atk:o.atkT!=null&&performance.now()-o.atkT<180},o._tr||(o._tr={}))){}else if(window.YPX&&YPX.on()&&YPX.hero(ctx,sx,sy+21,{pk:rpk,cls:oc,ap:o.ap,founder:o.ap&&o.ap.fd,fx:Math.cos(fa),fy:Math.sin(fa),mv:mv,t:t})){}else{
     try{if(wb)YA.weapon(ctx,oc,sx,sy-2,fa,0,t,0,vap.sk,vap.tc,mv,vap)}catch(e){}
     try{YL.hero(ctx,sx,sy+21,o.ap||YL.def(),t,mv,1)}catch(e){}
     try{if(vap&&!wb)YA.weapon(ctx,oc,sx,sy-2,fa,0,t,0,vap.sk,vap.tc,mv,vap)}catch(e){}}
@@ -146,7 +147,7 @@ function chatBind(el){var f=el&&el.querySelector('#ncf');if(!f)return;var c=el.q
 function refresh(){var c=document.getElementById('ncl');if(c){c.innerHTML=list(c.dataset.k);c.scrollTop=c.scrollHeight}}
 function leave(){if(window.YSoc)try{YSoc.leave()}catch(e){}live=0;clearTimeout(timer);if(ws){try{ws.close()}catch(e){}}ws=null;me=null;others={}}
 function unreadOf(k){return unread[k]||0}
-function pick(cx,cy){var wx=cx+Math.round(camX0),wy=cy+Math.round(camY0),b=null,bd=52;for(var id in others){var o=others[id],d=Math.hypot(o.dx-wx,o.dy-wy+8);if(d<bd){bd=d;b=o}}return b}
+function pick(cx,cy){var wx=cx+Math.round(camX0),wy=cy+Math.round(camY0),b=null,bd=52;for(var id in others){var o=others[id],d=o.h?1e9:Math.hypot(o.dx-wx,o.dy-wy+8);if(d<bd){bd=d;b=o}}return b}
 function seed(k,list){if(msgs[k]&&!msgs[k].length)msgs[k]=list.map(function(x){return{n:x.n,m:x.m,me:false}})}
 window.YNet={atk:function(){atkF=1},_dop:drawOPet,_apx:apx,WNAMES:WNAMES,wUrl:wUrl,applyAdm:applyAdm,pickWorld:pickWorld,world:function(){return wn},sendChat:sendChat,curCh:function(){return ch},cycleCh:cycleCh,setCh:setCh,chUi:chUi,unread:unreadOf,send:send,others:function(){return others},myId:function(){return me},myPk:function(){return myPk},bub:bub,pick:pick,seed:seed,refresh:refresh,init:init,tick:tick,draw:draw,on:on,chatTab:chatTab,chatBind:chatBind,leave:leave,count:function(){return Object.keys(others).length+(on()?1:0)}};
 })();

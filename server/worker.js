@@ -247,10 +247,10 @@ export class World {
     const jump = m.j && now - (a.jt || 0) > 6000;
     if (jump) a.jt = now;
     else if (d / (dt / 1000) > MAX_SPEED && d > 120) { this.snd(ws, { t: 'snap', x: a.x, y: a.y }); return; }
-    a.x = x; a.y = y; a.pt = now; a.lv = num(m.lv, 1, 99) || a.lv;
+    a.x = x; a.y = y; a.pt = now; a.lv = num(m.lv, 1, 150) || a.lv; a.h = m.h ? 1 : 0; /* h: oyuncu evin içinde, dünyada çizilmez */
     if (m.ap) { try { const s = JSON.stringify(m.ap); if (s.length <= 500) a.ap = JSON.parse(s); } catch (e) {} }
     ws.serializeAttachment(a);
-    this.bcNear({ t: 'p', id: a.id, x: Math.round(x), y: Math.round(y), f: m.f ? 1 : 0, k: m.k ? 1 : undefined, lv: a.lv }, a, ws);
+    this.bcNear({ t: 'p', id: a.id, x: Math.round(x), y: Math.round(y), f: m.f ? 1 : 0, k: m.k ? 1 : undefined, lv: a.lv, h: a.h || undefined }, a, ws);
     if (a.du && now - a.du.t0 > 180e3) { const ow = this.byId(a.du.o); await this.endDuel(null, null, ws, ow); }
   }
   /* ---- sohbet ---- */

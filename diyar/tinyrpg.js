@@ -117,7 +117,7 @@ function portrait(cls,founder,size){if(!ok.soldier)return null;var key=founder?'
   g.imageSmoothingEnabled=false;g.drawImage(im,28,12,24,24,0,size*.06,size,size);return cv.toDataURL()}
 /* YH: eski YL.hero çağrılarının yerine — animasyonlu karakter açıksa onu, değilse eski çizimi kullanır */
 var WST=typeof WeakMap!=='undefined'?new WeakMap():null;
-window.YHero=function(c,x,y,ap,t,mv,scl,cls,fx){try{var on=window.YPX&&YPX.pk&&YPX.pk()==='soldier'&&ok.soldier;
+window.YHero=function(c,x,y,ap,t,mv,scl,cls,fx){try{var on=window.YPX&&YPX.pk&&((ap&&ap.pk)||YPX.pk())==='soldier'&&ok.soldier;
   if(on){var d=window.__yd,me=d&&d.P&&ap&&ap===d.P.ap,cl=cls||(me?d.P.cls:(ap&&ap.cl))||'savasci',st=null;if(WST&&ap){st=WST.get(ap);if(!st){st={};WST.set(ap,st)}}
     return hero(c,x,y,{cls:cl,founder:!!(ap&&ap.fd),t:t||performance.now()/1000,mv:!!mv,fx:fx==null?1:fx,sc:Math.max(2,Math.round(4*(scl||1)))},st||{})}
   if(window.YL)YL.hero(c,x,y,ap,t,mv,scl)}catch(e){}};

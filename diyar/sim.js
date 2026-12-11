@@ -138,8 +138,13 @@ function genQuests(day,lv){function r(i){return hash(day,i,77)}var L=[],K=lv<5?[
  L.push({id:'k'+day,t:'kill',k:kk,n:n1,mp:10+n1,gold:30+lv*8+n1*3,xp:40+lv*18});
  L.push({id:'a'+day,t:'kill',k:'any',n:25,mp:34,gold:70+lv*12,xp:90+lv*24});
  L.push({id:'g'+day,t:'gather',k:gg,n:n2,mp:10+n2,gold:25+lv*6+n2*3,xp:30+lv*14});
- L.push({id:'s'+day,t:'smelt',k:'any',n:4+Math.floor(r(5)*4),mp:18,gold:60+lv*10,xp:50+lv*16});
- L.push({id:'d'+day,t:'dg',k:lv>=10?'kristal':'kurt',n:1,mp:lv>=10?40:22,gold:80+lv*14,xp:120+lv*30});
+  if(day%3===2)L.push({id:'fs'+day,t:'fish',k:'any',n:3+Math.floor(r(8)*3),mp:16,gold:55+lv*10,xp:60+lv*18});
+  else L.push({id:'s'+day,t:'smelt',k:'any',n:4+Math.floor(r(5)*4),mp:18,gold:60+lv*10,xp:50+lv*16});
+  /* zindan görevi: seviyene uygun (son 15 seviye) zindanlar arasında her gün döner; tek seçenek varsa iki günde bir balık görevi gelir */
+  var DG=Object.keys(DUNGEONS).filter(function(k){var d=DUNGEONS[k];return d.lv<=lv&&d.lv>=lv-15&&k!=='antik'});if(!DG.length)DG=Object.keys(DUNGEONS).filter(function(k){return DUNGEONS[k].lv<=lv&&k!=='antik'}).slice(-1);
+  var dk=DG[Math.floor(r(6)*DG.length)]||'kurt';
+  if(DG.length<2&&day%2===1){var nf=3+Math.floor(r(7)*3);L.push({id:'f'+day,t:'fish',k:'any',n:nf,mp:12+nf*2,gold:50+lv*10,xp:60+lv*18})}
+  else L.push({id:'d'+day,t:'dg',k:dk,n:1,mp:Math.round(15+DUNGEONS[dk].lv*1.6),gold:80+lv*14,xp:120+lv*30});
  return L}
 function genWeekly(wk,lv){return[{id:'wk'+wk,t:'kill',k:'any',n:120,mp:90,gold:300+lv*50,xp:300+lv*60,w:1,tt:'Büyük Av'},{id:'wg'+wk,t:'gather',k:'any',n:120,mp:90,gold:260+lv*45,xp:260+lv*50,w:1,tt:'Büyük Hasat'},{id:'wd'+wk,t:'dg',k:'any',n:2,mp:140,gold:500+lv*70,xp:600+lv*80,w:1,tt:'Zindan Sözleşmesi'}]}
 /* Zindanlar: aşama aşama (oda oda). k: mob | elite | trap | chest | boss. Her boss kendine özgü mekaniklere sahip. */
@@ -226,8 +231,10 @@ function monPick(z,d,h,h2,q){
   var lv=zoneLv(0,d),bi=lv<32?0:lv<48?1:lv<68?2:lv<95?3:lv<125?4:5;bi+=h<.16?-1:h>.9?1:0;bi=Math.max(0,Math.min(5,bi));return SECT[q||0][bi]}
 function regionAt(dx,dy,d){return d<34?'Çimenlik Ovalar':d<56?'Gölge Ormanı':d<70?'Kayalık Yaylalar':SECN[quad(dx,dy)]}
 /* seviye farkı: kendinden yüksek canavara hasar azalır, aldığın hasar artar; düşüğe tersine */
-function lvMod(pl,ml){var d=ml-pl;return d>0?Math.max(.08,1-.24*d):Math.min(1.4,1+.03*(-d))}
-function lvIn(pl,ml){var d=ml-pl;return d>0?Math.min(4,1+.3*d):Math.max(.45,1+.06*d)}
+/* 11 Aralık dengesi: eskiden seviye başına -%24 hasar / +%30 alınan hasar (Sv10 oyuncu Sv12 canavarı kesemiyordu).
+   Şimdi seviye başına -%7 / +%8: +2 seviye ekipmanla kazanılır, +5 zorlu, +10 neredeyse imkânsız. */
+function lvMod(pl,ml){var d=ml-pl;return d>0?Math.max(.2,1-.07*d):Math.min(1.4,1+.03*(-d))}
+function lvIn(pl,ml){var d=ml-pl;return d>0?Math.min(3,1+.08*d):Math.max(.45,1+.06*d)}
 function monFor(zone){return zone===0?(Math.random()<.75?'slime':'boar'):zone===1?(Math.random()<.6?'wolf':'boar'):'golem'}
 /* 22 Kasım: canavarlar surdan uzakta (24 karo) başlar; 24-54 karo arası her 3 karo, 54-79 arası her 2.5 karo TEK seviye (Sv1 halkası, Sv2 halkası...) */
 var ZLV=[[0,1],[24,1],[54,11],[79,21],[85,32],[100,60],[115,100],[128,140],[142,162]];

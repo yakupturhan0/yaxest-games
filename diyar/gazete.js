@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=22;
+var SAYI=23;
 var HABER=[
+ {d:'11 Aralık',k:'Manşet',h:'Maceracıların şikâyetleri dinlendi',s:'Kendinden biraz güçlü canavarlar artık yenilmez değil: iyi bir silahla iki seviye üstündeki kurdu devirmek mümkün. Lonca panosu her gün başka bir zindan ya da göletten balık siparişi asıyor. Herkes yeniden kendi tasarladığı kıyafetle dolaşıyor, evine giren de artık kapının önünde kalmıyor.'},
  {d:'6 Aralık',k:'Manşet',h:'Esthar\x27ın hikâyesi ilk kez anlatıldı',s:'Diyar\x27a ilk adımını atanlar artık kapıda bir masal dinliyor: ışığın kenti, uyanan Çekirdek ve kubbenin ardında unutulan bekçi. Kaçıranlar lobideki panodan yeniden izleyebilir. Ayrıca yorgun telefonlarda kasabanın sokakları artık takılmadan akıyor.'},
  {d:'6 Aralık',k:'Kasaba',h:'Kasabanın kapısı yenilendi',s:'Telefonu yan çevirenler artık kapıda yarım kalmıyor: giriş ve karakter ekranları tek bakışta sığıyor. Lobide de kasabanın gece manzarası beliriyor; OYNA düğmesinin altındaki pano günün haberini, ork kampının ne zaman kurulacağını ve şenliğin kaç gün süreceğini fısıldıyor.'},
  {d:'6 Aralık',k:'Ordu',h:'Ork kampları artık acemilere dokunmuyor',s:'Gözcüler bildiriyor: Ork Savaş Reisleri 8. seviyenin altındaki maceracıları rakip saymıyor, pusulada kilit işaretiyle görünüyor. Genç savaşçılara karşı dalgalar küçüldü, kampın kenarında bekleyenler ise artık orkların hışmından kaçamıyor.'},

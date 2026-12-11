@@ -139,7 +139,7 @@ function fishAct(){
     if(F.pos>=F.zone[0]&&F.pos<=F.zone[1]){F.hit=.25;if(F.st>=F.need)catchFish();else{F.st++;F.zone=zoneFor(F.fish);F.speed+=.5;F.msg='💪 İyi gidiyor! ('+F.st+'/'+F.need+')'}}
     else{F.ph='idle';F.msg='😞 '+F.fish.n+' kaçtı!';F.fish=null}}
   hud()}
-function catchFish(){var f=F.fish,xp=Math.max(2,Math.round(f.v/6));X.fh[f.id]=(X.fh[f.id]||0)+1;X.fd=X.fd||{};var nw=!X.fd[f.id];X.fd[f.id]=1;inc('fb');X.fl.x+=xp;var up=false;
+function catchFish(){var f=F.fish,xp=Math.max(2,Math.round(f.v/6));try{var _yd=window.__yd;if(_yd&&_yd.qProg)_yd.qProg('fish','any',1)}catch(e){}X.fh[f.id]=(X.fh[f.id]||0)+1;X.fd=X.fd||{};var nw=!X.fd[f.id];X.fd[f.id]=1;inc('fb');X.fl.x+=xp;var up=false;
   while(X.fl.l<20&&X.fl.x>=fishNeed(X.fl.l)){X.fl.x-=fishNeed(X.fl.l);X.fl.l++;up=true}
   var extra='';if(f.bottle){giveMap(1);extra='İçinden bir define haritası çıktı! 🗺️'}
   if(f.id==='leviathan'){inc('lv');P.gold+=2000;A.giveEgg(2);extra='+2000 altın ve Efsanevi Yumurta!';D.say('🦑 GÖL CANAVARINI YAKALADIN!','sys')}
