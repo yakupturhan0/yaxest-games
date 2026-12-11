@@ -104,13 +104,14 @@ function classes(){var a=api(),P=a.P(),Y=a.Y,h='<h2>🛡 Sınıfını seç <butt
   L.querySelectorAll('#lbsh [data-k]').forEach(function(b){b.onclick=function(){a.switchCls(b.dataset.k);a.save();hide();open()}})}
 function news(){var h='<h2>📰 Diyar Gazetesi <button aria-label="Kapat">✕</button></h2>';try{h+='<div style="font-size:.86rem">'+YGZ.html()+'</div>';YGZ.seen&&YGZ.seen()}catch(e){h+='<p>Haber yok.</p>'}show(h);try{$('#lbn3').classList.remove('dot')}catch(e){}}
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
-function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.pk():'own',low=lsGet('yd-lowfx','0')==='1',vib=lsGet('yd-vib','1')!=='0',snd=+lsGet('yd-ses','2');
+function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.pk():'own',low=lsGet('yd-lowfx','0')==='1',vib=lsGet('yd-vib','1')!=='0',tik=lsGet('yd-tik','1')!=='0',snd=+lsGet('yd-ses','2');
   function tg(on,a2,b2){return'<span class="tg'+(on?' on':'')+'">'+(on?a2:b2)+'</span>'}
   var h='<h2>⚙ Ayarlar <button aria-label="Kapat">✕</button></h2>'+
    '<button class="row" id="s1"><span>🎨</span><b>Görünüm<br><small>Piksel sanat ya da klasik çizim</small></b>'+tg(pix,'Piksel','Klasik')+'</button>'+
    '<button class="row" id="s2"><span>🧍</span><b>Piksel karakter<br><small>Kendi tasarımın, macera kahramanı ya da animasyonlu Asker</small></b>'+tg(pk==='own','Kendi tasarımım',pk==='soldier'?'Asker':'Kahraman')+'</button>'+
    '<button class="row" id="s3"><span>✨</span><b>Efektleri azalt<br><small>Zayıf telefonlarda daha akıcı</small></b>'+tg(low,'Açık','Kapalı')+'</button>'+
-   '<button class="row" id="s4"><span>📳</span><b>Titreşim<br><small>Hasar ve seviye atlamada</small></b>'+tg(vib,'Açık','Kapalı')+'</button>'+
+   '<button class="row" id="s11"><span>👆</span><b>Tıklayarak yürü<br><small>Ekrana tıkla/dokun, karakter oraya gitsin. Canavara tıklarsan saldırır.</small></b>'+tg(tik,'Açık','Kapalı')+'</button>'+
+'<button class="row" id="s4"><span>📳</span><b>Titreşim<br><small>Hasar ve seviye atlamada</small></b>'+tg(vib,'Açık','Kapalı')+'</button>'+
    '<button class="row" id="s6"><span>🔊</span><b>Ses<br><small>Müzik ve efektler</small></b>'+'<span class="tg'+(snd?' on':'')+'">'+['Kapalı','Efektler','Müzik + efekt'][snd]+'</span></button>'+
    '<button class="row" id="s7"><span>👤</span><b>Hesap<br><small>'+esc(a.email())+'</small></b><span class="tg">Çıkış yap</span></button>'+
    '<button class="row danger" id="s8"><span>🗑</span><b>Karakteri sil<br><small>Geri alınamaz</small></b></button>'+
@@ -121,7 +122,7 @@ function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.
   $('#s1').onclick=function(){if(window.YPX){YPX.set(!YPX.want());YPX.clear();if(window.YG)YG.clear()}settings()};
   $('#s2').onclick=function(){if(window.YPX)YPX.pk({own:'pack',pack:'soldier',soldier:'own'}[YPX.pk()]||'own');settings()};
   $('#s3').onclick=function(){try{localStorage.setItem('yd-lowfx',low?'0':'1')}catch(e){}var on=!low;window.YD_LOWFX=on;document.body.classList.toggle('lowfx',on);settings()};
-  $('#s4').onclick=function(){try{localStorage.setItem('yd-vib',vib?'0':'1')}catch(e){}settings()};
+  $('#s11').onclick=function(){try{localStorage.setItem('yd-tik',tik?'0':'1')}catch(e){}settings()};$('#s4').onclick=function(){try{localStorage.setItem('yd-vib',vib?'0':'1')}catch(e){}settings()};
   $('#s6').onclick=function(){try{localStorage.setItem('yd-ses',(snd+1)%3)}catch(e){}settings()};
   $('#s7').onclick=function(){if(window.YMS&&YMS.on()){close();__yd.goGate();return}a.signOut()};if(window.YMS&&YMS.on()){var s7=$('#s7');s7.innerHTML='<span>💾</span><b>Hesap aç<br><small>Misafir karakterin taşınır · 🎁 kayıt hediyesi</small></b><span class="tg on">Aç</span>';var s9=$('#s9');if(s9)s9.style.display='none'}
   var armed=0;$('#s8').onclick=function(){if(!armed){armed=1;$('#s8').querySelector('small').textContent='Emin misin? Silmek için tekrar bas';setTimeout(function(){armed=0},4000);return}a.del()}}

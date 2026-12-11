@@ -203,6 +203,7 @@ export class World {
     if (m.t === 'hi') { try { await this.hi(ws, m, now); } catch (e) { this.snd(ws, { t: 'err', m: 'hub' }); } return; }
     const a = this.A(ws); if (!a.id) return;
     if (m.t === 'dgr') { try { await this.dgr(ws, a, m, now); } catch (e) {} return; }
+    if (m.t === 'evm') return this.evm(ws, a, m, now); /* ev içi hızlı kanal: kendi hız sınırı var */
     if (m.t !== 'p' && now - (a.la || 0) < 90) return;
     if (m.t !== 'p') { a.la = now; ws.serializeAttachment(a); }
     try { await this.route(ws, this.A(ws), m, now); } catch (e) {}
@@ -268,7 +269,7 @@ export class World {
   }
   /* ---- konum ---- */
   async pos(ws, a, m, now) {
-    const dt = now - a.pt; if (dt < 100) return;
+    const dt = now - a.pt; if (dt < 60) return;
     const x = num(m.x, 0, WORLD_PX), y = num(m.y, 0, WORLD_PX), d = Math.hypot(x - a.x, y - a.y);
     /* ışınlanma/portal/ölüm dönüşü: istemci j:1 ile bildirir; en çok 6 sn'de bir kabul edilir. Aksi halde hız sınırı geçerli. */
     const jump = m.j && now - (a.jt || 0) > 6000;
@@ -679,9 +680,17 @@ export class World {
     const pub = {}; for (const k in S.P) { const p = S.P[k]; pub[k] = { u: p.u, n: p.n, lv: p.lv, d: p.d, ap: p.ap, os: p.os ? 1 : 0, oi: p.oi ? 1 : 0, ox: p.ox || 0, oy: p.oy || 0, g: Object.keys(p.g || {}).map(u => ({ u, n: p.g[u].n, ap: p.g[u].ap, s: p.g[u].s ? 1 : 0, x: p.g[u].x || 0, y: p.g[u].y || 0 })), iv: (p.iv || []).includes(pk) ? 1 : 0 }; }
     out.P = pub; return out;
   }
+  /* ev içi hızlı kanal: konum + uyku durumu, aynı dünyada aynı evde olanlara (en çok ~9/sn). Kalıcı kayıt yok; yetki kontrolü evx'te
+     (istemci yalnızca evin sahibini ve kayıtlı misafirleri çizer). */
+  evm(ws, a, m, now) {
+    if (!a.pk || !a.id || (now - (a.emt || 0) < 80 && !m.o)) return; const id = /^p([1-9]|1[0-2])$/.test(String(m.id || '')) ? String(m.id) : ''; if (!id) return;
+    a.emt = now; a.evr = id; ws.serializeAttachment(a);
+    const o = JSON.stringify({ t: 'evm', id, pk: a.pk, x: num(m.x, 0, 600), y: num(m.y, 0, 420), fl: m.fl < 0 ? -1 : 1, mv: m.mv ? 1 : 0, s: m.s ? 1 : 0, o: m.o ? 1 : undefined });
+    for (const w of this.all()) { if (w === ws) continue; const b = this.A(w); if (b.evr === id && now - (b.emt || 0) < 10e3) try { w.send(o); } catch (e) {} }
+  }
   async evt(ws, a, m, now) {
     if (!a.pk) return;
-    if (now - (a.evt || 0) < 300) return this.snd(ws, { t: 'evr', ok: 0, a: m.t, e: 'Çok hızlı.' }); this.setA(ws, x => { x.evt = now; });
+    if (now - (a.evt || 0) < 300) return m.t === 'evq' ? undefined : this.snd(ws, { t: 'evr', ok: 0, a: ({ evs: 'sleep', evj: 'join', evl: 'leave', evy: 'sync' })[m.t] || m.t, e: 'Çok hızlı, tekrar dene.' }); this.setA(ws, x => { x.evt = now; });
     const map = { evq: 'q', evc: 'claim', evr: 'release', evy: 'sync', evi: 'invite', evu: 'uninvite', evj: 'join', evl: 'leave', evs: 'sleep' };
     const b = { a: map[m.t], pk: a.pk, sn: bad(clean(a.nick, 16)) ? 'Oyuncu' : clean(a.nick, 16), id: m.id, lv: m.lv, ap: m.ap, d: m.d, sl: m.sl, hb: m.hb, in: m.in, x: m.x, y: m.y, on: m.on, op: 'ev', k: 'evx' };
     if (b.a === 'invite' || b.a === 'uninvite') { b.ipk = String(m.pk || ''); if (m.n) { const t = await this.g('nk:' + clean(m.n, 16).toLocaleLowerCase('tr'), null); if (t) b.ipk = t; } }

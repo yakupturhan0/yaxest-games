@@ -1,7 +1,7 @@
 /* Yaxest Diyarı: çok oyunculu istemci (varlık, konum, sohbet). Adres net-config.js'te; boşsa devre dışı. */
 (function(){
 'use strict';
-var D,G,P,Y,TS=48,ws=null,others={},me=null,msgs={w:[],l:[],k:[],p:[]},camX0=0,camY0=0,myPk='',lastSend=0,lastX=0,lastY=0,retry=0,live=0,timer=0,beat=0,atkF=0;
+var D,G,P,Y,TS=48,ws=null,others={},me=null,msgs={w:[],l:[],k:[],p:[]},camX0=0,camY0=0,myPk='',lastSend=0,wasMv=false,lastX=0,lastY=0,retry=0,live=0,timer=0,beat=0,atkF=0;
 var wn=0,WNAMES=['Gün Doğumu','Kızıl Vadi','Kurt Geçidi','Zirve','Yıldız Ovası'];
 function url(){var b=window.YD_NET||'';return b&&wn?b+(b.indexOf('?')<0?'?':'&')+'w='+wn:b}
 function wUrl(){return(window.YD_NET||'').replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws.*$/,'/worlds')}
@@ -47,7 +47,7 @@ function hand(m){
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
   else if(m.t==='err'&&m.m==='bot'){live=0;D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.','sys')}
    else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
-  else if(m.t==='evr'){if(window.YKN)YKN.hand(m)}else if(m.t==='mkr'){if(window.YK&&YK.mkHand)YK.mkHand(m)}
+  else if(m.t==='evr'){if(window.YKN)YKN.hand(m)}else if(m.t==='evm'){if(window.YKN&&YKN.rt)YKN.rt(m)}else if(m.t==='mkr'){if(window.YK&&YK.mkHand)YK.mkHand(m)}
   else if(m.t==='dgr'){if(window.YDG)try{YDG.hand(m)}catch(e){}}else if(window.YSoc){YSoc.hand(m)}}
 /* yönetici eşyası/ayarı: sunucudan gelir, kayda bir kez uygulanır (P.adm kimlik listesi çift teslimi önler) */
 function applyAdm(q){if(!q||!q.id||!P)return;send({t:'aa',id:q.id});P.adm=P.adm||[];if(P.adm.indexOf(q.id)>=0)return;P.adm.push(q.id);if(P.adm.length>60)P.adm.shift();
@@ -69,7 +69,7 @@ function tick(dt){if(!G)return;if(window.YSoc)try{YSoc.tick(dt)}catch(e){}beat+=
   var wx=G.px,wy=G.py;if(G.mode!=='world'){if(!G.saveW)return;wx=G.saveW.x;wy=G.saveW.y}/* zindanda arena koordinatı sunucuya gitmez */
   if(!isFinite(wx)||!isFinite(wy))return;
   var mv=Math.abs(wx-lastX)+Math.abs(wy-lastY)>2;
-  var pch=petChk();if(pch)beat=4;if((mv&&lastSend>.15)||beat>3||(atkF&&lastSend>.1)){var jmp=Math.hypot(wx-lastX,wy-lastY)>260&&lastX!==0;send({t:'p',x:Math.round(wx),y:Math.round(wy),f:mv?1:0,lv:P.lv,k:atkF?1:undefined,j:jmp?1:undefined,ap:beat>3?apx():undefined});lastSend=0;atkF=0;lastX=wx;lastY=wy;if(beat>3)beat=0}
+  var pch=petChk();if(pch)beat=4;var dur=!mv&&wasMv&&lastSend>.07;wasMv=mv;if((mv&&lastSend>.15)||dur||beat>3||(atkF&&lastSend>.1)){var jmp=Math.hypot(wx-lastX,wy-lastY)>120&&lastX!==0;send({t:'p',x:Math.round(wx),y:Math.round(wy),f:mv?1:0,lv:P.lv,k:atkF?1:undefined,j:jmp?1:undefined,ap:beat>3?apx():undefined});lastSend=0;atkF=0;lastX=wx;lastY=wy;if(beat>3)beat=0}
   var k=Math.min(1,dt*9);for(var id in others){var o=others[id];o.dx+=(o.x-o.dx)*k;o.dy+=(o.y-o.dy)*k}}
 var bubs={};
 function bub(id,txt){bubs[id]={m:String(txt).slice(0,120),t:performance.now()}}

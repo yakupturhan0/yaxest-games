@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=25;
+var SAYI=26;
 var HABER=[
+ {d:'12 Aralık',k:'Manşet',h:'Yollar açıldı, yataklar paylaşıldı',s:'Artık yere işaret eden maceracı oraya yürüyor; canavarı gösteren doğruca üstüne atılıyor, klavyeyi sevenler de eskisi gibi yolunu buluyor. Komşular birbirini takılmadan yürürken görüyor, savaşçının atılışı geri sekmiyor. Evlerde de misafirler ev sahibiyle aynı yatağa uzanabiliyor; kapıdan çıkan da artık içeride hayalet gibi kalmıyor.'},
  {d:'11 Aralık',k:'Kasaba',h:'Kapıya yeni bir bekçi dikildi',s:'Diyar\x27ın kapısında artık kılık değiştirmiş otomatonları ayıklayan sessiz bir bekçi duruyor. Gerçek maceracılar çoğu zaman onu fark etmeden geçiyor; ara sıra tek bir mühür bastırması istenebilir. Pazarı ve düello meydanını sahte yolculardan korumak için.'},
  {d:'11 Aralık',k:'Manşet',h:'Kasabanın kapısı herkese açıldı',s:'Yolcular artık kapıda kâğıt doldurmadan içeri giriyor: “Hemen oyna” diyen doğrudan kasabaya adım atıyor. Üçüncü seviyeye ulaşan misafirlere lonca bir davet mektubu yolluyor; kaydını yaptıran maceracı karakterini olduğu gibi yanında götürüyor, üstüne altın, elmas, iksir ve bir nadir sandıkla karşılanıyor.'},
  {d:'11 Aralık',k:'Manşet',h:'Maceracıların şikâyetleri dinlendi',s:'Kendinden biraz güçlü canavarlar artık yenilmez değil: iyi bir silahla iki seviye üstündeki kurdu devirmek mümkün. Lonca panosu her gün başka bir zindan ya da göletten balık siparişi asıyor. Herkes yeniden kendi tasarladığı kıyafetle dolaşıyor, evine giren de artık kapının önünde kalmıyor.'},

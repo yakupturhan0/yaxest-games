@@ -296,7 +296,7 @@ function killMon(m){m.dead=1;if(G.mode==='world'&&m.type!=='metin'){P.kc=(P.kc||
     var r=Math.random();if(r<.28){P.wood++;say('+1 Odun','x')}else if(r<.5){P.stone++;say('+1 Taş','x')}
     var i=G.mons.indexOf(m);if(i>=0)G.mons.splice(i,1)}
   else dgCheck()}
-function attack(){if(G.atkCd>0||G.dead>0)return;if(window.YNet&&YNet.atk)try{YNet.atk()}catch(e){}if(window.YHB&&!YHB.atk())return;if(window.YSoc&&YSoc.duelOn()){var c0=C();G.atkCd=Math.max(.45,S().aspd);G.swT=.18;addFx({k:'swing',x:G.px,y:G.py,fx:G.fx,fy:G.fy,c:c0.col,l:.15});YSoc.duelHit();return}var st=S(),c=C(),t=nearest(st.rng+(c.melee?16:0));G.atkCd=st.aspd;G.swT=.18;
+function attack(){if(G.atkCd>0||G.dead>0)return;if(window.YNet&&YNet.atk)try{YNet.atk()}catch(e){}if(window.YHB&&!YHB.atk())return;if(window.YSoc&&YSoc.duelOn()){var c0=C();G.atkCd=Math.max(.45,S().aspd);G.swT=.18;addFx({k:'swing',x:G.px,y:G.py,fx:G.fx,fy:G.fy,c:c0.col,l:.15});YSoc.duelHit();return}var st=S(),c=C(),ar=st.rng+(c.melee?16:0),tm=G.mt&&G.mt.m,t=(tm&&!tm.dead&&hyp(tm.x-G.px,tm.y-G.py)-tm.sz<ar)?tm:nearest(ar);/* tıklanan canavar menzildeyse önce o */G.atkCd=st.aspd;G.swT=.18;
   if(!t){addFx({k:'swing',x:G.px,y:G.py,fx:G.fx,fy:G.fy,c:c.col,l:.12});G.atkCd=Math.min(.3,st.aspd);return}
   var dx=t.x-G.px,dy=t.y-G.py,h=hyp(dx,dy)||1;G.fx=dx/h;G.fy=dy/h;
   var crit=Math.random()<(P.cls==='suikastci'?.22:.1)+S().crit,d=st.dmg*(G.buff>0?(G.bm||1.5):1)*(.9+Math.random()*.2)*(crit?1.7:1);
@@ -620,9 +620,15 @@ function update(dt){G.t+=dt;if(window.YHB)try{YHB.tick(dt)}catch(e){}if(G.mode==
   if(st.regen&&G.hp<st.maxhp)G.hp=Math.min(st.maxhp,G.hp+st.maxhp*st.regen*dt);
   var inTown=inTownF();
   if(G.hp<st.maxhp&&(inTown||G.t-G.lastHurt>6))G.hp=Math.min(st.maxhp,G.hp+st.maxhp*(inTown?.04:.01)*dt);
-  var mx=(G.keys.r?1:0)-(G.keys.l?1:0)+G.jx,my=(G.keys.d?1:0)-(G.keys.u?1:0)+G.jy,ml=(G.mode==='dungeon'&&G.dg&&G.dg.trans)?0:hyp(mx,my);
+  /* tıklayarak yürüme: klavye/joystick dokunulunca hedef iptal; canavara tıklandıysa menzile kadar yürü, sonra saldır */
+  var tmx=0,tmy=0;if(G.mt){var q=G.mt;q.mv=0;if(G.keys.r||G.keys.l||G.keys.u||G.keys.d||G.jx||G.jy||G.dead>0)G.mt=null;
+   else{var qx=q.x,qy=q.y;if(q.m){if(q.m.dead||curMons().indexOf(q.m)<0){G.mt=null;q=null}else{qx=q.m.x;qy=q.m.y}}
+    if(q){var qd=hyp(qx-G.px,qy-G.py),rng=q.m?S().rng+(C().melee?16:0)+q.m.sz-6:6;
+     if(qd<=rng){if(q.m){G.fx=(qx-G.px)/(qd||1);G.fy=(qy-G.py)/(qd||1);attack()}else G.mt=null}
+     else{tmx=(qx-G.px)/qd;tmy=(qy-G.py)/qd;q.mv=1}}}}
+  var mx=(G.keys.r?1:0)-(G.keys.l?1:0)+G.jx+tmx,my=(G.keys.d?1:0)-(G.keys.u?1:0)+G.jy+tmy,ml=(G.mode==='dungeon'&&G.dg&&G.dg.trans)?0:hyp(mx,my);
   if(ml>1){mx/=ml;my/=ml}
-  if(ml>.1){G.fx=mx/(ml>1?1:ml)*(ml>1?1:1);var fl=hyp(mx,my)||1;G.fx=mx/fl;G.fy=my/fl;G.gather=null;var wantS=(G.keys.sh||G.jr>.93)&&!G.exh&&G.sta>0,sp=st.spd*(G.evade>0?1.5:1)*(wantS?1.45:1);if(wantS){G.sta=Math.max(0,G.sta-22*dt);G.stT=.9;if(G.sta<=0)G.exh=1}moveH(mx*sp*dt,my*sp*dt)}
+  if(ml>.1){G.fx=mx/(ml>1?1:ml)*(ml>1?1:1);var fl=hyp(mx,my)||1;G.fx=mx/fl;G.fy=my/fl;G.gather=null;var wantS=(G.keys.sh||G.jr>.93)&&!G.exh&&G.sta>0,sp=st.spd*(G.evade>0?1.5:1)*(wantS?1.45:1);if(wantS){G.sta=Math.max(0,G.sta-22*dt);G.stT=.9;if(G.sta<=0)G.exh=1}var ox0=G.px,oy0=G.py;moveH(mx*sp*dt,my*sp*dt);/* tıklama hedefinde takıldıysa (duvar, ağaç) bırak */if(G.mt&&G.mt.mv){if(hyp(G.px-ox0,G.py-oy0)<sp*dt*.25){G.mt.s=(G.mt.s||0)+dt;if(G.mt.s>.35)G.mt=null}else G.mt.s=0}}
   if(G.stT>0)G.stT-=dt;else if(G.sta<100){G.sta=Math.min(100,G.sta+(ml>.1?14:26)*dt);if(G.exh&&G.sta>=30)G.exh=0}
   if(G.hold)attack();
   if(G.gather){G.gather.t+=dt;if(G.gather.t>=G.gather.need)gatherDone()}
@@ -749,7 +755,7 @@ function pxStation(k,x,y,t){if(!PXW()||k==='cart'||k==='board')return YA.station
   /* tabela yazıları net kalsın */if(k==='guild'){ctx.fillStyle='#3a2518';ctx.fillRect(x-62,y-48,124,20);ctx.fillStyle='#ffe9a8';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('MACERACI LONCASI',x,y-33)}else if(k==='office'){ctx.fillStyle='#2f6f8a';ctx.fillRect(x-38,y-26,76,13);ctx.fillStyle='#fff3d6';ctx.font='800 10px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText('🏠 EMLAK OFİSİ',x,y-15.5)}}
 function drawNode(kind,x,y){pxNode(kind,x,y)}
 function drawMon(m,t){if(m.type!=='metin')shd(m.x,m.y+m.sz*.8,m.sz*.9,m.sz*.28,.34);if(G.mode==='world'&&!m.boss&&m.type!=='metin'){if(m.nt>0&&!m.agro){var ph=Math.min(1,m.nt/.55);ctx.save();ctx.font='900 '+(16+ph*8)+'px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#2a0a10';var ey=m.y-m.sz-34-ph*6;ctx.strokeText('!',m.x,ey);ctx.fillStyle='#ffd23f';ctx.fillText('!',m.x,ey);ctx.restore()}}if(!(window.YPX&&YPX.on()&&YPX.mon(ctx,m,t,G.px,G.py))&&!(window.YTR&&m.oi&&YTR.mon(ctx,m,t,G.px,G.py)))YA.monster(ctx,m,t,G.px,G.py);var top=m.type==='metin'?m.y-m.sz*1.7-8:m.y-m.sz-14,w=m.type==='metin'?76:Math.max(36,m.sz*2.2);ctx.fillStyle='rgba(10,6,24,.7)';ctx.fillRect(m.x-w/2-1,top-1,w+2,7);ctx.fillStyle=m.type==='metin'?'#b57bff':m.boss?'#ff9d3d':'#ff5b6e';ctx.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.max),5);YA.plate(ctx,m.x,top-10,m.n+' '+m.lv,m.boss?'#ff9d3d':null)}
-function drawHero(t){var x=G.px,y=G.py,_s=shd(x,y+21,19,6,.4),c=C(),mv=!!(G.jx||G.jy||G.keys.u||G.keys.d||G.keys.l||G.keys.r),ang=Math.atan2(G.fy,G.fx),sw=G.swT>0?(G.swT/.18-.5)*1.9:0,tl=window.YHB?YHB.held():null,chop=!!(tl&&G.gather&&tl.k!=='rod');if(tl)sw=YHB.swing(sw);if(chop)ang=G.fx>=0?-.1:Math.PI+.1;
+function drawHero(t){var x=G.px,y=G.py,_s=shd(x,y+21,19,6,.4),c=C(),mv=!!(G.jx||G.jy||G.keys.u||G.keys.d||G.keys.l||G.keys.r||(G.mt&&G.mt.mv)),ang=Math.atan2(G.fy,G.fx),sw=G.swT>0?(G.swT/.18-.5)*1.9:0,tl=window.YHB?YHB.held():null,chop=!!(tl&&G.gather&&tl.k!=='rod');if(tl)sw=YHB.swing(sw);if(chop)ang=G.fx>=0?-.1:Math.PI+.1;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+22,20,8,0,0,6.28);ctx.fill();
   var gl=ctx.createRadialGradient(x,y+20,2,x,y+20,34);gl.addColorStop(0,c.col);gl.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=.55;ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(x,y+20,34,13,0,0,6.28);ctx.fill();ctx.globalAlpha=G.evade>0?.4:1;
   /* silah: sırtı dönükken arkada, aksi halde elde ve önde (el sapı kavrar) */var wBk=!chop&&G.fy<-.3;
@@ -853,6 +859,17 @@ function boot(){try{YA.dom(document.body)}catch(e){}if(!window.YXAcct||!YXAcct.c
 window.addEventListener('yx-acct',function(){if(!G&&!acct())show('s-gate')});
 /* misafir → hesap aç: oyundan çıkıp kayıt ekranına geç (kayıt kaydedilir) */
 function goGate(){if(G){if(window.YNet)try{YNet.leave()}catch(e){}clearInterval(giftT);cancelAnimationFrame(raf);raf=0;saveNow();G=null}if(window.YLB)try{YLB.close()}catch(e){}show('s-gate');gMode(1)}
+/* tıklayarak / dokunarak yürüme (ayarlardan kapatılabilir: yd-tik=0). Oyuncuya tıklamak profil açar (social.js), yürütmez.
+   Fareyle basılı tutup sürüklemek hedefi imleçle birlikte taşır. */
+(function(){var dn=0;function on(){try{return localStorage.getItem('yd-tik')!=='0'}catch(e){return true}}
+ function hedef(e,yeni){if(!G||G.paused||G.dead>0||(G.mode!=='world'&&G.mode!=='dungeon')||!on())return;
+  var wx=e.clientX+G.px-(VW||innerWidth)/2,wy=e.clientY+G.py-(VH||innerHeight)/2;
+  if(yeni){if(G.mode==='world'&&window.YNet&&YNet.pick&&YNet.pick(e.clientX,e.clientY))return;
+   var m=nearest(34,{x:wx,y:wy});G.mt={x:wx,y:wy,m:m||null,s:0,mv:0};G.gather=null;addFx({k:'ring',x:m?m.x:wx,y:m?m.y:wy,r:m?(m.sz||20)+16:22,c:'#2a1606',l:.5});addFx({k:'ring',x:m?m.x:wx,y:m?m.y:wy,r:m?(m.sz||20)+14:20,c:m?'#ff3b3b':'#ffc21a',l:.5})}
+  else if(G.mt&&!G.mt.m){G.mt.x=wx;G.mt.y=wy}}
+ document.addEventListener('pointerdown',function(e){if(e.button!==0||!e.target||!/^(cv|fxo|ltc)$/.test(e.target.id))return;dn=1;hedef(e,1)});
+ document.addEventListener('pointermove',function(e){if(dn&&e.pointerType==='mouse'&&e.buttons===1)hedef(e,0)});
+ addEventListener('pointerup',function(){dn=0});addEventListener('pointercancel',function(){dn=0})})();
 window.__yd={goGate:goGate,toChar:function(){toChar()},qProg:function(t,k,n){qProg(t,k,n)},respawn:respawn,die:die,stat:function(){return{camps:G.camps.length,spawns:G.spawns.length}},openAtlas:function(){if(!G||!P)return;openPan('p-npc');$('npt').innerHTML='🧭 Kaşif Defteri';$('npc').innerHTML=atlasHtml()},banner:banner,openChat:function(i){if(!G)return;chatTab=i||chatTab;drawChat();openPan('p-chat')},hurt:function(d){hurt(d)},dmgMon:function(m,d){dmgMon(m,d)},addFx:function(o){addFx(o)},get G(){return G},get P(){return P},get ctx(){return ctx},get VW(){return VW},get VH(){return VH},get dpr(){return dpr},say:say,floatTxt:floatTxt,saveNow:saveNow,openPan:openPan,closePan:closePan,giveXp:giveXp,mkMon:mkMon,moveE:moveE,inTownF:inTownF,S:S,enter:enter,cast:cast,attack:attack,interact:interact,openNpc:openNpc,enterDg:enterDg,dgStage:dgStage,dgDone:dgDone,dgReward:dgReward,exitDg:exitDg,killMon:killMon,die:die,respawn:respawn,drawSkills:drawSkills,Y:Y,myInv:myInv,itName:itName,itIc:itIc,itVal:itVal,closePan:closePan};
 setTimeout(boot,60);
 window.addEventListener('yl-img',function(){try{if(typeof drawNewPrev==='function'&&$('cnew')&&$('cnew').style.display!=='none')drawNewPrev();if(P)setAv();if($('s-wd').classList.contains('on'))drawWd();var pn=$('p-npc');if(pn&&pn.classList.contains('on')&&/Kahraman/.test($('npt').textContent))drawHeroShop()}catch(e){}});

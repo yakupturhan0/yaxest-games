@@ -13,7 +13,20 @@ function PL(){return window.YH?YH.PL:[]}
 function plot(id){var l=PL();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i]}
 function online(){return !!(window.YNet&&YNet.on&&YNet.on())}
 function myPk(){return window.YNet&&YNet.myPk?YNet.myPk():''}
-function send(o){if(online()){YNet.send(o);return true}return false}
+/* Ev mesajları sırayla, en az 330 ms arayla gider: sunucu art arda gelenleri (90/300 ms) düşürüyordu; uyku, çıkış ve yatak paylaşımı kayboluyordu.
+   Aynı türden bekleyen mesaj birleştirilir (evy alanları birleşir); evq, başka bir ev mesajı bekliyorsa gereksizdir (her yanıt tüm evleri döndürür). */
+var EQ=[],eqL=0,eqT=0;
+function eqPump(){eqT=0;if(!EQ.length)return;if(!online()){EQ.length=0;return}var w=330-(Date.now()-eqL);if(w>0){eqT=setTimeout(eqPump,w);return}eqL=Date.now();YNet.send(EQ.shift());if(EQ.length)eqT=setTimeout(eqPump,330)}
+function send(o){if(!online())return false;
+  if(o.t==='evm'){YNet.send(o);return true}
+  if(o.t==='evq'&&EQ.length)return true;
+  for(var i=0;i<EQ.length;i++){var q=EQ[i];if(q.t===o.t&&q.id===o.id&&o.t!=='evi'&&o.t!=='evu'){if(o.t==='evy'){for(var k in o)q[k]=o[k]}else EQ[i]=o;return true}}
+  EQ.push(o);if(!eqT)eqPump();return true}
+/* hızlı oda kanalı: evin içindeki hareket ve uyku durumu (sunucu aynı dünyada aynı evdekilere aktarır) */
+function rtTick(now){if(!room||!online())return;var x=Math.round(room.px),y=Math.round(room.py),s=room.sl?1:0,ch=x!==room.rx||y!==room.ry||s!==room.rs;
+  if((ch&&now-(room.rtT||0)>110)||now-(room.rtT||0)>2000){room.rtT=now;room.rx=x;room.ry=y;room.rs=s;send({t:'evm',id:room.id,x:x,y:y,fl:room.fl<0?-1:1,mv:room.mv?1:0,s:s})}}
+function rtGet(pk){if(!room||!pk)return null;var r=room.rt&&room.rt[pk];return r&&Date.now()-r.t<6000?r:null}
+function rtHand(m){if(!room||m.id!==room.id||!m.pk||m.pk===myPk())return;room.rt=room.rt||{};if(m.o){delete room.rt[m.pk];var e=entry(room.id);if(e){if(e.u===m.pk){e.oi=0;e.os=0}e.g=(e.g||[]).filter(function(g){return g.u!==m.pk})}return}var o=room.rt[m.pk]||(room.rt[m.pk]={dx:m.x,dy:m.y});o.x=m.x;o.y=m.y;o.fl=m.fl;o.mv=m.mv;o.s=m.s;o.t=Date.now()}
 function lvc(lv){var L=window.YH&&YH.LVC&&YH.LVC();return(L&&L[lv])||{n:'Kulübe',col:'#9a7b55',w:70}}
 function coins(){try{return YX.coins()}catch(e){return 0}}
 function lay(){var h=hm();if(!h)return[];h.lay=h.lay||[];return h.lay}
@@ -34,7 +47,7 @@ function release(){if(online())send({t:'evr'})}
 function hand(m){
   if(m.P)mergeR(m);
   if(m.a==='claim'&&cbs.claim){var f=cbs.claim;cbs.claim=null;f(!!m.ok,m.e)}
-  else if(m.ok===0&&m.e&&m.a!=='q'){if(D)D.say('🏠 '+m.e,'sys')}
+  else if(m.ok===0&&m.e&&m.a!=='q'){if(m.a==='sleep'&&room&&room.sl){room.sl=0;room.msg=m.e;roomRefresh()}if(D)D.say('🏠 '+m.e,'sys')}
   if(m.a==='join'&&cbs.join){var f2=cbs.join;cbs.join=null;f2(!!m.ok,m.e,m)}
   if(m.a==='invite'&&m.ok&&m.inv&&hm()){var h=hm();h.iv=h.iv||[];if(!h.iv.some(function(x){return x.k===m.inv})){h.iv.push({k:m.inv,n:cbs.invn||'Arkadaş'});D.saveNow()}if(D)D.say('💌 Davet gönderildi.','sys')}
   /* yeni davet bildirimi */
@@ -100,18 +113,20 @@ function enter(id,guest){if(room)return;var e=entry(id);if(!e&&!guest){D.say('Bu
   room.ku=function(ev){if(!room)return;var k=ev.key.toLowerCase(),m={arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r','d':'r'}[k];if(m)delete room.keys[m]};
   window.addEventListener('keydown',room.kd);window.addEventListener('keyup',room.ku);
   if(guest)send({t:'evj',id:id,ap:apS(),x:room.px,y:room.py});else syncMine({in:1,hb:1,x:room.px,y:room.py});
-  send({t:'evq'});room.raf=requestAnimationFrame(loop);room.iv=setInterval(beat,3000);roomRefresh()}
+  room.rt={};room.raf=requestAnimationFrame(loop);room.iv=setInterval(beat,3000);roomRefresh()}
 function hereH(h){try{if(window.YNet&&YNet.on&&YNet.on())YNet.send({t:'p',x:Math.round(G.px),y:Math.round(G.py),f:0,lv:P.lv,h:h?1:undefined})}catch(e){}}
-function leave(){if(!room)return;var id=room.id;hereH(0);if(room.sl)sleep(false,true);if(room.guest)send({t:'evl',id:id});else syncMine({in:0,sl:0});cancelAnimationFrame(room.raf);clearInterval(room.iv);window.removeEventListener('keydown',room.kd);window.removeEventListener('keyup',room.ku);try{room.el.remove()}catch(e){}room=null;if(G)G.paused=false;if(D)D.saveNow()}
-function beat(){if(!room)return;if(room.guest)send({t:'evj',id:room.id,ap:apS(),x:Math.round(room.px),y:Math.round(room.py)});else syncMine({hb:1,in:1,x:Math.round(room.px),y:Math.round(room.py)});send({t:'evq'})}
+function leave(){if(!room)return;var id=room.id;hereH(0);/* hızlı kanala 'çıktım' de: karşı taraf hayalet görmesin */send({t:'evm',id:id,x:0,y:0,o:1});if(room.sl)sleep(false,true);if(room.guest)send({t:'evl',id:id});else syncMine({in:0,sl:0});cancelAnimationFrame(room.raf);clearInterval(room.iv);window.removeEventListener('keydown',room.kd);window.removeEventListener('keyup',room.ku);try{room.el.remove()}catch(e){}room=null;if(G)G.paused=false;if(D)D.saveNow()}
+function beat(){if(!room)return;if(room.guest)send({t:'evj',id:room.id,ap:apS(),x:Math.round(room.px),y:Math.round(room.py)});else syncMine({hb:1,in:1,x:Math.round(room.px),y:Math.round(room.py),sl:room.sl?1:0})}
 function sleep(on,quiet){if(!room)return;var now=Date.now();
   if(on){if(room.guest&&now<room.gcd){room.msg='Biraz önce uyudun, '+Math.ceil((room.gcd-now)/1000)+' sn sonra tekrar uyuyabilirsin.';roomRefresh();return}
     if(!room.guest){var h=hm();if(h&&now<(h.rc||0)){room.msg='Dinlenme beklemede ('+Math.ceil((h.rc-now)/1000)+' sn). Yine de yatabilirsin ama ödül vermez.'}}
     room.sl=1;room.slT=now;if(room.guest)send({t:'evs',id:room.id,on:1});else syncMine({sl:1,in:1})}
   else{if(!room.sl)return;var dur=(now-room.slT)/1000;room.sl=0;var e=entry(room.id),partner=false;
-    if(e){partner=room.guest?!!e.os:(e.g||[]).some(function(g){return g.s})}
+    if(e){partner=room.guest?ownerSl(e):(e.g||[]).some(function(g){return guestSl(g)})}
     if(room.guest)send({t:'evs',id:room.id,on:0});else syncMine({sl:0,in:1});
     if(dur>=8&&!quiet){reward(partner)}else if(!quiet){room.msg='Uyanmak için en az 8 sn uyumalısın.'}roomRefresh()}}
+function ownerSl(e){var L=rtGet(e.u);return L?!!L.s:!!e.os}
+function guestSl(g){var L=rtGet(g.u);return L?!!L.s:!!g.s}
 function reward(partner){var s=D.S(),g=D.G,now=Date.now();
   if(room.guest){if(now<room.gcd)return;room.gcd=now+3e5;g.hp=s.maxhp;try{var X=YX2.dbg.X();X.xb=Math.max(X.xb||0,now)+(partner?9e5:3e5)}catch(e){}D.say('💤 Misafir dinlenmesi: canın doldu, '+(partner?'15':'5')+' dk +XP'+(partner?' (yatağı paylaştınız!)':''),'sys')}
   else{var h=hm();if(!h)return;if(now>=(h.rc||0)){YH.act('rest');if(partner){h.rb=(h.rb||now)+6e5;D.say('🛌 Yatağı paylaştınız: dinlenme +10 dk uzadı, birlikte uyumak güzel!','sys')}}else{D.say('🛌 Dinlenme beklemede; ödül yok.','sys')}}
@@ -192,7 +207,7 @@ function step(dt){var a=room,sp=118*dt,dx=0,dy=0;if(a.sl)return;
   var blockedF=function(x,y){return hitR(rs,x,y,10)||hitR([bedR],x,y,10)};
   if(!blockedF(nx,a.py))a.px=Math.max(14,Math.min(CW-14,nx));if(!blockedF(a.px,ny))a.py=Math.max(BED.y+TW*2+6,Math.min(CH+8,ny));
   if(a.py>=CH+4&&doorX(a.px)){leave()}}
-function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/1000,dt=Math.min(.05,Math.max(0,t-room.tt));room.tt=t;step(dt);if(!room)return;
+function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/1000,dt=Math.min(.05,Math.max(0,t-room.tt));room.tt=t;step(dt);if(!room)return;rtTick(now);for(var rk in room.rt){var rq=room.rt[rk],kk=Math.min(1,dt*12);rq.dx+=(rq.x-rq.dx)*kk;rq.dy+=(rq.y-rq.dy)*kk}
   var e=entry(room.id)||{d:[],g:[],lv:1},th=theme(e.d),own=!room.guest;
   var hr=3;try{hr=YX2.dbg.hourP()}catch(er){}var night=(typeof hr==='number'&&(hr>=19||hr<6));
   c.clearRect(0,0,CW,CH);
@@ -208,17 +223,17 @@ function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/100
   var bd=BEDS[th.bd]||BEDS[0],bst=th.bd||0;
   YRA2.bedBase(c,BED.x,BED.y,BED.w,BED.h,bst,t);
   /* uyuyanlar */
-  var ownerSleeping=own?room.sl:!!e.os,myAp=apP(apS()),ownerAp=own?myAp:apP(e.ap||'{}'),sl=[];
-  if(ownerSleeping)sl.push({ap:ownerAp});(e.g||[]).forEach(function(g){if(g.s&&!(room.guest&&g.u===myPk()))sl.push({ap:apP(g.ap)})});if(room.guest&&room.sl)sl.push({ap:myAp});
+  var ownerSleeping=own?room.sl:ownerSl(e),myAp=apP(apS()),ownerAp=own?myAp:apP(e.ap||'{}'),sl=[];
+  if(ownerSleeping)sl.push({ap:ownerAp});(e.g||[]).forEach(function(g){if(guestSl(g)&&!(room.guest&&g.u===myPk()))sl.push({ap:apP(g.ap)})});if(room.guest&&room.sl)sl.push({ap:myAp});
   sl.slice(0,2).forEach(function(q,i){var oy=BED.y+24+i*32;drawSleeper(c,q.ap,BED.x+104,oy+10,1.0,t);YRA2.bedQuilt(c,BED.x,oy-14,BED.w,34,bst,t)});
   if(!sl.length)YRA2.bedQuilt(c,BED.x,BED.y,BED.w,BED.h,bst,t);
   if(sl.length){c.font='800 '+(14+Math.sin(t*2)*2)+'px "Chakra Petch",sans-serif';c.fillStyle='#bfe3ff';c.textAlign='left';c.fillText('Z',BED.x+60,BED.y-8-((t*14)%16));c.fillText('z',BED.x+78,BED.y-22-((t*10)%12));if(sl.length>1){c.fillStyle='#ffb3d9';c.fillText('♥',BED.x+120,BED.y-12-Math.sin(t*3)*3)}}
   /* ayakta duranlar + eşyalar (derinlik sıralı) */
   var ex=[];
-  var ownerPos=own?null:{x:e.ox||7*TW,y:e.oy||CH-40};
+  var oL=own?null:rtGet(e.u),ownerPos=own?null:(oL?{x:oL.dx,y:oL.dy}:{x:e.ox||7*TW,y:e.oy||CH-40}),ownerIn=own||!!oL||!!e.oi;
   if(own){if(!room.sl)ex.push(charFn(c,myAp,room.px,room.py,t,room.mv,P.nick,room.fl))}
-  else{if(e.oi&&!e.os)ex.push(charFn(c,ownerAp,ownerPos.x,ownerPos.y,t,0,e.n,1));if(!room.sl)ex.push(charFn(c,myAp,room.px,room.py,t,room.mv,P.nick,room.fl))}
-  (e.g||[]).forEach(function(g){if(g.s||(room.guest&&g.u===myPk()))return;var o=room.ov['g'+g.u]=room.ov['g'+g.u]||{x:g.x||7*TW,y:g.y||CH-40};o.x+=((g.x||o.x)-o.x)*.12;o.y+=((g.y||o.y)-o.y)*.12;ex.push(charFn(c,apP(g.ap),o.x,o.y,t,0,g.n,1))});
+  else{if(ownerIn&&!ownerSleeping)ex.push(charFn(c,ownerAp,ownerPos.x,ownerPos.y,t,oL?oL.mv:0,e.n,oL&&oL.fl<0?-1:1));if(!room.sl)ex.push(charFn(c,myAp,room.px,room.py,t,room.mv,P.nick,room.fl))}
+  (e.g||[]).forEach(function(g){if(guestSl(g)||(room.guest&&g.u===myPk()))return;var L=rtGet(g.u);if(L){ex.push(charFn(c,apP(g.ap),L.dx,L.dy,t,L.mv,g.n,L.fl<0?-1:1));return}var o=room.ov['g'+g.u]=room.ov['g'+g.u]||{x:g.x||7*TW,y:g.y||CH-40};o.x+=((g.x||o.x)-o.x)*.12;o.y+=((g.y||o.y)-o.y)*.12;ex.push(charFn(c,apP(g.ap),o.x,o.y,t,0,g.n,1))});
   drawItemsSorted(c,items,t,ex);
   /* kapı */
   YRA2.door(c,6*TW,CH,3*TW,t);YRA2.flush(c);YRA2.vig(c,CW,CH);
@@ -234,5 +249,5 @@ function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/100
   if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='#7dff9b';c.font='800 13px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',CW/2,72)}
   room.raf=requestAnimationFrame(loop)}
 window.YKN={init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
- near:near,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
+ rt:rtHand,_enter:enter,near:near,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
 })();
