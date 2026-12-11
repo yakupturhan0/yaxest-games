@@ -356,8 +356,10 @@ const esc = (t) =>
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       srv.className = "srv acik";
-      srvt.textContent = "Sunucu açık · " + sayi(d.online) + " oyuncu";
-      $("pkon").textContent = sayi(d.online) + " çevrimiçi";
+      // Çok az oyuncu varken sayı göstermek siteyi boş gösterir: 5 ve üstünde sayı, altında yalnızca "açık"
+      const kalabalik = (d.online || 0) >= 5;
+      srvt.textContent = kalabalik ? "Sunucu açık · " + sayi(d.online) + " oyuncu" : "Sunucu açık · gel, katıl";
+      $("pkon").textContent = kalabalik ? sayi(d.online) + " çevrimiçi" : "";
       $("pkw").innerHTML = (d.worlds || []).map((w) =>
         `<li><b>${esc(WN[w.w - 1] || "Dünya " + w.w)}</b><small>${sayi(w.n)} / ${sayi(w.max)}</small><span class="bar"><i style="width:${Math.min(100, (w.n / (w.max || 150)) * 100).toFixed(1)}%"></i></span></li>`).join("") || bos("Dünya bilgisi yok.");
       $("pkc").innerHTML = (d.clans || []).map((c) =>
