@@ -252,6 +252,27 @@ export function kasaba(sahne, G) {
 }
 
 /* ---------- kapı, sandık, kamp, kristal kapı vb. ---------- */
+/* ======== oyuncu evleri (konut mahallesi) ========
+   Seviye 1 kulübe → 2 bahçe çiti → 3 çiçek tarhları → 4 ek bina → 5 kuleli malikâne. Kendi evinde altın bayrak. Boş arsa: çit ve tabela. */
+export function oyuncuEvi(lv, cati, benim) {
+  lv = Math.max(1, Math.min(5, lv | 0)); const G = new T.Group(), Z = new Yigin(), w = [0, 74, 84, 96, 104, 118][lv];
+  Z.yer(0, 0, 0); ev(Z, { w, c: cati || '#a8553a' }); const s = w / 80, W = 2.3 * s, D = 1.9 * s;
+  if (lv >= 2) { const a = W / 2 + 1.1, b = D / 2 + 1.4; for (let i = -4; i <= 4; i++) for (const z of [-b, b]) { if (z > 0 && Math.abs(i) < 1) continue; Z.ekle('tahta', kutu(.1, .55, .1), [i * a / 4, .27, z], [0, 0, 0], TA); }
+    for (let j = -3; j <= 3; j++) for (const x of [-a, a]) Z.ekle('tahta', kutu(.1, .55, .1), [x, .27, j * b / 3], [0, 0, 0], TA);
+    for (const z of [-b, b]) for (const sx of [-1, 1]) Z.ekle('tahta', kutu(a - (z > 0 ? .35 : 0), .07, .06), [sx * (a + (z > 0 ? .35 : 0)) / 2, .42, z], [0, 0, 0], TA); for (const x of [-a, a]) Z.ekle('tahta', kutu(.06, .07, b * 2), [x, .42, 0], [0, 0, 0], TA); }
+  if (lv >= 3) for (let i = 0; i < 14; i++) { const x = (H(i, 3, lv) - .5) * W * 1.5, z = D / 2 + .55 + H(i, 7, lv) * .5; Z.ekle('duz', new T.SphereGeometry(.09, 6, 4), [x, .12, z], [0, 0, 0], ['#ff7aa8', '#ffd24a', '#8ad0ff', '#ff6a4a', '#c79bff'][i % 5]); Z.ekle('duz', new T.SphereGeometry(.13, 6, 4), [x, .06, z], [0, 0, 0], '#4f9a48'); }
+  if (lv >= 4) { Z.yer(W / 2 + 1.15, 0, -.25); ev(Z, { w: 52, c: cati }); Z.yer(0, 0, 0); }
+  if (lv >= 5) { const tx = -W / 2 - .7; Z.ekle('kaya', new T.CylinderGeometry(.55, .62, 2.9, 10), [tx, 1.45, -.2]); Z.ekle('kiremit', new T.ConeGeometry(.78, 1.1, 10), [tx, 3.45, -.2], [0, 0, 0], cati || '#a8553a'); Z.ekle('pencere', new T.BoxGeometry(.22, .3, .05), [tx, 2.2, .37]);
+    for (const x of [-1, 1]) { Z.ekle('tahta', kutu(.08, 1.1, .08), [x * (W / 2 + .8), .55, D / 2 + 1.4], [0, 0, 0], TA); Z.ekle('isik', new T.SphereGeometry(.12, 8, 6), [x * (W / 2 + .8), 1.15, D / 2 + 1.4], [0, 0, 0], '#ffd980'); } }
+  if (benim) { Z.ekle('tahta', kutu(.06, 2.4, .06), [W / 2 - .2, 1.2 + 1.3 * s, -D / 2 + .2], [0, 0, 0], TA); Z.ekle('duz', kutu(.6, .38, .03), [W / 2 + .1, 2.1 + 1.3 * s, -D / 2 + .2], [0, 0, 0], '#ffc21a'); }
+  Z.bitir(G); return G;
+}
+export function bosArsa(fiyat) {
+  const G = new T.Group(), Z = new Yigin(); Z.ekle('toprak', new T.PlaneGeometry(3.6, 3), [0, .02, 0], [-Math.PI / 2, 0, 0], '#8a6a46');
+  for (let i = -3; i <= 3; i++) for (const z of [-1.5, 1.5]) Z.ekle('tahta', kutu(.09, .45, .09), [i * .6, .22, z], [0, 0, 0], TA);
+  for (const x of [-1.8, 1.8]) for (let j = -2; j <= 2; j++) Z.ekle('tahta', kutu(.09, .45, .09), [x, .22, j * .75], [0, 0, 0], TA);
+  Z.bitir(G); const t = tabela('SATILIK' + (fiyat ? ' · ' + fiyat : '')); t.position.set(0, 0, 1.7); G.add(t); return G;
+}
 export function portalYap(hex) {
   const G = new T.Group(), Z = new Yigin(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; Z.ekle('kaya', kutu(.5, .72, .6, .6), [Math.cos(a) * 1.35, 1.2 + Math.sin(a) * 1.35, 0], [0, 0, a]); } for (const x of [-1.35, 1.35]) { Z.ekle('tugla', kutu(.52, 1.3, .62, .6), [x, .6, 0]); Z.ekle('kaya', kutu(.8, .25, .9, .6), [x, .1, 0]); Z.ekle('isik', new T.OctahedronGeometry(.16, 0), [x, 1.6, .4], [0, 0, 0], hex); } Z.ekle('kaya', kutu(3.6, .14, 1.8, .5), [0, .05, .3]); Z.bitir(G);
   const m = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: SAAT, c: { value: new T.Color(hex) } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uT;uniform vec3 c;varying vec2 v;void main(){vec2 p=v*2.-1.;float r=length(p),a=atan(p.y,p.x);float s=sin(a*4.+r*9.-uT*3.)*.5+.5,s2=sin(a*7.-r*14.+uT*4.)*.5+.5;float k=smoothstep(1.,.75,r)*(.35+.65*s*s2+.5*smoothstep(.5,0.,r));gl_FragColor=vec4(c*k*1.25,k);}' });

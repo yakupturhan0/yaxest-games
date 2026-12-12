@@ -74,8 +74,8 @@ function drawPlot(ctx,pl,t,plate){var p=YH.plotPos(pl),e=entry(pl.id),x=p.x,y=p.
   var me=e.u===myPk()||(hm()&&hm().pl===pl.id);ctx.save();sign(ctx,x,y+62,(me?'★ ':'')+e.n,(e.oi?'evde':'')+(e.os?' · uyuyor 💤':'')||L.n,0,t);ctx.restore();
   if(e.g&&e.g.length&&plate)plate(ctx,x,y-62,'👥 '+(e.g.length+(e.oi?1:0))+' kişi içeride','#ffd23f');
   if(e.iv&&plate)plate(ctx,x,y-78,'💌 Davetlisin','#7dff9b')}
-function collect(ents,ctx,Yv,t,plate){if(!D||!D.G||D.G.mode!=='world'||!window.YH)return;var cx=Yv.CX*Yv.TS,cy=Yv.CY*Yv.TS,g=D.G;if(Math.hypot(g.px-cx,g.py-cy)>1700)return;
-  PL().forEach(function(pl){var p=YH.plotPos(pl);if(Math.abs(p.x-g.px)>700||Math.abs(p.y-g.py)>520)return;ents.push({y:p.y+30,f:function(){drawPlot(ctx,pl,t,plate)}})});
+function collect(ents,ctx,Yv,t,plate,evsiz){if(!D||!D.G||D.G.mode!=='world'||!window.YH)return;var cx=Yv.CX*Yv.TS,cy=Yv.CY*Yv.TS,g=D.G;if(Math.hypot(g.px-cx,g.py-cy)>1700)return;
+  /* evsiz: 3B görünümde evler gerçek 3B modeldir (uc.js), burada yalnızca süsler */if(!evsiz)PL().forEach(function(pl){var p=YH.plotPos(pl);if(Math.abs(p.x-g.px)>700||Math.abs(p.y-g.py)>520)return;ents.push({y:p.y+30,f:function(){drawPlot(ctx,pl,t,plate)}})});
   /* mahalle süsü: lambalar ve çalılar (sabit, deterministik) */
   var R0=14.4*Yv.TS;for(var i=0;i<24;i++){var a=(i*15+7.5)*Math.PI/180,x=cx+Math.cos(a)*(R0+6),y=cy+Math.sin(a)*(R0+6)*.96;if(Math.abs(x-g.px)>640||Math.abs(y-g.py)>440)continue;(function(x,y,k){ents.push({y:y+20,f:function(){if(k%3===0){ctx.fillStyle='#4a3524';ctx.fillRect(x-2,y-30,4,50);ctx.fillStyle='#ffd980';ctx.beginPath();ctx.arc(x,y-34,6,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,220,130,.22)';ctx.beginPath();ctx.arc(x,y-34,24,0,6.3);ctx.fill()}else{ctx.fillStyle='#3f8f4a';ctx.beginPath();ctx.ellipse(x,y+8,13,9,0,0,6.3);ctx.fill();ctx.fillStyle='#57b160';ctx.beginPath();ctx.ellipse(x-3,y+4,8,6,0,0,6.3);ctx.fill();if(k%2){ctx.fillStyle='#ff6f91';ctx.beginPath();ctx.arc(x+5,y+3,2.2,0,6.3);ctx.fill()}}}})})(x,y,i)}}
 /* ---- tabela paneli ---- */
@@ -248,6 +248,8 @@ function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/100
   if(room.tab===1&&!room.guest){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;for(var gx=0;gx<=COLS;gx++){c.beginPath();c.moveTo(gx*TW,0);c.lineTo(gx*TW,CH);c.stroke()}c.fillStyle='rgba(255,255,255,.85)';c.font='800 12px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText(room.sel?'Yerleştirmek için kareye dokun: '+DEC[room.sel].n:'Kaldırmak için eşyaya dokun',CW/2,CH-8)}
   if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='#7dff9b';c.font='800 13px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',CW/2,72)}
   room.raf=requestAnimationFrame(loop)}
-window.YKN={init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
+/* 3B için arsa listesi: konum, sahip, seviye, fiyat */
+function plots3(){if(!window.YH)return[];var h=hm();return PL().map(function(pl,i){var e=entry(pl.id);return{id:pl.id,n:pl.n,p:YH.plotPos(pl),e:e?{lv:e.lv||1,n:e.n||'',u:e.u||'',oi:!!e.oi}:null,ben:!!(h&&h.pl===pl.id),fiyat:YH.price?YH.price(i):0}})}
+window.YKN={plots3:plots3,init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
  rt:rtHand,_enter:enter,near:near,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
 })();

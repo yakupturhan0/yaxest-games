@@ -1,5 +1,5 @@
 /* Yaxest Diyarı 3D · varlıklar: insan karakterler (KayKit, CC0) ve canavarlar (bu dosyada modellenir) */
-import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212w';
+import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212d';
 const V = '?v=20261211u', mYol = new URL('./model/', import.meta.url).href, GL = new T.GLTFLoader(), MOD = {}, KLIP = {};
 const TL = new T.TextureLoader();
 async function modelYukle(ad) {
