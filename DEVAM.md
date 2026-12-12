@@ -106,9 +106,9 @@ Bu işler o sırada çalışan ajanlarda sürüyordu. Kopyayı aldığın anda b
    - Kalkık eldeki balon en uzun boyda tuvalden taşıyordu, ipi kısaltıldı. Moda Şovu yıldızları sarı/koyu yapıldı (önceden gri/pembeydi).
    - Hâlâ kaba duranlar: Kıvırcık ve Örgü saç çizimleri, bazı kumaş dokularındaki dikey lekeler, yanaktaki sert kenarlı ışık elipsleri ve boynun kalın dış çizgisi. Bunlar ayrı bir çizim işi.
    - Yapılmadı: yeni etiketler (Beden, Boy, Kilo, Narin, Dolgun, vücut tipleri) `i18n-dict.js`'e eklenmedi; `rehber/moda/` eski oyunu anlatıyor olabilir; kare süresi yalnız masaüstü ekran kartında ölçüldü (yaklaşık 0,5–0,9 ms).
-2. **Tavla, Okey, Pişti, Satranç** (`room.js` ve klasörleri): Arayüz ve çizim yenileniyor.
-3. **Rapper Tycoon:** Stüdyo oyunu (`studyo/`) özgün çizimli bir rapçi idle oyununa dönüştürülüyor. Dokunarak performans, şarkı kaydı, hayran, kıyafet ve takılar, mekânlar, arabalar olacak. Eski Stüdyo kaydı silinmeyip çevrilecek. Gerçek reklam ya da ödeme yok.
-4. **Kafe:** Para göstergesi menü tahtasının üstüne biniyor; küçük düzeltme.
+2. ~~**Tavla, Okey, Pişti, Satranç**~~ yeni tasarımla yayında (12 Aralık, e5d0501).
+3. ~~**Rapper Tycoon**~~ yayında (12 Aralık, 10c0b46); eski Stüdyo kaydı çevriliyor. Not: `tools/rehber.py` depodaki rehber sayfalarıyla artık uyumsuz, düzeltilmeli.
+4. ~~**Kafe:**~~ menü tahtası para göstergesinin altından alındı (12 Aralık).
 5. **Hafıza ve Ritim:** Son ekran görüntüleri tekrar çekilecek.
 6. **Bütün oyunlarda:** FPS ölçümü ve 42 oyunun baştan sona son deneme turu.
 7. **Diyar'da telefon FPS'i:** Gerçek bir telefonda denenmedi. Yavaş telefon taklidinde kasaba 17–24 FPS civarındaydı.
