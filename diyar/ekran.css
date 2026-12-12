@@ -68,3 +68,4 @@ html body #s-gate .ayrac::before,html body #s-gate .ayrac::after{content:"";flex
 }
 html body #s-gate .gnot a{color:#f2c35e;text-decoration:underline}
 body:has(#knroom) #orhud,body:has(#knroom) #akhud,body:has(#knroom) #poib{display:none!important}
+html body #s-char .g3sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 8px}html body #s-char .g3sec .btn{min-height:46px}html body #s-char #g3oz{margin:0;font-weight:700}

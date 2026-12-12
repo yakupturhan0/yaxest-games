@@ -16,8 +16,62 @@ export async function yukle(ilerle) {
 }
 /* model malzemesi: kıyafet tonu (ton 0-1), beyaz vuruş parlaması, kenar ışığı */
 function kMal(dk, ton, gri, hex) {
-  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) } }; m.userData.U = U;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
+  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) }, uTen: { value: new T.Color(1, 1, 1) }, uTenA: { value: 0 }, uKiy: { value: new T.Vector4(-1, 1, 1, 0) } }; m.userData.U = U;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;uniform vec3 uTen;uniform float uTenA;uniform vec4 uKiy;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat tn0=0.;{vec3 h0=hsv(diffuseColor.rgb);float tn=step(.015,h0.x)*step(h0.x,.13)*smoothstep(.14,.24,h0.y)*(1.-step(.78,h0.y))*smoothstep(.5,.66,h0.z);if(uTenA>0.)tn0=tn*uTenA;diffuseColor.rgb=mix(diffuseColor.rgb,uTen*clamp(h0.z/.84,.55,1.15),tn);if(uKiy.w>0.){float k=smoothstep(.12,.3,h0.y)*(1.-tn);vec3 n=vec3(uKiy.x<0.?h0.x:uKiy.x,clamp(h0.y*uKiy.y,0.,1.),clamp(h0.z*uKiy.z,0.,1.));vec3 g=diffuseColor.rgb*uKiy.z;diffuseColor.rgb=mix(mix(diffuseColor.rgb,g,1.-tn),rgb(n),k);}}\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten)*(1.-tn0);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
+}
+/* ======== oyuncu görünümü (ırk, cinsiyet, ten, saç, sakal, kıyafet seti, ırka özel ekler) ========
+   Veri: diyar/irk.js (window.YIRK). Ekler basit geometriden yapılır ve kemiklere bağlanır; animasyonla birlikte oynar. */
+const eMal = {}; function em(hex, parla) { const k = hex + (parla ? 'p' : ''); return eMal[k] || (eMal[k] = parla ? new T.MeshBasicMaterial({ color: hex }) : new T.MeshLambertMaterial({ color: hex })); }
+function parca(kisi, kemik, geo, hex, p, r, s, parla) { const m = new T.Mesh(geo, em(hex, parla)); m.position.set(p[0], p[1], p[2]); if (r) m.rotation.set(r[0], r[1], r[2]); if (s) m.scale.set(s[0], s[1], s[2]); m.castShadow = !parla; kemik.add(m); (kisi.ekler = kisi.ekler || []).push(m); return m; }
+const KF = { y: .62, r: .52 }; /* kafa kemiğine göre kafa merkezi yüksekliği ve yarıçapı (model birimi) */
+function sacYap(k, b, g, hex) {
+  const st = g.sac, R = KF.r, Y = KF.y; if (st === 8) return; /* kel */
+  const kep = new T.SphereGeometry(R * 1.13, 20, 12, 0, Math.PI * 2, 0, Math.PI * .55);
+  parca(k, b, kep, hex, [0, Y + .1, -.04], [-.2, 0, 0], [1.03, .86, 1.06]);
+  if (st === 1) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; parca(k, b, new T.ConeGeometry(.09, .22, 5), hex, [Math.cos(a) * R * .7, Y + R * .78, Math.sin(a) * R * .7 - .04], [Math.sin(a) * .6, 0, -Math.cos(a) * .6]); }
+  if (st === 2) parca(k, b, new T.BoxGeometry(R * 1.4, .14, R * .9), hex, [-.12, Y + R * .72, .12], [.2, 0, .35]);
+  if (st === 3 || st === 6) parca(k, b, new T.BoxGeometry(R * 1.85, R * 1.35, .16), hex, [0, Y - R * .35, -R * .88], [.08, 0, 0]);
+  if (st === 3 || st === 6 || st === 4) for (const sx of [-1, 1]) parca(k, b, new T.BoxGeometry(.13, R * (st === 3 ? 1.5 : 1.05), R * .7), hex, [sx * R * 1.0, Y - R * (st === 3 ? .55 : .3), -R * .12], [0, 0, sx * .06]); /* yüzü çerçeveleyen yan tutamlar */
+  if (st === 4) { parca(k, b, new T.SphereGeometry(.1, 8, 6), hex, [0, Y + R * .25, -R * 1.02]); parca(k, b, new T.CapsuleGeometry(.08, .48, 4, 8), hex, [0, Y - R * .35, -R * 1.12], [.25, 0, 0]); }
+  if (st === 5) parca(k, b, new T.SphereGeometry(.2, 12, 9), hex, [0, Y + R * .95, -R * .45]);
+  if (st === 6) for (const sx of [-1, 1]) parca(k, b, new T.CapsuleGeometry(.065, .5, 4, 8), hex, [sx * R * .78, Y - R * .75, -R * .25], [.1, 0, sx * .12]);
+  if (st === 7) for (let i = 0; i < 5; i++) parca(k, b, new T.BoxGeometry(.08, .2, .2), hex, [0, Y + R * 1.0 - i * .02, R * .45 - i * .24], [-.3 + i * .25, 0, 0]);
+}
+function gorunusUygula(k, g0, o) {
+  const Y = window.YIRK; if (!Y) return; const g = typeof g0 === 'string' ? Y.oku(g0) : Y.gecerli(g0); if (!g) return; const I = Y.IRK[g.irk], kad = g.cins === 'k';
+  /* ten ve kıyafet seti gölgelendiricide */
+  k.U.uTen.value.set(I.ten[g.ten]); k.U.uTenA.value = 1; const ks = Y.KIY[g.kiy] || Y.KIY[0];
+  k.U.uKiy.value.set(ks.h == null ? -1 : ks.h, ks.s || 1, ks.v || 1, ks.h === -1 && !ks.s && !ks.v ? 0 : 1); if (ks.h >= 0 || ks.s || ks.v) k.U.uT2.value = 0;
+  /* boy ve beden oranları */
+  const by = I.boy, kc = kad ? [.93, .97, .93] : [1, 1, 1]; k.ic.scale.set(k.ic.scale.x * by[0] * kc[0], k.ic.scale.y * by[1] * kc[1], k.ic.scale.z * by[2] * kc[2]);
+  let kafa = null, kalca = null, gogus = null; k.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') kafa = b; if (b.name === 'hips') kalca = b; if (b.name === 'chest') gogus = b; });
+  if (kafa) kafa.scale.setScalar((I.kafa || .74) * (kad ? .97 : 1)); if (gogus && kad) gogus.scale.set(.98, 1.04, 1);
+  /* şapka/miğfer ve pelerin tercihi */
+  k.ic.traverse(x => { if (!x.isMesh) return; const n = x.name || ''; if (/Helmet|Hat|Hood/.test(n) && !x.isSkinnedMesh) x.visible = !!g.kask; if (/Cape/.test(n)) x.visible = !!g.pel; });
+  if (!kafa) return; const ten = I.ten[g.ten], sac = Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
+  if (!g.kask && g.irk !== 'kurt') sacYap(k, kafa, g, sac);
+  if (g.irk === 'kurt') for (let i = 0; i < 6; i++) { const a = -1 + i * .4; parca(k, kafa, new T.ConeGeometry(.09, .26, 5), ['#9a9590', '#f0ece4', '#2a2624'][g.ek] || sac, [Math.sin(a) * R * .55, KY + R * .82, -R * .25 - Math.cos(a) * .1], [-.7, 0, -Math.sin(a) * .5]); } /* kurt adam: kep yerine yele tutamları */
+  /* parlayan gözler (iblis, vampir, kurt adam) */
+  if (I.parla) for (const sx of [-1, 1]) parca(k, kafa, new T.SphereGeometry(.045, 8, 6), goz, [sx * .165, KY - .215, R * .99], null, null, 1);
+  /* sakal */
+  if (g.sakal && !kad || g.irk === 'cuce' && g.sakal) { const L = [0, .1, .22, .42, .5, 0][g.sakal]; if (g.sakal === 5) parca(k, kafa, new T.BoxGeometry(.36, .07, .1), sac, [0, KY - .3, R * .97]); else parca(k, kafa, new T.ConeGeometry(R * .7, L + .12, 10), sac, [0, KY - .36 - L * .45, R * .78], [Math.PI + .3, 0, 0], [1, 1, .5]); if (g.sakal === 4) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.04, .3, 3, 6), sac, [sx * .13, KY - .55 - .1, R * .8]); }
+  /* ırka özel */
+  if (g.irk === 'elf') { const L = g.ek === 1 ? .2 : .34; for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.075, L, 6), ten, [sx * (R * 1.02 + L * .3), KY - .1 + L * .25, -.04], [-.25, 0, -sx * .95]); if (g.ek === 2) for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4; parca(k, kafa, new T.ConeGeometry(.05, .14, 5), '#5aa64a', [Math.sin(a) * R * .95, KY + R * .62, Math.cos(a) * R * .55], [0, 0, -Math.sin(a) * .4]); } }
+  if (g.irk === 'cuce' && g.ek === 1 && g.kask) for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.07, .3, 7), '#efe6d2', [sx * R * .95, KY + R * .55, 0], [0, 0, -sx * .9]);
+  if (g.irk === 'iblis') { const hc = '#2a1a1a'; if (g.ek === 0) for (const sx of [-1, 1]) { parca(k, kafa, new T.TorusGeometry(.17, .065, 7, 14, Math.PI * 1.35), hc, [sx * R * .95, KY + R * .55, -.02], [0, Math.PI / 2, sx * .5]); }
+    else if (g.ek === 1) for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.08, .5, 7), hc, [sx * R * .5, KY + R * 1.15, -.05], [-.45, 0, -sx * .3]);
+    else if (g.ek === 2) for (let i = 0; i < 5; i++) { const a = -.8 + i * .4; parca(k, kafa, new T.ConeGeometry(.055, .28 + (i === 2 ? .12 : 0), 5), hc, [Math.sin(a) * R * .85, KY + R * 1.08, Math.cos(a) * R * .25], [0, 0, -Math.sin(a) * .5]); }
+    else for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.07, .36, 6), hc, [sx * R * .5, KY + R * 1.12, -.05], [-.3, 0, -sx * .2]);
+    if (kalca) { parca(k, kalca, new T.CylinderGeometry(.025, .05, .9, 6), ten, [0, .05, -.38], [-1.05, 0, 0]); parca(k, kalca, new T.ConeGeometry(.1, .16, 4), ten, [0, -.26, -.8], [-2.2, 0, 0], [1, 1, .4]); } }
+  if (g.irk === 'kurt') { const kc2 = ['#d8d2c8', '#f4f0e8', '#3a3430'][g.ek] || '#d8d2c8';
+    for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.12, .3, 4), ten, [sx * R * .62, KY + R * .92, -.06], [-.15, 0, -sx * .32]);
+    parca(k, kafa, new T.BoxGeometry(.3, .2, .34), ten, [0, KY - .32, R * .92], [.1, 0, 0], [.85, .85, 1]); parca(k, kafa, new T.SphereGeometry(.06, 8, 6), '#1a1412', [0, KY - .27, R * .92 + .16]);
+    parca(k, kafa, new T.TorusGeometry(R * .8, .13, 6, 14), kc2, [0, KY - R * 1.32, 0], [Math.PI / 2, 0, 0]);
+    if (kalca) parca(k, kalca, new T.CapsuleGeometry(.1, .55, 4, 8), kc2, [0, -.05, -.42], [-1.0, 0, 0]); }
+  if (g.irk === 'vampir' && g.ek !== 1) parca(k, kafa, new T.CylinderGeometry(R * 1.12, R * .78, .46, 16, 1, true, Math.PI * .38, Math.PI * 1.24), '#2a0d18', [0, KY - R * .95, -.04], [0, 0, 0]);
+  if ((g.irk === 'vampir' && g.ek === 2 || g.irk === 'iblis' && g.ek === 3) && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.ConeGeometry(.42, .9, 3), g.irk === 'vampir' ? '#1c1016' : '#3a1414', [sx * .38, .55, -.32], [0, sx * .5, -sx * 1.1], [1, 1, .12]);
+  if (g.irk === 'insan' && g.ek === 1 && gogus) parca(k, gogus, new T.TorusGeometry(.32, .09, 6, 14), '#b8322e', [0, .62, .02], [Math.PI / 2, 0, 0]);
+  if (g.irk === 'insan' && g.ek === 2 && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.SphereGeometry(.2, 10, 8), '#8a6a4a', [sx * .45, .55, 0], null, [1.1, .7, 1]);
 }
 export const SINIF = {
   savasci: { m: 'Knight', el: ['2H_Sword'], ton: .42, v: ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Spin'], dur: '2H_Melee_Idle', bas: 'Knight_Helmet', pel: 'Knight_Cape' },
@@ -36,6 +90,7 @@ export class Kisi {
     { const at = []; this.ic.traverse(x => { if (x.isMesh && !x.visible && !x.isSkinnedMesh) at.push(x); }); for (const x of at) x.removeFromParent(); } /* görünmeyen eşyalar hesaplanmasın */
     /* iri çizgi film kafası yerine daha yetişkin, savaşçı oranları */
     this.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') { b.scale.setScalar(o.kafa || .74); this.kafa = b; } if (/^upperleg/.test(b.name)) b.scale.set(1.0, 1.22, 1.0); if (b.name === 'hips') { b.position.y *= 1.17; this.kalca = b; } if (b.name === 'chest') b.scale.setScalar(1.06); });
+    if (o.gor) gorunusUygula(this, o.gor, o);
     this.mx = new T.AnimationMixer(this.ic); this.ak = {}; this.su = null; this.bas = -1; this.v = o.v || ['1H_Melee_Attack_Chop']; this.dur = o.dur || 'Idle'; this.kos = o.kos || 'Running_A'; this.vi = 0; this.tek = 0; this.oynat(this.dur, 0);
     this.mx.setTime(Math.random() * 2);
   }
@@ -46,7 +101,7 @@ export class Kisi {
   bitir() { if (this.ta) { this.ta.fadeOut(.14); this.ta = null; } this.tek = 0; if (this.su) { const a = this.akt(this.su); a.reset().fadeIn(.14).play(); a.setEffectiveWeight(1); } }
   tik(dt) { if (this.tek > 0 && this.tek < 1e8) { this.tek -= dt; if (this.tek <= 0) this.bitir(); } this.U.uV.value = Math.max(0, this.U.uV.value - dt * 4); this.mx.update(dt); }
   don(a, dt, k = 12) { let d = a - this.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.g.rotation.y += d * Math.min(1, dt * k); }
-  sil() { this.g.removeFromParent(); this.mx.stopAllAction(); this.m.dispose(); }
+  sil() { this.g.removeFromParent(); this.mx.stopAllAction(); this.m.dispose(); if (this.ekler) this.ekler.forEach(q => q.geometry && q.geometry.dispose()); }
 }
 
 /* ======================== canavarlar ========================

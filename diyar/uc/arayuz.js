@@ -119,8 +119,8 @@ addEventListener('y3d-incele', function (e) { if (!e.detail) return; var D = YD(
 setInterval(function () {
   if (YD() && YD().G || !window.Y3D) return; var lb = $('lobby'), sc = $('s-char'), lo = lb && lb.classList.contains('on'), so = !lo && sc && sc.classList.contains('on'); if (!lo && !so) return;
   Y3D.hazirla && Y3D.hazirla(); if (!Y3D.on) return; B.classList.add('y3p');
-  if (lo) { var P = window.__lb && __lb.P(), st = lb.querySelector('.stage'); if (!P || !st) return; var k = st.querySelector('.y3k'); if (!k) { k = el('div'); k.className = 'y3k'; st.prepend(k); k._o = karakter3(k, { oto: 1, arka: '#6a3670' }) } k._o.cls = P.cls }
-  else { var old = $('cold'), host = old && old.style.display !== 'none' ? old : $('cnew'); if (!host) return; var a = host.querySelector('.cls [aria-pressed=true]'), k2 = host.querySelector(':scope>.y3k'); if (!k2) { k2 = el('div'); k2.className = 'y3k'; host.prepend(k2); k2._o = karakter3(k2, { oto: 1, arka: '#4d2a58' }) } if (a) k2._o.cls = a.dataset.k; else k2._o.cls = k2._o.cls || 'savasci' }
+  if (lo) { var P = window.__lb && __lb.P(), st = lb.querySelector('.stage'); if (!P || !st) return; var k = st.querySelector('.y3k'); if (!k) { k = el('div'); k.className = 'y3k'; st.prepend(k); k._o = karakter3(k, { oto: 1, arka: '#6a3670' }) } k._o.cls = P.cls; k._o.gor = P.g3 && window.YIRK ? YIRK.yaz(P.g3) : '' }
+  else { var old = $('cold'), host = old && old.style.display !== 'none' ? old : $('cnew'); if (!host) return; var a = host.querySelector('.cls [aria-pressed=true]'), k2 = host.querySelector(':scope>.y3k'); if (!k2) { k2 = el('div'); k2.className = 'y3k'; host.prepend(k2); k2._o = karakter3(k2, { oto: 1, arka: '#4d2a58' }) } if (a) k2._o.cls = a.dataset.k; else k2._o.cls = k2._o.cls || 'savasci'; k2._o.gor = window.__g3sec && window.YIRK ? YIRK.yaz(window.__g3sec) : '' }
 }, 400);
 /* lobideki Ayarlar düğmeleri yeni ekranı açar */
 document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#lbset,#lbn5'); if (t) { e.stopImmediatePropagation(); e.preventDefault(); ac() } }, true);

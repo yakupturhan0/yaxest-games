@@ -64,7 +64,7 @@ function build(){if(L)return L;var st=document.createElement('style');st.textCon
    '<div class="sheet" id="lbsheet"><div class="sh" id="lbsh"></div></div>';
   document.body.appendChild(L);
   $('#lbplay').onclick=play;$('#lbw').onclick=worlds;$('#lbset').onclick=settings;$('#lbn5').onclick=settings;
-  $('#lbn1').onclick=function(){close();api().wardrobe()};$('#lbn2').onclick=classes;$('#lbn3').onclick=news;$('#lbn4').onclick=function(){if(window.YSH)YSH.open('hot')};
+  $('#lbn1').onclick=function(){/* 3B: ırk/görünüm tasarlayıcı; 2B: eski terzi */var m3=true;try{m3=localStorage.getItem('yd-3d')!=='0'}catch(e){}if(m3&&api().gorunus3&&api().gorunus3())return;close();api().wardrobe()};$('#lbn2').onclick=classes;$('#lbn3').onclick=news;$('#lbn4').onclick=function(){if(window.YSH)YSH.open('hot')};
   $('#lbsheet').onclick=function(e){if(e.target.id==='lbsheet')hide()};$('#lblive').onclick=function(){var it=LV[LVi%Math.max(1,LV.length)];if(it&&it.go)it.go()};return L}
 /* Bugün Diyar'da: gazete manşeti, ork kampı, şenlik, günlük ödül. Her 4,5 sn'de sıradaki maddeye geçer. */
 var LV=[],LVi=0,LVt=0;
