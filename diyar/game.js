@@ -270,7 +270,12 @@ function logHtml(l){var h=esc(l);Object.keys(LGC).forEach(function(k){h=h.replac
 function renderLog(){$('log').innerHTML=G.log.map(function(l){return'<div style="color:'+logCol(l)+'">'+logHtml(l)+'</div>'}).join('')}
 function floatTxt(x,y,s,c){if(!G)return;var str=YA.plain(s),cr=/^✦/.test(str),num=/^[✦\-+]?\d/.test(str);if(cr&&window.YF)try{YF.shake(3,.12)}catch(e){}if(G.txt.length>60)G.txt.shift();G.txt.push({x:x+(num?(Math.random()-.5)*18:0),y:y,s:cr?str.slice(1):str,c:c||'#fff',t:0,cr:cr,num:num,vx:num?(Math.random()-.5)*36:0})}
 function addFx(o){o.t=0;G.efx.push(o)}
-function blocked(x,y){var tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(G.mode==='dungeon')return tx<1||ty<1||tx>=AW-1||ty>=AH-1||pilHit(x,y,14);if(window.YW&&YW.solid(x,y))return true;return Y.zoneAt(tx,ty)===3}
+/* bina duvarları: kasaba evleri, lonca ve oyuncu evleri (3B modellerle aynı döndürülmüş ayak izi) */
+function yapiCarp(x,y){var cx=Y.CX*TS,cy=Y.CY*TS;if(Math.abs(x-cx)>26*TS||Math.abs(y-cy)>26*TS)return false;
+  var hs=G.houses||[];for(var i=0;i<hs.length;i++){var o=hs[i];if(o.hid||Math.abs(x-o.x)>130||Math.abs(y-o.y)>130)continue;var s=(o.w||80)/80,ux=o.x/TS-Y.CX,uz=o.y/TS-Y.CY,a=Math.atan2(-ux,-uz),wx=(x-o.x)/TS,wz=(y-o.y)/TS,lx=wx*Math.cos(a)-wz*Math.sin(a),lz=wx*Math.sin(a)+wz*Math.cos(a);if(Math.abs(lx)<2.3*s/2+.12&&Math.abs(lz)<1.9*s/2+.12)return true}
+  var gl=(G.npcs||[]).filter(function(n){return n.id==='guild'})[0];if(gl){var gx=gl.x,gy=gl.y-1.6*TS;if(Math.abs(x-gx)<2.3*1.6/2*TS+6&&Math.abs(y-gy)<1.9*1.6/2*TS+6)return true}
+  if(window.YKN&&YKN.carp&&YKN.carp(x,y))return true;return false}
+function blocked(x,y){var tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(G.mode==='dungeon')return tx<1||ty<1||tx>=AW-1||ty>=AH-1||pilHit(x,y,14);if(window.YW&&YW.solid(x,y))return true;if(yapiCarp(x,y))return true;return Y.zoneAt(tx,ty)===3}
 function moveH(dx,dy){/* katı bir şeyin içinde kaldıysa (ışınlanma, atılma, duvar değişimi) serbestçe çıkabilsin */if(blocked(G.px,G.py)){G.px+=dx;G.py+=dy;return}if(!blocked(G.px+dx,G.py))G.px+=dx;else if(dx&&!dy){var sy=blocked(G.px+dx,G.py-10)?(blocked(G.px+dx,G.py+10)?0:1):-1;if(sy&&!blocked(G.px,G.py+sy*Math.abs(dx)))G.py+=sy*Math.abs(dx)*.7}
   if(!blocked(G.px,G.py+dy))G.py+=dy;else if(dy&&!dx){var sx=blocked(G.px-10,G.py+dy)?(blocked(G.px+10,G.py+dy)?0:1):-1;if(sx&&!blocked(G.px+sx*Math.abs(dy),G.py))G.px+=sx*Math.abs(dy)*.7}}
 function moveE(e,dx,dy){if(!blocked(e.x+dx,e.y))e.x+=dx;if(!blocked(e.x,e.y+dy))e.y+=dy}

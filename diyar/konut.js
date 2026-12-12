@@ -177,7 +177,7 @@ function nearThing(x,y,r){var its=allItems(),best=null,bd=r;
   if(Math.hypot(x-(BED.x+BED.w/2),y-(BED.y+BED.h+10))<Math.max(r,90)){best={k:'bed'};bd=0}
   its.forEach(function(o){if(!DEC[o.i]||!FP[o.i])return;var f=FP[o.i],cx=(o.x+f[0]/2)*TW,cy=(o.y+f[1])*TW;if(!DEC[o.i].f)return;var d=Math.hypot(x-cx,y-cy);if(d<bd&&['piano','chest','cat','aqua','fire','tree'].indexOf(o.i)>=0){bd=d;best={k:o.i}}});return best}
 function useNear(){if(!room||room.tab===1)return;var t=nearThing(room.px,room.py,80);if(t)useAt(t.k)}
-function cvTap(ev){if(!room)return;var r=room.cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CW,y=(ev.clientY-r.top)/r.height*CH,h=hm();/* 3B oda: dokunuş zemin düzlemine izdüşürülür */if(window.Y3D&&Y3D.on&&Y3D.evIciEkran&&room.tab!==1){var q=Y3D.evIciEkran(room.cv,ev.clientX,ev.clientY);if(q){x=q.x;y=q.y}}
+function cvTap(ev){if(!room)return;var r=room.cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CW,y=(ev.clientY-r.top)/r.height*CH,h=hm();/* 3B oda: dokunuş zemin düzlemine izdüşürülür */if(window.Y3D&&Y3D.on&&Y3D.evIciEkran){var q=Y3D.evIciEkran(room.cv,ev.clientX,ev.clientY);if(q){x=q.x;y=q.y}}
   if(room.tab===1&&!room.guest){/* düzenleme modu */
     var tx=Math.floor(x/TW),ty=Math.floor(y/TW);
     if(room.sel){var d=DEC[room.sel],f=FP[room.sel];if(tx+f[0]>COLS)tx=COLS-f[0];if(d.f){ty=Math.max(2,Math.min(8,ty))}else ty=Math.max(0,Math.min(1,ty));
@@ -210,15 +210,16 @@ function step(dt){var a=room,sp=118*dt,dx=0,dy=0;if(a.sl)return;
 function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/1000,dt=Math.min(.05,Math.max(0,t-room.tt));room.tt=t;step(dt);if(!room)return;rtTick(now);for(var rk in room.rt){var rq=room.rt[rk],kk=Math.min(1,dt*12);rq.dx+=(rq.x-rq.dx)*kk;rq.dy+=(rq.y-rq.dy)*kk}
   var e=entry(room.id)||{d:[],g:[],lv:1},th=theme(e.d),own=!room.guest;
   /* 3B oda: Y3D açıksa oda gerçek 3B çizilir (uc.js API.evIci); mantık (yürüme, uyku, eşyalar) aynı */
-  if(window.Y3D&&Y3D.on&&Y3D.evIci&&room.tab!==1){var ks=[],gp=function(s){var a=apP(s||'{}')||{};return{cls:a.cl||'savasci',gor:a.g||''}};
+  if(window.Y3D&&Y3D.on&&Y3D.evIci){var ks=[],gp=function(s){var a=apP(s||'{}')||{};return{cls:a.cl||'savasci',gor:a.g||''}};
     var meG={cls:P.cls,gor:P.g3&&window.YIRK?YIRK.yaz(P.g3):''};ks.push({id:'ben',cls:meG.cls,gor:meG.gor,x:room.px,y:room.py,fl:room.fl,mv:room.mv,s:room.sl?1:0});
     if(!own){var oL3=rtGet(e.u),oa=gp(e.ap);if(oL3||e.oi)ks.push({id:'o'+e.u,cls:oa.cls,gor:oa.gor,x:oL3?oL3.dx:(e.ox||7*TW),y:oL3?oL3.dy:(e.oy||CH-40),fl:oL3&&oL3.fl<0?-1:1,mv:oL3?oL3.mv:0,s:ownerSl(e)?1:0})}
     (e.g||[]).forEach(function(g){if(room.guest&&g.u===myPk())return;var L=rtGet(g.u),ga=gp(g.ap);ks.push({id:'g'+g.u,cls:ga.cls,gor:ga.gor,x:L?L.dx:(g.x||7*TW),y:L?L.dy:(g.y||CH-40),fl:L&&L.fl<0?-1:1,mv:L?L.mv:0,s:guestSl(g)?1:0})});
     var es=theme(e.d).it.map(function(o){var f=FP[o.i]||[1,1];return{i:o.i,x:o.x,y:o.y,w:f[0],h:f[1]}});
-    try{if(Y3D.evIci(room.cv,{wp:th.wp||0,bst:th.bd||0,esya:es,kisi:ks},dt)){if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,48,room.cv.width,36);c.fillStyle='#7dff9b';c.font='800 '+Math.round(room.cv.width/40)+'px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',room.cv.width/2,72)}room.raf=requestAnimationFrame(loop);return}}catch(er){console.error(er)}}
+    try{if(Y3D.evIci(room.cv,{wp:th.wp||0,bst:th.bd||0,esya:es,kisi:ks,izgara:room.tab===1&&!room.guest},dt)){if(room.tab===1&&!room.guest){var W3=room.cv.width,f3=Math.max(12,Math.round(W3/42));c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,room.cv.height-f3*2.2,W3,f3*2.2);c.fillStyle='#fff';c.font='800 '+f3+'px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText(room.sel?'Yerleştirmek için yere dokun: '+DEC[room.sel].n:'Kaldırmak için eşyaya dokun',W3/2,room.cv.height-f3*.75)}if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,48,room.cv.width,36);c.fillStyle='#7dff9b';c.font='800 '+Math.round(room.cv.width/40)+'px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',room.cv.width/2,72)}room.raf=requestAnimationFrame(loop);return}}catch(er){console.error(er)}}
   var hr=3;try{hr=YX2.dbg.hourP()}catch(er){}var night=(typeof hr==='number'&&(hr>=19||hr<6));
   c.clearRect(0,0,CW,CH);
   /* duvar, parke, pencere (el çizimi, önbellekli) */
+  if(room.cv.width!==CW||room.cv.height!==CH){room.cv.width=CW;room.cv.height=CH}/* 3B'den 2B'ye dönünce tuval eski boyutuna */
   c.drawImage(YRA2.wall(th.wp||0,CW,84),0,0);c.drawImage(YRA2.floor(CW,CH-80,80),0,80);
   YRA2.win(c,238,10,night,t,!!(window.YSN&&YSN.on&&YSN.on()));
   YRA2.sun(c,244,92,night,t);
@@ -255,8 +256,12 @@ function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/100
   if(room.tab===1&&!room.guest){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;for(var gx=0;gx<=COLS;gx++){c.beginPath();c.moveTo(gx*TW,0);c.lineTo(gx*TW,CH);c.stroke()}c.fillStyle='rgba(255,255,255,.85)';c.font='800 12px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText(room.sel?'Yerleştirmek için kareye dokun: '+DEC[room.sel].n:'Kaldırmak için eşyaya dokun',CW/2,CH-8)}
   if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='#7dff9b';c.font='800 13px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',CW/2,72)}
   room.raf=requestAnimationFrame(loop)}
+/* çarpışma: 3B evlerin duvarları (uc/dunya.js oyuncuEvi ile aynı ölçüler). Döndürülmüş dikdörtgen içinde mi? */
+var cpL=null,cpT=0;function carp(x,y){if(!window.YH||!D||!D.Y)return false;var now=Date.now();if(!cpL||now-cpT>1000){cpT=now;try{cpL=plots3().filter(function(q){return q.e})}catch(e){cpL=[]}}
+  var Yv=D.Y,cx=Yv.CX*Yv.TS,cy=Yv.CY*Yv.TS,T=Yv.TS;for(var i=0;i<cpL.length;i++){var q=cpL[i],p=q.p;if(Math.abs(x-p.x)>260||Math.abs(y-p.y)>260)continue;var lv=Math.max(1,Math.min(5,q.e.lv|0)),s=[0,74,84,96,104,118][lv]/80,W=2.3*s,Dd=1.9*s,a=Math.atan2(cx-p.x,cy-p.y),wx=(x-p.x)/T,wz=(y-p.y)/T,lx=wx*Math.cos(a)-wz*Math.sin(a),lz=wx*Math.sin(a)+wz*Math.cos(a);
+    var x0=-W/2-(lv>=5?1.35:0)-.1,x1=W/2+(lv>=4?1.9:0)+.1;if(lx>x0&&lx<x1&&Math.abs(lz)<Dd/2+.1)return true}return false}
 /* 3B için arsa listesi: konum, sahip, seviye, fiyat */
 function plots3(){if(!window.YH)return[];var h=hm();return PL().map(function(pl,i){var e=entry(pl.id);return{id:pl.id,n:pl.n,p:YH.plotPos(pl),e:e?{lv:e.lv||1,n:e.n||'',u:e.u||'',oi:!!e.oi}:null,ben:!!(h&&h.pl===pl.id),fiyat:YH.price?YH.price(i):0}})}
-window.YKN={plots3:plots3,init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
+window.YKN={carp:carp,plots3:plots3,init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
  rt:rtHand,_enter:enter,near:near,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
 })();

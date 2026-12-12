@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=30;
+var SAYI=31;
 var HABER=[
+ {d:'12 Aralık',k:'Kasaba',h:'Duvarlar artık duvar',s:'Kasabanın evleri, loncanın binası ve mahalledeki konutlar sağlam taştan: yolcular artık duvarların içinden geçip gitmiyor, kapıyı kullanıyor. Evini döşeyenler de odayı bozmadan, zemine çizilmiş kareler üzerinde eşyalarını yerleştirebiliyor.'},
  {d:'12 Aralık',k:'Kasaba',h:'Konut mahallesi taşa ve ahşaba büründü',s:'Arsalardaki evler artık gerçek birer yapı: kulübeden kuleli malikâneye kadar çitiyle, çiçek tarhıyla, feneriyle. Kapıdan girenleri de ahşap zeminli, duvar kâğıtlı bir oda karşılıyor; şömine çıtırdıyor, kedi halının yanında kıvrılmış. Yatak hâlâ iki kişilik, ama artık gerçekten yan yana uyunuyor. Kasabanın sokakları da eskisinden akıcı.'},
  {d:'12 Aralık',k:'Manşet',h:'Kapıdan altı ırk geçiyor',s:'Diyar artık yalnız insanların değil: sivri kulaklı elfler, sakallı cüceler, boynuzlu iblisler, solgun vampirler ve yeleli kurt adamlar da kasabada. Her yolcu kendi kahramanını tasarlıyor: ten, saç, göz, sakal, kıyafet seti ve ırkına özgü süsler. Mağaza vitrinindeki hazır kahramanlar kasabadan çekildi.'},
  {d:'12 Aralık',k:'Manşet',h:'Diyar derinlik kazandı',s:'Ressamların eskizleri gerçek oldu: kasaba artık her yönden dolaşılabilen, gölgeleri ve uzaktaki tepeleri olan bir dünya. Kamerayı çevirebilir, yere ya da canavara tıklayarak ilerleyebilir, göl kıyısında oltayı suya kendi elinle atabilirsin. Ayarlar baştan yazıldı; eski telefonlar için kalite kendiliğinden ayarlanıyor.'},
