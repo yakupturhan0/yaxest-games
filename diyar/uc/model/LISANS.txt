@@ -5,3 +5,4 @@ Modeller bu oyun icin kucultuldu ve duzenlendi.
 Kadın bedeni (Kadin.glb, Kadin.png = Rogue 2.0) ve silahlar (silah/*.gltf, *.bin, *_texture.png):
 KayKit - Character Pack : Adventurers 2.0 (Free), Kay Lousberg (www.kaylousberg.com), https://kaylousberg.itch.io/kaykit-adventurers
 Lisans: Creative Commons Zero (CC0 1.0). 12 Aralık 2026'da eklendi.
+Erkek bedenleri (Knight2, Mage2, Ranger2 .glb/.png = Knight, Mage, Ranger 2.0) aynı paketten (KayKit Adventurers 2.0 Free, CC0), 12 Aralık 2026.

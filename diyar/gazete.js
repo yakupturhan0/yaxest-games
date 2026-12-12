@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=32;
+var SAYI=33;
 var HABER=[
+ {d:'12 Aralık',k:'Manşet',h:'Terzinin kostümleri yeni bedenlere oturdu',s:'Maceracılar artık kendi saçlarıyla dolaşıyor; miğferini çıkaran şövalyenin saçı rüzgârda, büyücünün şapkası istenirse çantada. Terzinin dolabındaki taçlar, haleler, melek ve şeytan kanatları, cadı şapkaları, atkılar ve kolyeler de yeni bedenlere tam oturuyor; görünüm ekranının Kostüm bölümünden giyilip altınla satın alınabiliyor.'},
  {d:'12 Aralık',k:'Manşet',h:'Kadın kahramanlar kendi bedenleriyle',s:'Terzi yeni kalıplar getirdi: kadın maceracılar artık kendi bedenleri, uzun saçları ve her renge boyanabilen örgüleriyle yollarda. Kılıç, kalkan, asa, değnek, hançer ya da arbalet; hangi sınıfı seçerlerse silahı ellerinde. Topuz, at kuyruğu ve örgü saç seçenekleri de cabası.'},
  {d:'12 Aralık',k:'Kasaba',h:'Duvarlar artık duvar',s:'Kasabanın evleri, loncanın binası ve mahalledeki konutlar sağlam taştan: yolcular artık duvarların içinden geçip gitmiyor, kapıyı kullanıyor. Evini döşeyenler de odayı bozmadan, zemine çizilmiş kareler üzerinde eşyalarını yerleştirebiliyor.'},
  {d:'12 Aralık',k:'Kasaba',h:'Konut mahallesi taşa ve ahşaba büründü',s:'Arsalardaki evler artık gerçek birer yapı: kulübeden kuleli malikâneye kadar çitiyle, çiçek tarhıyla, feneriyle. Kapıdan girenleri de ahşap zeminli, duvar kâğıtlı bir oda karşılıyor; şömine çıtırdıyor, kedi halının yanında kıvrılmış. Yatak hâlâ iki kişilik, ama artık gerçekten yan yana uyunuyor. Kasabanın sokakları da eskisinden akıcı.'},

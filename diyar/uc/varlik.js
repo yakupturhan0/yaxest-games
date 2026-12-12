@@ -6,10 +6,11 @@ const SLH = { sword_2handed: null, sword_1handed: null, shield_badge: null, staf
 /* kadın bedeninde sınıf silahları: [model, el] (r sağ, l sol) */
 export const KSILAH = { savasci: [['sword_2handed', 'r']], tank: [['sword_1handed', 'r'], ['shield_badge', 'l']], buyucu: [['staff', 'r']], sifaci: [['wand', 'r'], ['spellbook_open', 'l']], suikastci: [['dagger', 'r'], ['dagger', 'l']], okcu: [['crossbow_2handed', 'r']] };
 /* görünüm kadınsa kadın bedeni kullanılır (tüm sınıflar), değilse sınıfın modeli */
-export function govde(cls, gor) { try { const g = typeof gor === 'string' ? (window.YIRK && YIRK.oku(gor)) : gor; if (g && g.cins === 'k' && MOD.Kadin) return 'Kadin'; } catch (e) {} return null; }
+const ERKEK2 = { savasci: 'Knight2', tank: 'Knight2', buyucu: 'Mage2', sifaci: 'Mage2', suikastci: 'Ranger2', okcu: 'Ranger2' };
+export function govde(cls, gor) { try { const g = typeof gor === 'string' ? (window.YIRK && YIRK.oku(gor)) : gor; if (g) { if (g.cins === 'k' && MOD.Kadin) return 'Kadin'; const m = ERKEK2[cls] || 'Knight2'; if (MOD[m]) return m; } } catch (e) {} return null; }
 async function modelYukle(ad) {
   const g = await GL.loadAsync(mYol + ad + '.glb' + V), dk = TL.load(mYol + ad + '.png' + V); dk.flipY = false; dk.colorSpace = T.SRGBColorSpace;
-  const sk = [], sahne = g.scene; sahne.updateMatrixWorld(true); sahne.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
+  const sk = [], sahne = g.scene; sahne.updateMatrixWorld(true); sahne.traverse(o => { if (o.isSkinnedMesh && !/Helmet|Visor|Hat|Cape|Quiver|Hood/.test(o.name || '')) sk.push(o); }); /* takılıp çıkarılan parçalar (miğfer, şapka, pelerin) ayrı kalır */
   /* 6 parçalı gövdeyi tek parçaya indir: tek çizim çağrısı */
   const ilk = sk[0], ayni = sk.every(m => m.skeleton.bones.length === ilk.skeleton.bones.length && m.skeleton.bones.every((b, i) => b === ilk.skeleton.bones[i]));
   if (ayni && sk.length > 1) { const gl = sk.map(m => { const q = m.geometry.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].includes(k)) q.deleteAttribute(k); return q; }); const b = T.mergeGeometries(gl); if (b) { ilk.geometry = b; for (const m of sk.slice(1)) m.removeFromParent(); } }
@@ -17,7 +18,7 @@ async function modelYukle(ad) {
 }
 export async function yukle(ilerle) {
   const a = await GL.loadAsync(mYol + 'anim.glb' + V); for (const c of a.animations) KLIP[c.name] = c;
-  const L = ['Knight', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded', 'Skeleton_Warrior', 'Skeleton_Mage', 'Skeleton_Minion', 'Kadin']; let n = 0; await Promise.all(L.map(x => modelYukle(x).then(() => ilerle && ilerle(++n / L.length))));
+  const L = ['Knight', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded', 'Skeleton_Warrior', 'Skeleton_Mage', 'Skeleton_Minion', 'Kadin', 'Knight2', 'Mage2', 'Ranger2']; let n = 0; await Promise.all(L.map(x => modelYukle(x).then(() => ilerle && ilerle(++n / L.length))));
   /* kadın bedeni için ayrı silah modelleri (KayKit Adventurers 2.0, CC0) */ await Promise.all(Object.keys(SLH).map(k => GL.loadAsync(mYol + 'silah/' + k + '.gltf' + V).then(g => { SLH[k] = g.scene; }).catch(() => {})));
 }
 /* model malzemesi: kıyafet tonu (ton 0-1), beyaz vuruş parlaması, kenar ışığı */
@@ -43,6 +44,50 @@ function sacYap(k, b, g, hex) {
   if (st === 6) for (const sx of [-1, 1]) parca(k, b, new T.CapsuleGeometry(.065, .5, 4, 8), hex, [sx * R * .78, Y - R * .75, -R * .25], [.1, 0, sx * .12]);
   if (st === 7) for (let i = 0; i < 5; i++) parca(k, b, new T.BoxGeometry(.08, .2, .2), hex, [0, Y + R * 1.0 - i * .02, R * .45 - i * .24], [-.3 + i * .25, 0, 0]);
 }
+/* Terzi kostümleri (look.js YL.CAT: hat/back/face/neck) için 3B parçalar. Kafa kemiğine (KF ölçüleri) ve göğüs/kalça kemiğine bağlanır. */
+function kostum(k, g, kafa, gogus, kalca) {
+  const R = KF.r, Y = KF.y, ust = Y + R * .74, P = (b, geo, hex, p, r, sc, pa) => parca(k, b, geo, hex, p, r, sc, pa), A = Math.PI;
+  const h = g.kask ? 'none' : g.sapka; if (kafa && h !== 'none') switch (h) {
+    case 'crown': P(kafa, new T.CylinderGeometry(R * .62, R * .58, .2, 16, 1, true), '#ffc21a', [0, ust, 0]); for (let i = 0; i < 6; i++) { const a = i / 6 * A * 2; P(kafa, new T.ConeGeometry(.05, .16, 4), '#ffc21a', [Math.cos(a) * R * .6, ust + .17, Math.sin(a) * R * .6]); P(kafa, new T.SphereGeometry(.035, 6, 4), ['#e23a3a', '#3a8ae2', '#3ae27a'][i % 3], [Math.cos(a) * R * .63, ust + .02, Math.sin(a) * R * .63], null, null, 1); } break;
+    case 'snowcrown': for (let i = 0; i < 7; i++) { const a = i / 7 * A * 2; P(kafa, new T.ConeGeometry(.05, .2 + (i % 2) * .1, 5), '#bfeaff', [Math.cos(a) * R * .55, ust + .1, Math.sin(a) * R * .55], null, null, 1); } break;
+    case 'halo': P(kafa, new T.TorusGeometry(R * .55, .035, 6, 24), '#fff2a8', [0, ust + .32, 0], [A / 2, 0, 0], null, 1); break;
+    case 'horns': for (const sx of [-1, 1]) P(kafa, new T.ConeGeometry(.07, .34, 7), '#efe6d2', [sx * R * .55, ust + .05, 0], [0, 0, -sx * .5]); break;
+    case 'witch': P(kafa, new T.CylinderGeometry(R * 1.25, R * 1.25, .04, 20), '#3a2a5a', [0, ust - .02, 0]); P(kafa, new T.ConeGeometry(R * .62, .75, 14), '#3a2a5a', [0, ust + .36, -.05], [-.15, 0, 0]); P(kafa, new T.CylinderGeometry(R * .64, R * .64, .07, 16), '#c89b2a', [0, ust + .04, 0]); break;
+    case 'tophat': P(kafa, new T.CylinderGeometry(R * .95, R * .95, .04, 18), '#1a1416', [0, ust - .02, 0]); P(kafa, new T.CylinderGeometry(R * .55, R * .58, .5, 16), '#1a1416', [0, ust + .24, 0]); P(kafa, new T.CylinderGeometry(R * .59, R * .59, .07, 16), '#a8322e', [0, ust + .06, 0]); break;
+    case 'cowboy': P(kafa, new T.CylinderGeometry(R * 1.3, R * 1.3, .04, 20), '#8a5a32', [0, ust - .03, 0], null, [1, 1, .85]); P(kafa, new T.CylinderGeometry(R * .55, R * .62, .3, 14), '#8a5a32', [0, ust + .13, 0]); break;
+    case 'pirate': P(kafa, new T.CylinderGeometry(R * 1.1, R * .95, .24, 3), '#1a1416', [0, ust - .06, 0], [0, A, 0]); P(kafa, new T.SphereGeometry(.06, 8, 6), '#f4f0e8', [0, ust - .02, R * .82], null, null, 1); break;
+    case 'catears': for (const sx of [-1, 1]) P(kafa, new T.ConeGeometry(.1, .2, 4), '#2a2426', [sx * R * .55, ust + .02, 0], [0, A / 4, -sx * .3]); break;
+    case 'bunny': for (const sx of [-1, 1]) P(kafa, new T.CapsuleGeometry(.06, .38, 4, 8), '#f4f0e8', [sx * R * .3, ust + .25, -.03], [0, 0, -sx * .15]); break;
+    case 'flowers': P(kafa, new T.TorusGeometry(R * .7, .04, 6, 20), '#4f9a48', [0, ust - .04, 0], [A / 2, 0, 0]); for (let i = 0; i < 8; i++) { const a = i / 8 * A * 2; P(kafa, new T.SphereGeometry(.06, 8, 6), ['#ff7aa8', '#ffd24a', '#8ad0ff', '#ffffff'][i % 4], [Math.cos(a) * R * .7, ust - .02, Math.sin(a) * R * .7]); } break;
+    case 'beanie': P(kafa, new T.SphereGeometry(R * .98, 16, 10, 0, A * 2, 0, A * .45), '#b8322e', [0, Y + .08, -.02]); P(kafa, new T.TorusGeometry(R * .9, .06, 6, 20), '#8a2420', [0, Y + R * .42, -.02], [A / 2, 0, 0]); break;
+    case 'cap': P(kafa, new T.SphereGeometry(R * .97, 16, 10, 0, A * 2, 0, A * .42), '#2f6f8a', [0, Y + .1, -.02]); P(kafa, new T.BoxGeometry(R * 1.1, .04, R * .8), '#2f6f8a', [0, Y + R * .48, R * .85], [-.1, 0, 0]); break;
+    case 'bandana': P(kafa, new T.TorusGeometry(R * .97, .06, 6, 20), '#c0392b', [0, Y + R * .38, 0], [A / 2 - .1, 0, 0]); break;
+    case 'straw': P(kafa, new T.CylinderGeometry(R * 1.35, R * 1.35, .04, 20), '#e8c56a', [0, ust - .04, 0]); P(kafa, new T.CylinderGeometry(R * .6, R * .66, .22, 14), '#e8c56a', [0, ust + .08, 0]); P(kafa, new T.CylinderGeometry(R * .67, R * .67, .06, 14), '#c0392b', [0, ust + .0, 0]); break;
+    case 'headphones': P(kafa, new T.TorusGeometry(R * 1.02, .04, 6, 20, A), '#2a2426', [0, Y, 0], [0, 0, 0]); for (const sx of [-1, 1]) P(kafa, new T.CylinderGeometry(.14, .14, .09, 14), '#e23a3a', [sx * R * 1.02, Y - .05, 0], [0, 0, A / 2]); break;
+    case 'santa': P(kafa, new T.ConeGeometry(R * .7, .55, 14), '#c0392b', [0, ust + .2, -.08], [-.35, 0, 0]); P(kafa, new T.TorusGeometry(R * .7, .07, 6, 18), '#f4f0e8', [0, ust - .04, 0], [A / 2, 0, 0]); P(kafa, new T.SphereGeometry(.08, 8, 6), '#f4f0e8', [0, ust + .38, -.28]); break;
+    case 'helmet': P(kafa, new T.SphereGeometry(R * 1.05, 16, 10, 0, A * 2, 0, A * .5), '#8a8f96', [0, Y + .06, 0]); break;
+    case 'hood': P(kafa, new T.SphereGeometry(R * 1.12, 16, 10, 0, A * 2, 0, A * .62), '#4a3a5a', [0, Y + .04, -.08]); break;
+  }
+  const f = g.yuzA; if (kafa && f !== 'none') { const ey = Y - .2, ez = R * .98;
+    if (f === 'glasses') { for (const sx of [-1, 1]) P(kafa, new T.TorusGeometry(.085, .015, 6, 14), '#2a2426', [sx * .17, ey, ez]); P(kafa, new T.BoxGeometry(.1, .02, .02), '#2a2426', [0, ey, ez]); }
+    if (f === 'shades') { for (const sx of [-1, 1]) P(kafa, new T.BoxGeometry(.17, .1, .03), '#111', [sx * .17, ey, ez]); P(kafa, new T.BoxGeometry(.1, .025, .02), '#111', [0, ey + .02, ez]); }
+    if (f === 'eyepatch') { P(kafa, new T.CylinderGeometry(.08, .08, .03, 12), '#111', [.17, ey, ez], [A / 2, 0, 0]); P(kafa, new T.TorusGeometry(R * 1.0, .015, 4, 20), '#111', [0, ey + .05, 0], [A / 2 - .25, 0, 0]); }
+    if (f === 'mask') P(kafa, new T.BoxGeometry(R * 1.4, .18, .06), '#3a3a44', [0, Y - .5, R * .9]); }
+  const n = g.boyun; if (gogus && n !== 'none') { const ny = .22;
+    if (n === 'scarf') { P(gogus, new T.TorusGeometry(.3, .09, 6, 16), '#c0392b', [0, ny, .02], [A / 2, 0, 0]); P(gogus, new T.BoxGeometry(.14, .35, .06), '#c0392b', [.12, ny - .2, .28], [.1, 0, .1]); }
+    if (n === 'necklace') { P(gogus, new T.TorusGeometry(.27, .018, 6, 20), '#ffc21a', [0, ny - .02, .04], [A / 2 - .4, 0, 0]); P(gogus, new T.SphereGeometry(.05, 8, 6), '#3a8ae2', [0, ny - .17, .29], null, null, 1); }
+    if (n === 'choker') P(gogus, new T.TorusGeometry(.24, .03, 6, 18), '#1a1416', [0, ny + .06, .02], [A / 2, 0, 0]);
+    if (n === 'bowtie') for (const sx of [-1, 1]) P(gogus, new T.ConeGeometry(.07, .14, 4), '#c0392b', [sx * .07, ny - .06, .3], [0, 0, sx * A / 2]);
+    if (n === 'tie') P(gogus, new T.BoxGeometry(.08, .38, .03), '#2f4f8f', [0, ny - .25, .31]);
+    if (n === 'medal') { P(gogus, new T.BoxGeometry(.06, .2, .02), '#2f4f8f', [0, ny - .12, .3]); P(gogus, new T.CylinderGeometry(.07, .07, .02, 14), '#ffc21a', [0, ny - .26, .31], [A / 2, 0, 0], null, 1); } }
+  const b = g.sirt; if (b !== 'none') {
+    if ((b === 'wings' || b === 'demon') && gogus) for (const sx of [-1, 1]) { if (b === 'wings') for (let i = 0; i < 4; i++) P(gogus, new T.SphereGeometry(.2, 10, 6), '#f8f6f2', [sx * (.3 + i * .14), .5 - i * .08, -.34 - i * .02], [0, sx * .3, sx * (.3 + i * .15)], [1.5 - i * .15, .5, .25]); else P(gogus, new T.ConeGeometry(.45, .95, 3), '#3a1414', [sx * .45, .55, -.34], [0, sx * .5, -sx * 1.1], [1, 1, .12]); }
+    if (b === 'cape' && gogus) P(gogus, new T.BoxGeometry(.65, 1.0, .04), '#6a2a8a', [0, .1, -.32], [.12, 0, 0]);
+    if (b === 'tail' && kalca) { P(kalca, new T.CapsuleGeometry(.12, .45, 4, 8), '#e07a2a', [0, -.02, -.38], [-1.05, 0, 0]); P(kalca, new T.SphereGeometry(.12, 8, 6), '#f4f0e8', [0, -.28, -.68]); }
+    if (b === 'quiver' && gogus) P(gogus, new T.CylinderGeometry(.09, .08, .55, 10), '#8a5a32', [.12, .3, -.32], [.15, 0, -.4]);
+    if (b === 'backpack' && gogus) P(gogus, new T.BoxGeometry(.45, .45, .22), '#6a4a2a', [0, .25, -.38]);
+    if (b === 'guitar' && gogus) { P(gogus, new T.SphereGeometry(.22, 12, 8), '#b8622a', [-.08, .05, -.36], null, [1, 1.2, .35]); P(gogus, new T.BoxGeometry(.06, .55, .04), '#5a3a1a', [.08, .5, -.36], [0, 0, -.35]); } }
+}
 function gorunusUygula(k, g0, o) {
   const Y = window.YIRK; if (!Y) return; const g = typeof g0 === 'string' ? Y.oku(g0) : Y.gecerli(g0); if (!g) return; const I = Y.IRK[g.irk], kad = g.cins === 'k';
   /* ten ve kıyafet seti gölgelendiricide */
@@ -53,18 +98,19 @@ function gorunusUygula(k, g0, o) {
   let kafa = null, kalca = null, gogus = null; k.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') kafa = b; if (b.name === 'hips') kalca = b; if (b.name === 'chest') gogus = b; });
   if (kafa) kafa.scale.setScalar((I.kafa || .74) * (kad ? .97 : 1)); if (gogus && kad) gogus.scale.set(.98, 1.04, 1);
   /* şapka/miğfer ve pelerin tercihi */
-  k.ic.traverse(x => { if (!x.isMesh) return; const n = x.name || ''; if (/Helmet|Hat|Hood/.test(n) && !x.isSkinnedMesh) x.visible = !!g.kask; if (/Cape/.test(n)) x.visible = !!g.pel; });
+  k.ic.traverse(x => { if (!x.isMesh) return; const n = x.name || ''; if (/Helmet|Visor|Hat|Hood/.test(n) && (k.yeni || !x.isSkinnedMesh)) x.visible = !!g.kask; if (/Cape/.test(n)) x.visible = !!g.pel; });
   if (!kafa) return; const ten = I.ten[g.ten], sac = Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
-  if (k.kadin) { /* kadın bedeninin kendi uzun saçı: rengi gölgelendiricide; topuz/at kuyruğu/örgü üstüne eklenir */ k.U.uSac.value.set(sac); k.U.uSacA.value = 1; const R2 = KF.r, Y2 = KF.y;
-    if (g.sac === 5) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);
-    if (g.sac === 4) { parca(k, kafa, new T.SphereGeometry(.1, 8, 6), sac, [0, Y2 + R2 * .3, -R2 * 1.05]); parca(k, kafa, new T.CapsuleGeometry(.08, .5, 4, 8), sac, [0, Y2 - R2 * .35, -R2 * 1.15], [.25, 0, 0]); }
-    if (g.sac === 6) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.065, .55, 4, 8), sac, [sx * R2 * .8, Y2 - R2 * .8, -R2 * .2], [.1, 0, sx * .12]);
+  if (k.yeni) { /* 2.0 bedenlerin kendi saçı (ve sakal/bıyığı): rengi gölgelendiricide; at kuyruğu, topuz, örgü, mohikan üstüne eklenir */ k.U.uSac.value.set(sac); k.U.uSacA.value = 1; const R2 = KF.r, Y2 = KF.y;
+    if (!g.kask && g.sac === 4) for (let i = 0; i < 6; i++) parca(k, kafa, new T.BoxGeometry(.09, .16, .17), sac, [0, Y2 + R2 * .95 - i * .03, R2 * .55 - i * .2], [-.35 + i * .2, 0, 0]);
+    if (!g.kask && g.sac === 2) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);
+    if (!g.kask && g.sac === 1) { parca(k, kafa, new T.SphereGeometry(.1, 8, 6), sac, [0, Y2 + R2 * .3, -R2 * 1.05]); parca(k, kafa, new T.CapsuleGeometry(.08, .5, 4, 8), sac, [0, Y2 - R2 * .35, -R2 * 1.15], [.25, 0, 0]); }
+    if (!g.kask && g.sac === 3) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.065, .55, 4, 8), sac, [sx * R2 * .8, Y2 - R2 * .8, -R2 * .2], [.1, 0, sx * .12]);
   } else if (!g.kask && g.irk !== 'kurt') sacYap(k, kafa, g, sac);
   if (g.irk === 'kurt') for (let i = 0; i < 6; i++) { const a = -1 + i * .4; parca(k, kafa, new T.ConeGeometry(.09, .26, 5), ['#9a9590', '#f0ece4', '#2a2624'][g.ek] || sac, [Math.sin(a) * R * .55, KY + R * .82, -R * .25 - Math.cos(a) * .1], [-.7, 0, -Math.sin(a) * .5]); } /* kurt adam: kep yerine yele tutamları */
   /* parlayan gözler (iblis, vampir, kurt adam) */
   if (I.parla) for (const sx of [-1, 1]) parca(k, kafa, new T.SphereGeometry(.045, 8, 6), goz, [sx * .165, KY - .215, R * .99], null, null, 1);
   /* sakal */
-  if (g.sakal && !kad || g.irk === 'cuce' && g.sakal) { const L = [0, .1, .22, .42, .5, 0][g.sakal]; if (g.sakal === 5) parca(k, kafa, new T.BoxGeometry(.36, .07, .1), sac, [0, KY - .3, R * .97]); else parca(k, kafa, new T.ConeGeometry(R * .7, L + .12, 10), sac, [0, KY - .36 - L * .45, R * .78], [Math.PI + .3, 0, 0], [1, 1, .5]); if (g.sakal === 4) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.04, .3, 3, 6), sac, [sx * .13, KY - .55 - .1, R * .8]); }
+  if (g.sakal && (!kad || g.irk === 'cuce')) { const L = [0, .1, .3, .3][g.sakal] || .2; const sk = new T.SphereGeometry(R * .5, 14, 10, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5); parca(k, kafa, sk, sac, [0, KY - .44, R * .55], [-.2, 0, 0], [1.05, 1 + L * 2.4, .75]); if (g.sakal === 3) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.045, .3, 3, 6), sac, [sx * .13, KY - .62 - L * .5, R * .74]); }
   /* ırka özel */
   if (g.irk === 'elf') { const L = g.ek === 1 ? .2 : .34; for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.075, L, 6), ten, [sx * (R * 1.02 + L * .3), KY - .1 + L * .25, -.04], [-.25, 0, -sx * .95]); if (g.ek === 2) for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4; parca(k, kafa, new T.ConeGeometry(.05, .14, 5), '#5aa64a', [Math.sin(a) * R * .95, KY + R * .62, Math.cos(a) * R * .55], [0, 0, -Math.sin(a) * .4]); } }
   if (g.irk === 'cuce' && g.ek === 1 && g.kask) for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.07, .3, 7), '#efe6d2', [sx * R * .95, KY + R * .55, 0], [0, 0, -sx * .9]);
@@ -75,13 +121,14 @@ function gorunusUygula(k, g0, o) {
     if (kalca) { parca(k, kalca, new T.CylinderGeometry(.025, .05, .9, 6), ten, [0, .05, -.38], [-1.05, 0, 0]); parca(k, kalca, new T.ConeGeometry(.1, .16, 4), ten, [0, -.26, -.8], [-2.2, 0, 0], [1, 1, .4]); } }
   if (g.irk === 'kurt') { const kc2 = ['#d8d2c8', '#f4f0e8', '#3a3430'][g.ek] || '#d8d2c8';
     for (const sx of [-1, 1]) parca(k, kafa, new T.ConeGeometry(.12, .3, 4), ten, [sx * R * .62, KY + R * .92, -.06], [-.15, 0, -sx * .32]);
-    parca(k, kafa, new T.BoxGeometry(.3, .2, .34), ten, [0, KY - .32, R * .92], [.1, 0, 0], [.85, .85, 1]); parca(k, kafa, new T.SphereGeometry(.06, 8, 6), '#1a1412', [0, KY - .27, R * .92 + .16]);
+    parca(k, kafa, new T.SphereGeometry(.21, 14, 10), ten, [0, KY - .31, R * .86], null, [1.05, .78, 1.25]); parca(k, kafa, new T.SphereGeometry(.15, 12, 8), '#e8dccb', [0, KY - .38, R * .92], null, [1, .55, 1.1]); parca(k, kafa, new T.SphereGeometry(.065, 8, 6), '#1a1412', [0, KY - .24, R * .86 + .25]);
     parca(k, kafa, new T.TorusGeometry(R * .8, .13, 6, 14), kc2, [0, KY - R * 1.32, 0], [Math.PI / 2, 0, 0]);
     if (kalca) parca(k, kalca, new T.CapsuleGeometry(.1, .55, 4, 8), kc2, [0, -.05, -.42], [-1.0, 0, 0]); }
   if (g.irk === 'vampir' && g.ek !== 1) parca(k, kafa, new T.CylinderGeometry(R * 1.12, R * .78, .46, 16, 1, true, Math.PI * .38, Math.PI * 1.24), '#2a0d18', [0, KY - R * .95, -.04], [0, 0, 0]);
   if ((g.irk === 'vampir' && g.ek === 2 || g.irk === 'iblis' && g.ek === 3) && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.ConeGeometry(.42, .9, 3), g.irk === 'vampir' ? '#1c1016' : '#3a1414', [sx * .38, .55, -.32], [0, sx * .5, -sx * 1.1], [1, 1, .12]);
   if (g.irk === 'insan' && g.ek === 1 && gogus) parca(k, gogus, new T.TorusGeometry(.32, .09, 6, 14), '#b8322e', [0, .62, .02], [Math.PI / 2, 0, 0]);
   if (g.irk === 'insan' && g.ek === 2 && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.SphereGeometry(.2, 10, 8), '#8a6a4a', [sx * .45, .55, 0], null, [1.1, .7, 1]);
+  kostum(k, g, kafa, gogus, kalca);
 }
 export const SINIF = {
   savasci: { m: 'Knight', el: ['2H_Sword'], ton: .42, v: ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Spin'], dur: '2H_Melee_Idle', bas: 'Knight_Helmet', pel: 'Knight_Cape' },
@@ -94,14 +141,14 @@ export const SINIF = {
 const ESYA = /Sword|Shield|Axe|Mug|Book|book|Wand|Staff|Knife|Crossbow|Throwable|Blade|Arrow|Quiver/;
 export class Kisi {
   constructor(tur, o = {}) {
-    const mo = MOD[tur] || MOD.Knight; this.kadin = tur === 'Kadin'; this.g = new T.Group(); this.ic = T.iskeletKopya(mo.s); this.g.add(this.ic); this.boy = (o.boy || 1.55); const O = this.boy / 2.25; this.ic.scale.setScalar(O);
+    const mo = MOD[tur] || MOD.Knight; this.kadin = tur === 'Kadin'; this.yeni = /^(Kadin|Knight2|Mage2|Ranger2)$/.test(tur); /* 2.0 bedenler: gerçek saç, silah ayrı */ this.g = new T.Group(); this.ic = T.iskeletKopya(mo.s); this.g.add(this.ic); this.boy = (o.boy || 1.55); const O = this.boy / 2.25; this.ic.scale.setScalar(O);
     this.m = kMal(mo.dk, o.ton, 0, o.hex); this.U = this.m.userData.U; const el = o.el || [];
     this.ic.traverse(x => { if (x.isMesh) { const bn = x.name || ''; const e = ESYA.test(bn); let gor = e ? el.includes(bn) : true; if (o.sapkasiz && /Helmet|Hat/.test(bn)) gor = false; if (o.pelerinsiz && /Cape/.test(bn)) gor = false; x.visible = gor; x.castShadow = gor; x.frustumCulled = !x.isSkinnedMesh; x.material = this.m; if (e && gor) this.silah = this.silah || x; } });
     { const at = []; this.ic.traverse(x => { if (x.isMesh && !x.visible && !x.isSkinnedMesh) at.push(x); }); for (const x of at) x.removeFromParent(); } /* görünmeyen eşyalar hesaplanmasın */
     /* iri çizgi film kafası yerine daha yetişkin, savaşçı oranları */
     this.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') { b.scale.setScalar(o.kafa || .74); this.kafa = b; } if (/^upperleg/.test(b.name)) b.scale.set(1.0, 1.22, 1.0); if (b.name === 'hips') { b.position.y *= 1.17; this.kalca = b; } if (b.name === 'chest') b.scale.setScalar(1.06); });
     /* kadın bedeni: sınıfın silahları el yuvalarına (handslot) takılır */
-    if (this.kadin) { const sl = KSILAH[o.sinif] || KSILAH.savasci, yuva = {}; this.ic.traverse(b => { if (b.isBone && /^handslot\.?[lr]$/i.test(b.name)) yuva[b.name.slice(-1).toLowerCase()] = b; /* yükleyici noktayı siler: handslotr */ }); for (const [ad, el] of sl) { const t = SLH[ad], b = yuva[el]; if (!t || !b) continue; const c = t.clone(true); c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); b.add(c); if (!this.silah) this.silah = c; this.silahN = (this.silahN || 0) + 1; } this.yuvaN = Object.keys(yuva).join(','); }
+    if (this.yeni) { const sl = KSILAH[o.sinif] || KSILAH.savasci, yuva = {}; this.ic.traverse(b => { if (b.isBone && /^handslot\.?[lr]$/i.test(b.name)) yuva[b.name.slice(-1).toLowerCase()] = b; /* yükleyici noktayı siler: handslotr */ }); for (const [ad, el] of sl) { const t = SLH[ad], b = yuva[el]; if (!t || !b) continue; const c = t.clone(true); c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); b.add(c); if (!this.silah) this.silah = c; this.silahN = (this.silahN || 0) + 1; } this.yuvaN = Object.keys(yuva).join(','); }
     if (o.gor) gorunusUygula(this, o.gor, o);
     this.mx = new T.AnimationMixer(this.ic); this.ak = {}; this.su = null; this.bas = -1; this.v = o.v || ['1H_Melee_Attack_Chop']; this.dur = o.dur || 'Idle'; this.kos = o.kos || 'Running_A'; this.vi = 0; this.tek = 0; this.oynat(this.dur, 0);
     this.mx.setTime(Math.random() * 2);

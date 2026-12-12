@@ -15,8 +15,8 @@ var CSS = '#yg3{position:fixed;inset:0;z-index:100400;display:none;background:ra
  '#yg3 .ac{font-size:.8rem;color:#bfaed0;margin:4px 0 0;line-height:1.4}' +
  '@media (orientation:portrait),(max-width:760px){#yg3.on{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}#yg3 .bit{width:100%}}' +
  '@media (orientation:landscape) and (max-height:520px){#yg3.on{grid-template-columns:minmax(0,1fr) minmax(300px,48vw)}#yg3 .izg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#yg3 .kart{min-height:54px;padding:7px 9px}#yg3 .bit{width:48vw}}';
-var el = null, cv = null, o = null, g = null, sec = 0, kaydet = null, cls = 'savasci';
-var SEK = ['Irk', 'Beden', 'Saç', 'Yüz', 'Kıyafet', 'Ayrıntı'];
+var el = null, cv = null, o = null, g = null, sec = 0, kaydet = null, cls = 'savasci', sahip = null, al = null, altin = null;
+var SEK = ['Irk', 'Beden', 'Saç', 'Yüz', 'Kıyafet', 'Kostüm', 'Ayrıntı'];
 function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function kur() {
   if (el) return; var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -36,7 +36,8 @@ function kur() {
     else if (a === 'iptal') kapat();
     else if (a === 'kay') { var s = g; kapat(); if (kaydet) kaydet(Y().gecerli(s)); }
     else if (b.dataset.s != null) { sec = +b.dataset.s; ciz(); }
-    else if (b.dataset.k) { var k = b.dataset.k, v = b.dataset.v; g[k] = (k === 'irk' || k === 'cins') ? v : +v; if (k === 'irk') { g.ek = 0; if (Y().KIY[g.kiy].irk && Y().KIY[g.kiy].irk !== v) g.kiy = 0; g.goz = v === 'vampir' ? 5 : v === 'iblis' ? 4 : v === 'kurt' ? 4 : g.goz; if (v === 'cuce' && g.cins === 'e' && !g.sakal) g.sakal = 3; } if (k === 'cins') { if (v === 'k') { if (g.irk !== 'cuce') g.sakal = 0; if (g.sac === 0 || g.sac === 1 || g.sac === 7 || g.sac === 8) g.sac = 3; } else { if (g.sac === 3 || g.sac === 5 || g.sac === 6) g.sac = 0; if (g.irk === 'cuce' && !g.sakal) g.sakal = 3; } } guncelle(); } });
+    else if (b.dataset.kos) { var ks = b.dataset.kos, id = b.dataset.v, sl = Y().KOS[ks], var_ = id === 'none' || (sahip ? sahip(sl, id) : +b.dataset.p === 0); if (!var_) { if (!al) return; var fiyat = +b.dataset.p; if (!confirm('Bu kostüm ' + fiyat + ' altın. Satın alınsın mı?')) return; if (!al(sl, id)) { alert('Altının yetmiyor.'); return; } } g[ks] = id; guncelle(); }
+    else if (b.dataset.k) { var k = b.dataset.k, v = b.dataset.v; g[k] = (k === 'irk' || k === 'cins') ? v : +v; if (k === 'irk') { g.ek = 0; if (Y().KIY[g.kiy].irk && Y().KIY[g.kiy].irk !== v) g.kiy = 0; g.goz = v === 'vampir' ? 5 : v === 'iblis' ? 4 : v === 'kurt' ? 4 : g.goz; if (v === 'cuce' && g.cins === 'e' && !g.sakal) g.sakal = 2; } if (k === 'cins') { if (v === 'k') { if (g.irk !== 'cuce') g.sakal = 0; } else if (g.irk === 'cuce' && !g.sakal) g.sakal = 2; } guncelle(); } });
   addEventListener('keydown', function (e) { if (el.classList.contains('on') && e.key === 'Escape') { e.stopImmediatePropagation(); kapat(); } }, true);
 }
 function guncelle() { g = Y().gecerli(g); o.gor = Y().yaz(g); ciz(); }
@@ -50,11 +51,12 @@ function ciz() {
   if (sec === 2) { h += '<h3>Saç</h3><div class="izg">' + YI.SAC.map(function (s, i) { return sec2('sac', i, s[0], '', i === g.sac); }).join('') + '</div><h3>Saç rengi</h3>' + ren('sacR', YI.SACR, g.sacR) + (g.kask ? '<p class="ac">Miğfer ya da şapka takılıyken saç görünmez (Kıyafet sekmesi).</p>' : ''); }
   if (sec === 3) { h += '<h3>Göz rengi</h3>' + ren('goz', YI.GOZ, g.goz) + (I.parla ? '<p class="ac">' + I.n + ' gözleri karanlıkta parlar.</p>' : '') + ((g.cins === 'e' || g.irk === 'cuce') ? '<h3>Sakal</h3><div class="izg">' + YI.SAKAL.map(function (s, i) { return sec2('sakal', i, s, '', i === g.sakal); }).join('') + '</div>' : ''); }
   if (sec === 4) { h += '<h3>Kıyafet seti</h3><div class="izg">' + YI.KIY.map(function (k, i) { if (k.irk && k.irk !== g.irk) return ''; return sec2('kiy', i, k.n, k.irk ? YI.IRK[k.irk].n + ' setine özel' : '', i === g.kiy); }).join('') + '</div><h3>Başlık ve pelerin</h3><div class="izg">' + sec2('kask', g.kask ? 0 : 1, g.kask ? 'Miğfer/şapka: takılı' : 'Miğfer/şapka: çıkarık', 'Sınıfının başlığı', !!g.kask) + sec2('pel', g.pel ? 0 : 1, g.pel ? 'Pelerin: takılı' : 'Pelerin: çıkarık', '', !!g.pel) + '</div>'; }
-  if (sec === 5) { var eks = YI.EK[g.irk] || []; h += '<h3>' + I.n + ' ayrıntısı</h3><div class="izg">' + eks.map(function (s, i) { return sec2('ek', i, s, '', i === g.ek); }).join('') + '</div><p class="ac">Her ırkın kendine özgü bir süsü var: kulak, boynuz, yele, yaka…</p>'; }
+  if (sec === 5) { var CAT = window.YL && YL.CAT, KO = [['sapka', 'Şapka ve taç'], ['sirt', 'Sırt: kanat, pelerin, kuyruk'], ['yuzA', 'Yüz'], ['boyun', 'Boyun']], ab = altin ? altin() : null; if (!CAT) h += '<p class="ac">Kostümler yüklenemedi.</p>'; else { if (ab != null) h += '<p class="ac">Altının: 🪙 ' + ab.toLocaleString('tr-TR') + ' · Kilitli kostümü seçip satın alabilirsin.</p>'; KO.forEach(function (q) { var sl = YI.KOS[q[0]], L = (CAT[sl] || []).filter(function (x) { return x.p < 999999 || (sahip && sahip(sl, x.id)); }); h += '<h3>' + q[1] + '</h3><div class="izg">' + L.map(function (x) { var var_ = x.id === 'none' || (sahip ? sahip(sl, x.id) : x.p === 0), on = g[q[0]] === x.id; return '<button type="button" class="kart' + (on ? ' on' : '') + '" data-kos="' + q[0] + '" data-v="' + x.id + '" data-p="' + x.p + '"><b>' + esc(x.n) + '</b><small>' + (var_ ? (x.p ? '✓ senin' : 'ücretsiz') : '🔒 🪙 ' + x.p + (al ? ' · dokun, satın al' : '')) + '</small></button>'; }).join('') + '</div>'; }); if (g.kask) h += '<p class="ac">Sınıf miğferi takılıyken şapka görünmez (Kıyafet sekmesinden çıkar).</p>'; } }
+  if (sec === 6) { var eks = YI.EK[g.irk] || []; h += '<h3>' + I.n + ' ayrıntısı</h3><div class="izg">' + eks.map(function (s, i) { return sec2('ek', i, s, '', i === g.ek); }).join('') + '</div><p class="ac">Her ırkın kendine özgü bir süsü var: kulak, boynuz, yele, yaka…</p>'; }
   el.querySelector('#yg3i').innerHTML = h;
 }
 function ac(a) {
-  if (!window.YIRK) return false; kur(); a = a || {}; g = Y().gecerli(a.g || {}); kaydet = a.kaydet || null; cls = a.cls || 'savasci'; sec = 0;
+  if (!window.YIRK) return false; kur(); a = a || {}; g = Y().gecerli(a.g || {}); kaydet = a.kaydet || null; sahip = a.sahip || null; al = a.al || null; altin = a.altin || null; cls = a.cls || 'savasci'; sec = 0;
   o = { cls: cls, gor: Y().yaz(g), yaw: .35, oto: 0, arka: '#3a2148', kadraj: 4.2 }; if (window.Y3D) { try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); }
   el.querySelector('#yg3b').textContent = a.baslik || 'Görünümünü tasarla'; el.querySelectorAll('.alt button').forEach(function (b) { b.classList.remove('on'); }); el.querySelector('[data-a=yuz]').textContent = 'Yüze yaklaş';
   el.classList.add('on'); ciz(); return true;
