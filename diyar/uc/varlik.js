@@ -1,5 +1,5 @@
 /* Yaxest Diyarı 3D · varlıklar: insan karakterler (KayKit, CC0) ve canavarlar (bu dosyada modellenir) */
-import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212d';
+import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212e';
 const V = '?v=20261211u', mYol = new URL('./model/', import.meta.url).href, GL = new T.GLTFLoader(), MOD = {}, KLIP = {};
 const TL = new T.TextureLoader();
 const SLH = { sword_2handed: null, sword_1handed: null, shield_badge: null, staff: null, wand: null, spellbook_open: null, dagger: null, crossbow_2handed: null };

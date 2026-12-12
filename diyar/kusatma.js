@@ -10,7 +10,7 @@ function rel(n){return(n||now())-sid(n)*3600e3}
 /* 0 = beklemede, 1 = hazırlık (son 6 dk), 2 = kuşatma */
 function phase(n){var r=rel(n);if(r>=START&&r<TIMEOUT)return 2;if(r>=START-6*60e3&&r<START)return 1;return 0}
 function cen(){return{x:Y.CX*TS,y:Y.CY*TS}}
-function wallR(){return(window.YW&&YW.R)||17.4*TS}
+function wallR(){return(window.YW&&YW.R)||((window.YD&&YD.KR)||17.4)*TS}
 function gatePt(i){var c=cen(),g=GATES[i],r=wallR()+TS*1.6;return{x:c.x+g[0]*r,y:c.y+g[1]*r}}
 function inWorld(){return G&&G.mode==='world'&&G.dead<=0}
 function near(){var c=cen();return G&&Math.hypot(G.px-c.x,G.py-c.y)<TS*44}

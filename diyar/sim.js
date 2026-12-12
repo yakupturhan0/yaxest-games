@@ -2,19 +2,22 @@
    Böylece hesaplar iki tarafta aynı olur; sunucu "yetkili", istemci yalnızca gösterir ve girdi yollar. */
 (function(root){
 'use strict';
-var TS=48,MW=320,MH=320,CX=MW/2,CY=MH/2,OFF=(MW-200)/2;
+var TS=48,MW=400,MH=400,CX=MW/2,CY=MH/2,OFF=(MW-200)/2,OFF2=(MW-320)/2;
+/* 12 Aralık büyütmesi: harita 320 -> 400 (OFF2: 320 döneminde mutlak yazılmış koordinatlar için), kasaba %30 büyük.
+   KR: sur yarıçapı (kare), KS: kasaba ölçeği, PD: göletin güneye kayması, DS: seviye bölgelerinin mesafe ölçeği */
+var KR=22.6,KS=KR/17.4,PD=5,DS=1.25;
 function hash(x,y,s){var h=(x*374761393+y*668265263+(s||0)*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
 function vn(x,y,s){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 /* kutu türleri: 0 çimen, 1 orman, 2 kayalık, 3 su, 4 kasaba, 6 duvar */
 /* Balıkçı Göleti: kasaba kapısının hemen güneyinde, ortasına uzanan T biçimli iskele. Tüm oyuncular burada balık tutar. */
-var POND={x:CX+.5,y:CY+23.5,rx:6.2,ry:4.4};
+var POND={x:CX+.5,y:CY+23.5+PD,rx:6.2,ry:4.4};
 function pondAt(tx,ty){var px=tx+.5-POND.x,py=ty+.5-POND.y;if(px*px/(POND.rx*POND.rx)+py*py/(POND.ry*POND.ry)>1)return -1;if(pier(tx,ty))return 0;return 3}
-function pier(tx,ty){var px=tx-CX,py=ty-(CY+23);return (px===0&&py<=0)||(py>=-1&&py<=0&&Math.abs(px)<=3)}
+function pier(tx,ty){var px=tx-CX,py=ty-(CY+23+PD);return (px===0&&py<=0)||(py>=-1&&py<=0&&Math.abs(px)<=3)}
 function inPond(x,y,r){return Math.hypot(x-POND.x,y-POND.y)<(r||8)}
 function zoneAt(tx,ty){
   if(tx<0||ty<0||tx>=MW||ty>=MH)return 3;
-  var dx=tx-CX,dy=ty-CY,dd0=Math.sqrt(dx*dx+dy*dy);if(dd0<16.9)return 4;
-  var pz=pondAt(tx,ty);if(pz>=0)return pz; /* kasabanın güneyindeki balıkçı göleti + iskele */var d=dd0+(vn(tx/6,ty/6,3)-.5)*11;
+  var dx=tx-CX,dy=ty-CY,dd0=Math.sqrt(dx*dx+dy*dy);if(dd0<KR-.5)return 4;
+  var pz=pondAt(tx,ty);if(pz>=0)return pz; /* kasabanın güneyindeki balıkçı göleti + iskele */var d=(dd0-(KR-17.4))/DS+(vn(tx/6,ty/6,3)-.5)*11;/* büyüyen kasaba ve harita: bölge mesafeleri ölçeklenir */
   var edge=Math.min(tx,ty,MW-1-tx,MH-1-ty);
   if(edge<3)return 3; /* tek su: Balıkçı Göleti (dünya kenarı hariç başka göl yok) */
   if(d<34)return 0;
@@ -51,12 +54,12 @@ var POIS=[
  {id:'cehdis',n:'Cehennem Dişleri',ic:'🦷',a:250,d:148,lv:27,hi:33,node:'aster',desc:'Yerden fırlamış devasa kayalar. Yıldız cevheri saklıyor.'},
  {id:'fener',n:'Dünya Kıyısı Feneri',ic:'🗼',a:92,d:150,lv:24,hi:30,node:'rock',desc:'Dünyanın ucunda tek başına yanan eski bir fener.'}];
 var poiCache=null;
-function poiPos(){if(poiCache)return poiCache;poiCache=POIS.map(function(p){var r=p.a*Math.PI/180,tx=Math.round(CX+Math.cos(r)*p.d),ty=Math.round(CY+Math.sin(r)*p.d);tx=Math.max(9,Math.min(MW-10,tx));ty=Math.max(9,Math.min(MH-10,ty));var best=null;
+function poiPos(){if(poiCache)return poiCache;poiCache=POIS.map(function(p){var r=p.a*Math.PI/180,tx=Math.round(CX+Math.cos(r)*(p.d*DS+KR-17.4)),ty=Math.round(CY+Math.sin(r)*(p.d*DS+KR-17.4));tx=Math.max(9,Math.min(MW-10,tx));ty=Math.max(9,Math.min(MH-10,ty));var best=null;
   for(var q=0;q<14&&!best;q++)for(var dy=-q;dy<=q&&!best;dy++)for(var dx=-q;dx<=q;dx++){var x=tx+dx,y=ty+dy,z=zoneAt(x,y),ok=z!==3&&z!==4;if(ok){for(var ax=-2;ax<=2&&ok;ax+=2)for(var ay=-2;ay<=2;ay+=2)if(zoneAt(x+ax,y+ay)===3)ok=false}if(ok){best={tx:x,ty:y};break}}
   best=best||{tx:tx,ty:ty};return{id:p.id,tx:best.tx,ty:best.ty}});return poiCache}
 function poiNodeAt(tx,ty){var P=poiPos();for(var i=0;i<P.length;i++){var dx=tx-P[i].tx,dy=ty-P[i].ty;if(dx>5||dx<-5||dy>5||dy<-5)continue;var d2=dx*dx+dy*dy;if(d2<2||d2>20)continue;var n=POIS[i].node;if(hash(tx,ty,31+i)<(POIS[i].id==='kule'?.18:.42))return n}return null}
 function poiOf(tx,ty,r){var P=poiPos();for(var i=0;i<P.length;i++){var dx=tx-P[i].tx,dy=ty-P[i].ty;if(dx*dx+dy*dy<=(r||7)*(r||7))return i}return -1}
-var OUTT=[[26,100],[174,100],[100,174],[30,30],[170,30]].map(function(o){return[o[0]+OFF,o[1]+OFF]}).concat([[40,160],[160,40],[280,160],[160,280],[40,40],[280,40],[40,280],[280,280]]);
+var OUTT=[[26,100],[174,100],[100,174],[30,30],[170,30]].map(function(o){return[o[0]+OFF,o[1]+OFF]}).concat([[40,160],[160,40],[280,160],[160,280],[40,40],[280,40],[40,280],[280,280]].map(function(o){return[o[0]+OFF2,o[1]+OFF2]}));
 function nodeAt(tx,ty){
   for(var oi=0;oi<OUTT.length;oi++)if(Math.hypot(tx-OUTT[oi][0],ty-OUTT[oi][1])<8.5)return null;
   var z=zoneAt(tx,ty);if(z===3||z===4||pondAt(tx,ty)>=0||inPond(tx+.5,ty+.5,7.5))return null;
@@ -238,7 +241,7 @@ function lvIn(pl,ml){var d=ml-pl;return d>0?Math.min(3,1+.08*d):Math.max(.45,1+.
 function monFor(zone){return zone===0?(Math.random()<.75?'slime':'boar'):zone===1?(Math.random()<.6?'wolf':'boar'):'golem'}
 /* 22 Kasım: canavarlar surdan uzakta (24 karo) başlar; 24-54 karo arası her 3 karo, 54-79 arası her 2.5 karo TEK seviye (Sv1 halkası, Sv2 halkası...) */
 var ZLV=[[0,1],[24,1],[54,11],[79,21],[85,32],[100,60],[115,100],[128,140],[142,162]];
-function zoneLv(zone,d){for(var i=1;i<ZLV.length;i++){if(d<=ZLV[i][0]){var a=ZLV[i-1],b=ZLV[i];return Math.max(1,Math.floor(a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])))}}return 162}
+function zoneLv(zone,d){d=d/DS;for(var i=1;i<ZLV.length;i++){if(d<=ZLV[i][0]){var a=ZLV[i-1],b=ZLV[i];return Math.max(1,Math.floor(a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])))}}return 162}
 function xpNeed(l){return Math.round(70*l*l+40*l)}
 function lvF(lv){var e=Math.max(0,lv-40);return 1+e*e/1400}
 function mstat(type,lv){var m=MON[type],f=lvF(lv);return{hp:Math.round((30+lv*24+lv*lv*1.1)*m.hm*(1+Math.max(0,lv-40)/60)),dmg:Math.round((4+lv*2.3)*m.dm*(1+Math.max(0,lv-40)/50)),xp:Math.round((10+lv*8)*m.xp*f),gold:Math.max(1,Math.round((2+lv*2)*m.g*f*.55))}}
@@ -251,6 +254,6 @@ var UPI=[0,0,0,0,['i_copper',2],['i_copper',3],['i_iron',2],['i_iron',3],['i_sil
 function upCost(kind,n){var c=kind==='w'?{wood:4+3*n,stone:2+2*n,gold:10+15*n}:{wood:3+2*n,stone:3+3*n,gold:8+12*n},u=UPI[n];c.iron=0;if(u){c.ik=u[0];c.ic=u[1]+(kind==='w'?1:0)}return c}
 var PROF={wood:'Odunculuk',mine:'Madencilik'};
 function profNeed(l){return 8+l*8+l*l}
-root.YD={genWeekly:genWeekly,POIS:POIS,poiPos:poiPos,poiOf:poiOf,TS:TS,MW:MW,MH:MH,OFF:OFF,CX:CX,CY:CY,hash:hash,vn:vn,zoneAt:zoneAt,POND:POND,pier:pier,inPond:inPond,nodeAt:nodeAt,NODE:NODE,TOOLS:TOOLS,MATS:MATS,CLASSES:CLASSES,DUNGEONS:DUNGEONS,MON:MON,monFor:monFor,monPick:monPick,lvMod:lvMod,lvIn:lvIn,zoneLv:zoneLv,quad:quad,regionAt:regionAt,SECT:SECT,SECN:SECN,xpNeed:xpNeed,mstat:mstat,pstat:pstat,upCost:upCost,PROF:PROF,PETD:PETD,EGGMIN:EGGMIN,eggChance:eggChance,eggPrice:eggPrice,WEAPONS:WEAPONS,RARITY:RARITY,RANKS:RANKS,rankOf:rankOf,pvpOk:pvpOk,skillPts:skillPts,skRank:skRank,genQuests:genQuests,SMELT:SMELT,PVP:PVP,profNeed:profNeed,MAXLV:150,lvF:lvF,effT:effT,ARMOR:ARMOR,ZT:ZT,WT:WT,WLV:WLV};
+root.YD={KR:KR,KS:KS,PD:PD,DS:DS,OFF2:OFF2,genWeekly:genWeekly,POIS:POIS,poiPos:poiPos,poiOf:poiOf,TS:TS,MW:MW,MH:MH,OFF:OFF,CX:CX,CY:CY,hash:hash,vn:vn,zoneAt:zoneAt,POND:POND,pier:pier,inPond:inPond,nodeAt:nodeAt,NODE:NODE,TOOLS:TOOLS,MATS:MATS,CLASSES:CLASSES,DUNGEONS:DUNGEONS,MON:MON,monFor:monFor,monPick:monPick,lvMod:lvMod,lvIn:lvIn,zoneLv:zoneLv,quad:quad,regionAt:regionAt,SECT:SECT,SECN:SECN,xpNeed:xpNeed,mstat:mstat,pstat:pstat,upCost:upCost,PROF:PROF,PETD:PETD,EGGMIN:EGGMIN,eggChance:eggChance,eggPrice:eggPrice,WEAPONS:WEAPONS,RARITY:RARITY,RANKS:RANKS,rankOf:rankOf,pvpOk:pvpOk,skillPts:skillPts,skRank:skRank,genQuests:genQuests,SMELT:SMELT,PVP:PVP,profNeed:profNeed,MAXLV:150,lvF:lvF,effT:effT,ARMOR:ARMOR,ZT:ZT,WT:WT,WLV:WLV};
 if(typeof module!=='undefined')module.exports=root.YD;
 })(typeof window!=='undefined'?window:globalThis);

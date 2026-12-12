@@ -1,5 +1,5 @@
 /* Yaxest Diyarı 3D · balık tutma sahnesi. Kurallar extra2.js'te (YX3.F); burası karakterin eline olta verir, misinayı, şamandırayı ve balığı dünyada oynatır. */
-import { T } from './dunya.js?v=20261212d';
+import { T } from './dunya.js?v=20261212e';
 const ESYA = /Sword|Shield|Axe|Mug|Book|book|Wand|Staff|Knife|Crossbow|Throwable|Blade|Arrow|Quiver/, SU = -.28;
 const RENK = { hamsi: '#8fa8c8', sazan: '#b98f4a', alabalik: '#e38a68', levrek: '#7f9bb0', cipura: '#d2c9ae', yayin: '#4d5e4c', mersin: '#5c6d92', altin: '#ffc52e', hayalet: '#cfe8ff', yilan: '#ffe04a', yaxest: '#ff7eb9', leviathan: '#3a8f7c', ahtapot: '#b56aff' };
 const L = c => new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .12 }), top = new T.SphereGeometry(1, 14, 10), koni = new T.ConeGeometry(1, 1, 8), kutu = new T.BoxGeometry(1, 1, 1);

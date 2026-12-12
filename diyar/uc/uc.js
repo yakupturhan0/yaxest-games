@@ -1,7 +1,7 @@
 /* Yaxest Diyarı 3D (Y3D) · ana dosya. Oyun kuralları game.js'te kalır; bu dosya yalnızca gösterir, kamera ve fareyi yönetir.
    Kapatmak: menüdeki "3B görünüm" düğmesi ya da localStorage yd-3d=0. WebGL yoksa eski 2B görünüm kendiliğinden sürer. */
-import { T, SAAT, Arazi, Bitki, araziMalzeme, suYap, kasaba, oyuncuEvi, bosArsa, portalYap, sandik, han, tabela, orkKamp, antikKapi, halka, oda, sutun, senlik, HV, mal, doku, yer, zemin, zona, kis, mix, sm, H, iskele } from './dunya.js?v=20261212d';
-import { Kisi, Yaratik, SINIF, yukle, evcil, binek, govde } from './varlik.js?v=20261212m';
+import { T, SAAT, Arazi, Bitki, araziMalzeme, suYap, kasaba, oyuncuEvi, bosArsa, portalYap, sandik, han, tabela, orkKamp, antikKapi, halka, oda, sutun, senlik, HV, mal, doku, yer, zemin, zona, kis, mix, sm, H, iskele } from './dunya.js?v=20261212e';
+import { Kisi, Yaratik, SINIF, yukle, evcil, binek, govde } from './varlik.js?v=20261212n';
 
 import { balikKur } from './balik.js?v=20261212w';
 const TS = 48, $ = id => document.getElementById(id), D = () => window.__yd, TEL = matchMedia('(pointer:coarse)').matches;
@@ -37,7 +37,7 @@ function parca(x, y, z, hex, n0, hiz = 3, boy = .12, omur = .6, yuk = 2) { const
 function parcaTik(dt) { const P = pg.attributes.position.array, C = pg.attributes.color.array, B = pg.attributes.b.array; for (let i = 0; i < PN; i++) { const p = pp[i]; if (p.o > 0) { p.o -= dt; p.vy -= 6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const k = Math.max(0, p.o / p.l); P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; C[i * 3] = p.r * k; C[i * 3 + 1] = p.g * k; C[i * 3 + 2] = p.c * k; B[i] = p.b * (.4 + k * .6); } else B[i] = 0; } for (const k in pg.attributes) pg.attributes[k].needsUpdate = true; }
 
 /* ---------- koordinat ---------- */
-let zind = false, OX = 160, OZ = 160; const vv = new T.Vector3();
+let zind = false, OX = (window.YD && YD.CX) || 200, OZ = (window.YD && YD.CY) || 200; const vv = new T.Vector3();
 const X = px => px / TS - OX, Z = py => py / TS - OZ, YK = (x, z) => zind ? 0 : zemin(x, z);
 function proj(px, py, h) { const x = X(px), z = Z(py); vv.set(x, YK(x, z) + h, z).project(kam); if (vv.z > 1 || Math.abs(vv.x) > 1.25 || Math.abs(vv.y) > 1.4) return null; return { x: (vv.x + 1) / 2 * innerWidth, y: (1 - vv.y) / 2 * innerHeight, d: kam.position.distanceTo(tmp.set(x, 0, z)) }; }
 const tmp2 = new T.Vector2(), tmp = new T.Vector3(), ray = new T.Raycaster();
@@ -225,7 +225,7 @@ API.render = function (t, dpr) {
   const fl = AY('fpsL', 0), simdi = performance.now(); if (fl && simdi - son < 1000 / fl - 3) return true; const dt = Math.min(.05, (simdi - son) / 1000 || .016); son = simdi; kare++; SAAT.value += dt;
   if (innerWidth !== WW || innerHeight !== HH) { WW = innerWidth; HH = innerHeight; R.setPixelRatio(PR); R.setSize(WW, HH, false); kom && (kom.setPixelRatio(PR), kom.setSize(WW, HH), bloom.setSize(WW * PR / 2, HH * PR / 2)); kam.aspect = WW / HH; kam.fov = WW < HH ? 52 : 42; kam.updateProjectionMatrix(); }
   { const gec = simdi - mb; mb = simdi; if (gec < 250 && !document.hidden && !G.paused && !API.sabit && kal < 3) { fpsT += gec; fpsN++; } if (fpsT > 1500 && kare > 120) { const ort = fpsT / fpsN, hd = fl ? 1250 / fl : TEL ? 23 : 19.5; fpsT = fpsN = 0; const otuz = Math.abs(ort - 33.4) < .8 && Math.abs(ort - ortS) < .6; ortS = ort; if (ort <= hd || otuz) yavas = 0; else if (++yavas >= 2 && kdm < 5) { yavas = 0; kademe(++kdm); try { localStorage.setItem('yd-3dk', kdm); } catch (e) { } } } }
-  const zn = G.mode === 'dungeon'; if (zn !== zind || OX === 160 && zn) { zind = zn; if (zn && API.binek) { API.binek = false; if (bb) bb.classList.remove('on'); } OX = zn ? 15 : 160; OZ = zn ? 9 : 160; dunyaG.visible = !zn; zinG.visible = zn; kam.userData.x = null; for (const [, a] of can) a.y.sil(); can.clear(); gan.forEach(q => q.g.removeFromParent()); gan.length = 0; API.hedef = API.oto = null; }
+  const zn = G.mode === 'dungeon'; if (zn !== zind || OX === D().Y.CX && zn) { zind = zn; if (zn && API.binek) { API.binek = false; if (bb) bb.classList.remove('on'); } OX = zn ? 15 : D().Y.CX; OZ = zn ? 9 : D().Y.CY; dunyaG.visible = !zn; zinG.visible = zn; kam.userData.x = null; for (const [, a] of can) a.y.sil(); can.clear(); gan.forEach(q => q.g.removeFromParent()); gan.length = 0; API.hedef = API.oto = null; }
   her.x = X(G.px); her.z = Z(G.py); her.y = mix(her.y, YK(her.x, her.z), kam.userData.x == null ? 1 : Math.min(1, dt * 14));
   if (!zn) { arazi.guncelle(her.x, her.z, !arazi.p.size); bitki.guncelle(her.x, her.z, G, kam); const im = G.houses.map(o => (o.hid ? 1 : 0)).join('') + G.npcs.length; if (im !== kasImza) { kasImza = im; kasG && (kasG.removeFromParent(), kasG.traverse(m => m.geometry && m.geometry.dispose())); kasG = kasaba(dunyaG, G); dondur(kasG); } kasG.visible = Math.hypot(her.x, her.z) < 85; } else zindan(G, t);
   isikAyar(dt, G);

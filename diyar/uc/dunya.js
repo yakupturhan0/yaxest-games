@@ -20,7 +20,7 @@ async function katDoku() {
 
 /* ---------- yükseklik ---------- */
 const SU = -.3;
-function golet(x, z) { const px = (x - .5) / 6.2, pz = (z - 23.5) / 4.4; return Math.sqrt(px * px + pz * pz); }
+function golet(x, z) { const px = (x - .5) / 6.2, pz = (z - 23.5 - (Y().PD || 0)) / 4.4; return Math.sqrt(px * px + pz * pz); }
 export const iskele = (x, z) => Y().pier(Math.floor(x) + Y().CX, Math.floor(z) + Y().CY);
 const kenarU = (x, z) => { const y = Y(); return Math.min(x + y.CX, z + y.CY, y.MW - x - y.CX, y.MH - z - y.CY); };
 export function yer(x, z) {
@@ -215,7 +215,7 @@ const YZ = {}; function yaziDoku(t, hex) {
 /* iki yüzünden de okunan levha; yx: yere göre konum, e: öne eğim */
 export function levha(G, t, x, y, z, w = 2.4, don = 0, e = .16, hex = '#c8962f') { const h = w * .229, g = new T.Group(); g.position.set(x, y, z); g.rotation.set(e, don, 0, 'YXZ'); const k = new T.Mesh(new T.BoxGeometry(w + .08, h + .08, .07), new T.MeshLambertMaterial({ color: 0x3a2210 })); k.castShadow = true; const m = new T.MeshLambertMaterial({ map: yaziDoku(t, hex), emissive: 0xffffff, emissiveMap: yaziDoku(t, hex), emissiveIntensity: .22 }), p = new T.PlaneGeometry(w, h), o = new T.Mesh(p, m), a = new T.Mesh(p, m); o.position.z = .04; a.position.z = -.04; a.rotation.y = Math.PI; g.add(k, o, a); G.add(g); return g; }
 export function kasaba(sahne, G) {
-  const Z = new Yigin(), R = 17.4, GW = 1.9, g = 1.25;
+  const Z = new Yigin(), R = Y().KR || 17.4, GW = 1.9, g = 1.25, KS = Y().KS || 1;
   /* surlar */
   const n = 92; for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R; if (Math.abs(x) < GW + .5 && Math.abs(z) > 3 || Math.abs(z) < GW + .5 && Math.abs(x) > 3) continue; const L = 2 * Math.PI * R / n + .06; Z.yer(x, -.1, z, -a + Math.PI / 2); Z.ekle('tugla', kutu(L, 2.5, .8, .42), [0, g, 0]); Z.ekle('kaya', kutu(L, .4, 1.02, .5), [0, .2, 0]); Z.ekle('kaya', kutu(L, .16, .98, .5), [0, 2.55, 0], [0, 0, 0], '#e6e0d4'); Z.ekle('tugla', kutu(L * .5, .5, .24, .5), [0, 2.85, -.36]); Z.ekle('tugla', kutu(L * .5, .28, .2, .5), [0, 2.74, .38]); }
   const kule = (x, z, b, yuz) => { const r = b ? 1.15 : .95, h = b ? 4.6 : 3.9; Z.yer(x, -.1, z, yuz || 0); const gv = (ad, g, p, c) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 3, u.getY(i) * 2); Z.ekle(ad, g, p, [0, 0, 0], c); }; gv('tugla', new T.CylinderGeometry(r * .92, r * 1.1, h, 14), [0, h / 2, 0]); gv('kaya', new T.CylinderGeometry(r * 1.22, r * 1.05, .5, 14), [0, h, 0]); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; Z.ekle('tugla', kutu(.38, .5, .22, .6), [Math.cos(a) * r * 1.1, h + .45, Math.sin(a) * r * 1.1], [0, -a + 1.57, 0]); } gv('kiremit', new T.ConeGeometry(r * 1.3, 1.9, 14), [0, h + 1.75, 0], '#8fa6d8'); Z.ekle('tahta', kutu(.06, 1.2, .06), [0, h + 3.1, 0]); Z.ekle('duz', new T.BoxGeometry(.7, .4, .03), [.38, h + 3.4, 0], [0, 0, 0], '#e8b93c'); Z.ekle('pencere', new T.BoxGeometry(.2, .6, .1), [0, h * .6, r + .02]); Z.ekle('pencere', new T.BoxGeometry(.2, .6, .1), [0, h * .6, -r - .02]); };
@@ -223,7 +223,7 @@ export function kasaba(sahne, G) {
     Z.yer(dx * R, 0, dz * R, dx ? Math.PI / 2 : 0); Z.ekle('tugla', kutu(4.4, .9, 1, .45), [0, 3.5, 0]); Z.ekle('kaya', kutu(4.6, .18, 1.2, .5), [0, 3.02, 0]); for (let k = -2; k <= 2; k++) Z.ekle('tugla', kutu(.45, .5, .26, .6), [k * .85, 4.2, .4]), Z.ekle('tugla', kutu(.45, .5, .26, .6), [k * .85, 4.2, -.4]); for (const f of [-1, 1]) { Z.ekle('duz', new T.BoxGeometry(1.1, 1.5, .05), [0, 2.9, f * .56], [0, 0, 0], '#8d2430'); Z.ekle('duz', new T.BoxGeometry(.75, 1.1, .055), [0, 2.95, f * .57], [0, 0, 0], '#b8323c'); Z.ekle('duz', new T.OctahedronGeometry(.26, 0), [0, 2.95, f * .6], [0, 0, 0], '#f1c24a', [1, 1.3, .3]); } }
   /* meydan: taş halka + heykel kaidesi */
   Z.yer(0, 0, 0); const hal = new T.RingGeometry(3.1, 3.5, 48); Z.ekle('kaya', hal, [0, .025, 0], [-Math.PI / 2, 0, 0], '#e0d8c8');
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39; fener(Z, Math.cos(a) * 6.4, Math.sin(a) * 6.4); fener(Z, Math.cos(a) * 14.6, Math.sin(a) * 14.6); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39; fener(Z, Math.cos(a) * 6.4, Math.sin(a) * 6.4); fener(Z, Math.cos(a) * 14.6 * KS, Math.sin(a) * 14.6 * KS); }
   for (const o of G.houses) { if (o.hid) continue; const x = o.x / 48 - Y().CX, z = o.y / 48 - Y().CY; Z.yer(x, 0, z, Math.atan2(-x, -z)); ev(Z, o); }
   /* istasyonlar */
   const P = {}; G.npcs.forEach(o => P[o.id] = [o.x / 48 - Y().CX, o.y / 48 - Y().CY]);
@@ -241,12 +241,12 @@ export function kasaba(sahne, G) {
   /* maden ağzı */
   Z.yer(G.pit.x / 48 - Y().CX, 0, G.pit.y / 48 - Y().CY - .9); for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; Z.ekle('kaya', bozuk(new T.IcosahedronGeometry(.85, 1), .7, i), [Math.cos(a) * 1.7, .3 + Math.sin(a) * 1.35, -.5 - (i % 2) * .3]); } Z.ekle('duz', new T.PlaneGeometry(2, 1.9), [0, .95, .1], [0, 0, 0], '#0b0908'); for (const x of [-.85, .85]) Z.ekle('tahta', kutu(.2, 1.9, .24, .6), [x, .95, .22], [0, 0, 0], TA); Z.ekle('tahta', kutu(2.1, .22, .28, .6), [0, 1.9, .22], [0, 0, 0], TA);
   /* iskele */
-  for (let ty = 16; ty <= 23; ty++) for (let tx = -4; tx <= 4; tx++) if (iskele(tx + .5, ty + .5) && yer(tx + .5, ty + .5) < .1) { Z.yer(tx + .5, 0, ty + .5); Z.ekle('tahta', kutu(1, .1, 1, .8), [0, .06, 0], [0, 0, 0], '#e0bb8a'); if ((tx + ty) % 2 === 0) for (const s of [-.45, .45]) Z.ekle('tahta', new T.CylinderGeometry(.07, .07, 1.5, 6), [s, -.4, 0]); }
+  for (let ty = 16; ty <= 23 + (Y().PD || 0); ty++) for (let tx = -4; tx <= 4; tx++) if (iskele(tx + .5, ty + .5) && yer(tx + .5, ty + .5) < .1) { Z.yer(tx + .5, 0, ty + .5); Z.ekle('tahta', kutu(1, .1, 1, .8), [0, .06, 0], [0, 0, 0], '#e0bb8a'); if ((tx + ty) % 2 === 0) for (const s of [-.45, .45]) Z.ekle('tahta', new T.CylinderGeometry(.07, .07, 1.5, 6), [s, -.4, 0]); }
   const KG = Z.bitir(sahne), direk = [], lv = (id, t, dx, y, dz, w, hex) => { const p = P[id]; if (p) levha(KG, t, p[0] + dx, y, p[1] + dz, w, 0, .16, hex); };
   lv('guild', 'MACERACI LONCASI', 0, 2.62, .42, 3.7, '#c89bff'); lv('realty', 'EMLAK OFİSİ', 0, 2.05, .02, 2.3, '#7fc4e8');
   lv('smith', 'DEMİRCİ', -.2, 2.28, .12, 2.3, '#e2743a'); lv('trader', 'TİCARETHANE', .2, 2.28, .12, 2.5, '#59c9c0'); lv('second', 'İKİNCİ EL PAZARI', .3, 2.28, .08, 2.6, '#b98aff'); lv('tailor', 'TERZİ', -.1, 2.28, .02, 1.9, '#ff8cc6'); lv('shop', 'TİCARETHANE', 0, 2.28, -.2, 2.3, '#ffd23f');
   lv('rune', 'RÜN USTASI', 0, 2.75, -1.1, 2.3, '#a58bff'); lv('smelt', 'ERİTME OCAĞI', 0, 3.25, .1, 2.4, '#ff8a3a'); lv('trade', 'KERVAN TAKASI', 1.4, 2.15, .5, 2.3, '#ffb35a');
-  levha(KG, 'MADEN OCAĞI', G.pit.x / 48 - Y().CX, 2.5, G.pit.y / 48 - Y().CY - .5, 2.4, 0, .16, '#c9c2b4'); levha(KG, 'BALIKÇI İSKELESİ', -2.1, 1.55, 18.9, 2.3, 0, .16, '#7be0ff');
+  levha(KG, 'MADEN OCAĞI', G.pit.x / 48 - Y().CX, 2.5, G.pit.y / 48 - Y().CY - .5, 2.4, 0, .16, '#c9c2b4'); levha(KG, 'BALIKÇI İSKELESİ', -2.1, 1.55, 18.9 + (Y().PD || 0), 2.3, 0, .16, '#7be0ff');
   for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2, dx = Math.round(Math.sin(b)), dz = Math.round(-Math.cos(b)); levha(KG, ['KUZEY KAPISI', 'DOĞU KAPISI', 'GÜNEY KAPISI', 'BATI KAPISI'][i], dx * R - dx * .56, 3.62, dz * R - dz * .56, 2.5, Math.atan2(-dx, -dz), .1); levha(KG, 'YAXEST DİYARI', dx * R + dx * .56, 3.62, dz * R + dz * .56, 2.5, Math.atan2(dx, dz), .1); }
   return KG;
 }

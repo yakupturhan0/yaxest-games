@@ -15,7 +15,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function day(){return Math.floor(Date.now()/864e5)}
 function hm(){return P&&P.hm}
 function L(){var h=hm();return h?LV[h.lv]:null}
-function plotPos(pl){if(pos[pl.id])return pos[pl.id];var r=pl.a*Math.PI/180,R=14.4*Y.TS;return pos[pl.id]={x:Y.CX*Y.TS+Math.cos(r)*R,y:Y.CY*Y.TS+Math.sin(r)*R*.96}}
+function plotPos(pl){if(pos[pl.id])return pos[pl.id];var r=pl.a*Math.PI/180,R=14.4*(Y.KS||1)*Y.TS;return pos[pl.id]={x:Y.CX*Y.TS+Math.cos(r)*R,y:Y.CY*Y.TS+Math.sin(r)*R*.96}}
 function price(i,d){return Math.round(PL[i].p*(.85+.4*Y.hash(d==null?day():d,i+1,5)))}
 function plotOf(id){for(var i=0;i<PL.length;i++)if(PL[i].id===id)return PL[i]}
 function used(h){var n=0;for(var k in h.dp)n+=h.dp[k];return n}
