@@ -2,6 +2,11 @@
 import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212d';
 const V = '?v=20261211u', mYol = new URL('./model/', import.meta.url).href, GL = new T.GLTFLoader(), MOD = {}, KLIP = {};
 const TL = new T.TextureLoader();
+const SLH = { sword_2handed: null, sword_1handed: null, shield_badge: null, staff: null, wand: null, spellbook_open: null, dagger: null, crossbow_2handed: null };
+/* kadın bedeninde sınıf silahları: [model, el] (r sağ, l sol) */
+export const KSILAH = { savasci: [['sword_2handed', 'r']], tank: [['sword_1handed', 'r'], ['shield_badge', 'l']], buyucu: [['staff', 'r']], sifaci: [['wand', 'r'], ['spellbook_open', 'l']], suikastci: [['dagger', 'r'], ['dagger', 'l']], okcu: [['crossbow_2handed', 'r']] };
+/* görünüm kadınsa kadın bedeni kullanılır (tüm sınıflar), değilse sınıfın modeli */
+export function govde(cls, gor) { try { const g = typeof gor === 'string' ? (window.YIRK && YIRK.oku(gor)) : gor; if (g && g.cins === 'k' && MOD.Kadin) return 'Kadin'; } catch (e) {} return null; }
 async function modelYukle(ad) {
   const g = await GL.loadAsync(mYol + ad + '.glb' + V), dk = TL.load(mYol + ad + '.png' + V); dk.flipY = false; dk.colorSpace = T.SRGBColorSpace;
   const sk = [], sahne = g.scene; sahne.updateMatrixWorld(true); sahne.traverse(o => { if (o.isSkinnedMesh) sk.push(o); });
@@ -12,12 +17,13 @@ async function modelYukle(ad) {
 }
 export async function yukle(ilerle) {
   const a = await GL.loadAsync(mYol + 'anim.glb' + V); for (const c of a.animations) KLIP[c.name] = c;
-  const L = ['Knight', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded', 'Skeleton_Warrior', 'Skeleton_Mage', 'Skeleton_Minion']; let n = 0; await Promise.all(L.map(x => modelYukle(x).then(() => ilerle && ilerle(++n / L.length))));
+  const L = ['Knight', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded', 'Skeleton_Warrior', 'Skeleton_Mage', 'Skeleton_Minion', 'Kadin']; let n = 0; await Promise.all(L.map(x => modelYukle(x).then(() => ilerle && ilerle(++n / L.length))));
+  /* kadın bedeni için ayrı silah modelleri (KayKit Adventurers 2.0, CC0) */ await Promise.all(Object.keys(SLH).map(k => GL.loadAsync(mYol + 'silah/' + k + '.gltf' + V).then(g => { SLH[k] = g.scene; }).catch(() => {})));
 }
 /* model malzemesi: kıyafet tonu (ton 0-1), beyaz vuruş parlaması, kenar ışığı */
 function kMal(dk, ton, gri, hex) {
-  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) }, uTen: { value: new T.Color(1, 1, 1) }, uTenA: { value: 0 }, uKiy: { value: new T.Vector4(-1, 1, 1, 0) } }; m.userData.U = U;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;uniform vec3 uTen;uniform float uTenA;uniform vec4 uKiy;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat tn0=0.;{vec3 h0=hsv(diffuseColor.rgb);float tn=step(.015,h0.x)*step(h0.x,.13)*smoothstep(.14,.24,h0.y)*(1.-step(.78,h0.y))*smoothstep(.5,.66,h0.z);if(uTenA>0.)tn0=tn*uTenA;diffuseColor.rgb=mix(diffuseColor.rgb,uTen*clamp(h0.z/.84,.55,1.15),tn);if(uKiy.w>0.){float k=smoothstep(.12,.3,h0.y)*(1.-tn);vec3 n=vec3(uKiy.x<0.?h0.x:uKiy.x,clamp(h0.y*uKiy.y,0.,1.),clamp(h0.z*uKiy.z,0.,1.));vec3 g=diffuseColor.rgb*uKiy.z;diffuseColor.rgb=mix(mix(diffuseColor.rgb,g,1.-tn),rgb(n),k);}}\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten)*(1.-tn0);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
+  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) }, uSac: { value: new T.Color(1, 1, 1) }, uSacA: { value: 0 }, uTen: { value: new T.Color(1, 1, 1) }, uTenA: { value: 0 }, uKiy: { value: new T.Vector4(-1, 1, 1, 0) } }; m.userData.U = U;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;uniform vec3 uTen;uniform float uTenA;uniform vec4 uKiy;uniform vec3 uSac;uniform float uSacA;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat tn0=0.;float sc0=0.;\n#ifdef USE_MAP\nif(uSacA>0.){vec2 cu=floor(vMapUv*vec2(8.,4.));sc0=(cu.x==1.&&cu.y==0.)?1.:0.;}\n#endif\nif(sc0>0.){float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=uSac*clamp(l/.42,.5,1.35);}else{vec3 h0=hsv(diffuseColor.rgb);float tn=step(.015,h0.x)*step(h0.x,.13)*smoothstep(.14,.24,h0.y)*(1.-step(.78,h0.y))*smoothstep(.5,.66,h0.z);if(uTenA>0.)tn0=tn*uTenA;diffuseColor.rgb=mix(diffuseColor.rgb,uTen*clamp(h0.z/.84,.55,1.15),tn);if(uKiy.w>0.){float k=smoothstep(.12,.3,h0.y)*(1.-tn);vec3 n=vec3(uKiy.x<0.?h0.x:uKiy.x,clamp(h0.y*uKiy.y,0.,1.),clamp(h0.z*uKiy.z,0.,1.));vec3 g=diffuseColor.rgb*uKiy.z;diffuseColor.rgb=mix(mix(diffuseColor.rgb,g,1.-tn),rgb(n),k);}}\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten)*(1.-tn0)*(1.-sc0);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
 }
 /* ======== oyuncu görünümü (ırk, cinsiyet, ten, saç, sakal, kıyafet seti, ırka özel ekler) ========
    Veri: diyar/irk.js (window.YIRK). Ekler basit geometriden yapılır ve kemiklere bağlanır; animasyonla birlikte oynar. */
@@ -49,7 +55,11 @@ function gorunusUygula(k, g0, o) {
   /* şapka/miğfer ve pelerin tercihi */
   k.ic.traverse(x => { if (!x.isMesh) return; const n = x.name || ''; if (/Helmet|Hat|Hood/.test(n) && !x.isSkinnedMesh) x.visible = !!g.kask; if (/Cape/.test(n)) x.visible = !!g.pel; });
   if (!kafa) return; const ten = I.ten[g.ten], sac = Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
-  if (!g.kask && g.irk !== 'kurt') sacYap(k, kafa, g, sac);
+  if (k.kadin) { /* kadın bedeninin kendi uzun saçı: rengi gölgelendiricide; topuz/at kuyruğu/örgü üstüne eklenir */ k.U.uSac.value.set(sac); k.U.uSacA.value = 1; const R2 = KF.r, Y2 = KF.y;
+    if (g.sac === 5) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);
+    if (g.sac === 4) { parca(k, kafa, new T.SphereGeometry(.1, 8, 6), sac, [0, Y2 + R2 * .3, -R2 * 1.05]); parca(k, kafa, new T.CapsuleGeometry(.08, .5, 4, 8), sac, [0, Y2 - R2 * .35, -R2 * 1.15], [.25, 0, 0]); }
+    if (g.sac === 6) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.065, .55, 4, 8), sac, [sx * R2 * .8, Y2 - R2 * .8, -R2 * .2], [.1, 0, sx * .12]);
+  } else if (!g.kask && g.irk !== 'kurt') sacYap(k, kafa, g, sac);
   if (g.irk === 'kurt') for (let i = 0; i < 6; i++) { const a = -1 + i * .4; parca(k, kafa, new T.ConeGeometry(.09, .26, 5), ['#9a9590', '#f0ece4', '#2a2624'][g.ek] || sac, [Math.sin(a) * R * .55, KY + R * .82, -R * .25 - Math.cos(a) * .1], [-.7, 0, -Math.sin(a) * .5]); } /* kurt adam: kep yerine yele tutamları */
   /* parlayan gözler (iblis, vampir, kurt adam) */
   if (I.parla) for (const sx of [-1, 1]) parca(k, kafa, new T.SphereGeometry(.045, 8, 6), goz, [sx * .165, KY - .215, R * .99], null, null, 1);
@@ -84,12 +94,14 @@ export const SINIF = {
 const ESYA = /Sword|Shield|Axe|Mug|Book|book|Wand|Staff|Knife|Crossbow|Throwable|Blade|Arrow|Quiver/;
 export class Kisi {
   constructor(tur, o = {}) {
-    const mo = MOD[tur] || MOD.Knight; this.g = new T.Group(); this.ic = T.iskeletKopya(mo.s); this.g.add(this.ic); this.boy = (o.boy || 1.55); const O = this.boy / 2.25; this.ic.scale.setScalar(O);
+    const mo = MOD[tur] || MOD.Knight; this.kadin = tur === 'Kadin'; this.g = new T.Group(); this.ic = T.iskeletKopya(mo.s); this.g.add(this.ic); this.boy = (o.boy || 1.55); const O = this.boy / 2.25; this.ic.scale.setScalar(O);
     this.m = kMal(mo.dk, o.ton, 0, o.hex); this.U = this.m.userData.U; const el = o.el || [];
     this.ic.traverse(x => { if (x.isMesh) { const bn = x.name || ''; const e = ESYA.test(bn); let gor = e ? el.includes(bn) : true; if (o.sapkasiz && /Helmet|Hat/.test(bn)) gor = false; if (o.pelerinsiz && /Cape/.test(bn)) gor = false; x.visible = gor; x.castShadow = gor; x.frustumCulled = !x.isSkinnedMesh; x.material = this.m; if (e && gor) this.silah = this.silah || x; } });
     { const at = []; this.ic.traverse(x => { if (x.isMesh && !x.visible && !x.isSkinnedMesh) at.push(x); }); for (const x of at) x.removeFromParent(); } /* görünmeyen eşyalar hesaplanmasın */
     /* iri çizgi film kafası yerine daha yetişkin, savaşçı oranları */
     this.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') { b.scale.setScalar(o.kafa || .74); this.kafa = b; } if (/^upperleg/.test(b.name)) b.scale.set(1.0, 1.22, 1.0); if (b.name === 'hips') { b.position.y *= 1.17; this.kalca = b; } if (b.name === 'chest') b.scale.setScalar(1.06); });
+    /* kadın bedeni: sınıfın silahları el yuvalarına (handslot) takılır */
+    if (this.kadin) { const sl = KSILAH[o.sinif] || KSILAH.savasci, yuva = {}; this.ic.traverse(b => { if (b.isBone && /^handslot\.?[lr]$/i.test(b.name)) yuva[b.name.slice(-1).toLowerCase()] = b; /* yükleyici noktayı siler: handslotr */ }); for (const [ad, el] of sl) { const t = SLH[ad], b = yuva[el]; if (!t || !b) continue; const c = t.clone(true); c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); b.add(c); if (!this.silah) this.silah = c; this.silahN = (this.silahN || 0) + 1; } this.yuvaN = Object.keys(yuva).join(','); }
     if (o.gor) gorunusUygula(this, o.gor, o);
     this.mx = new T.AnimationMixer(this.ic); this.ak = {}; this.su = null; this.bas = -1; this.v = o.v || ['1H_Melee_Attack_Chop']; this.dur = o.dur || 'Idle'; this.kos = o.kos || 'Running_A'; this.vi = 0; this.tek = 0; this.oynat(this.dur, 0);
     this.mx.setTime(Math.random() * 2);
