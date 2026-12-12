@@ -1,7 +1,7 @@
 /* Yaxest Diyarı 3D (Y3D) · ana dosya. Oyun kuralları game.js'te kalır; bu dosya yalnızca gösterir, kamera ve fareyi yönetir.
    Kapatmak: menüdeki "3B görünüm" düğmesi ya da localStorage yd-3d=0. WebGL yoksa eski 2B görünüm kendiliğinden sürer. */
 import { T, SAAT, Arazi, Bitki, araziMalzeme, suYap, kasaba, oyuncuEvi, bosArsa, portalYap, sandik, han, tabela, orkKamp, antikKapi, halka, oda, sutun, senlik, HV, mal, doku, yer, zemin, zona, kis, mix, sm, H, iskele } from './dunya.js?v=20261212e';
-import { Kisi, Yaratik, SINIF, yukle, evcil, binek, govde } from './varlik.js?v=20261212n';
+import { Kisi, Yaratik, SINIF, yukle, evcil, binek, govde } from './varlik.js?v=20261212q';
 
 import { balikKur } from './balik.js?v=20261212w';
 const TS = 48, $ = id => document.getElementById(id), D = () => window.__yd, TEL = matchMedia('(pointer:coarse)').matches;

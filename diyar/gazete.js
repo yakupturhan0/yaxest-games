@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=34;
+var SAYI=35;
 var HABER=[
+ {d:'13 Aralık',k:'Kasaba',h:'Terzi kanatları yeniden dikti',s:'Melek kanatları artık tüy tüy, sırtın ardında açılıyor; pelerinle de takılabiliyor. Göz rengini seçen maceracılar aynada gerçekten o rengi görüyor. Maske yüzü sarıyor, göz bandının kayışı da inceldi.'},
  {d:'12 Aralık',k:'Manşet',h:'Kasaba surları genişledi, Diyar büyüdü',s:'Taş ustaları surları geri çekti: kasaba artık iki halka evle çevrili, konut mahallesi ve meydan daha ferah, Balıkçı Göleti de güney kapısının hemen dışında. Haritanın kenarları da uzadı; uzak diyarlara yürümek daha uzun sürüyor. Canavarlar seyreldi ve bir kamp boşaldığında yeniden dolması artık daha uzun sürüyor.'},
  {d:'12 Aralık',k:'Manşet',h:'Terzinin kostümleri yeni bedenlere oturdu',s:'Maceracılar artık kendi saçlarıyla dolaşıyor; miğferini çıkaran şövalyenin saçı rüzgârda, büyücünün şapkası istenirse çantada. Terzinin dolabındaki taçlar, haleler, melek ve şeytan kanatları, cadı şapkaları, atkılar ve kolyeler de yeni bedenlere tam oturuyor; görünüm ekranının Kostüm bölümünden giyilip altınla satın alınabiliyor.'},
  {d:'12 Aralık',k:'Manşet',h:'Kadın kahramanlar kendi bedenleriyle',s:'Terzi yeni kalıplar getirdi: kadın maceracılar artık kendi bedenleri, uzun saçları ve her renge boyanabilen örgüleriyle yollarda. Kılıç, kalkan, asa, değnek, hançer ya da arbalet; hangi sınıfı seçerlerse silahı ellerinde. Topuz, at kuyruğu ve örgü saç seçenekleri de cabası.'},
