@@ -35,7 +35,7 @@ var EF={konfeti:1,yildiz:1,fisek:1,kalp:1,kivilcim:1};
 var C={
 kafe:['Çaycı|Barista|Kahve Ustası|Zincir Patronu|Kahve İmparatoru','Sabah Kahvesi:pastel|Espresso Gecesi:gece|Karamel:altin|Nane Ferahlığı:buz','Köpük Yağmuru:konfeti|Kahve Çekirdeği:kivilcim'],
 maden:['Kürekçi|Kazmacı|Damar Avcısı|Maden Ağası|Yeraltı Kralı','Kömür Tozu:noir|Altın Damar:altin|Zümrüt Ocağı:orman|Magma Galerisi:lav','Elmas Parıltısı:yildiz|Kıvılcım Saçağı:kivilcim'],
-studyo:['Stajyer|Geliştirici|Yapımcı|Stüdyo Şefi|Oyun Devi','Piksel Garaj:retro|Neon Ofis:neon|Gece Mesaisi:gece|Terminal:terminal','Lansman Fişeği:fisek|Beğeni Yağmuru:kalp'],
+studyo:['Sokak Sesi|Yeraltı Yıldızı|Sahne Kurdu|Liste Başı|Rap Efsanesi','Eski Kaset:retro|Neon Kulüp:neon|Gece Turu:gece|Altın Plak:altin','Konfeti Patlaması:fisek|Alkış Yağmuru:kalp'],
 koloni:['Kaşif|Kolonici|Valilik|Terraform Ustası|Yıldız Mimarı','Mars Tozu:lav|Buzul Ay:buz|Nebula:mor|Derin Uzay:gece','Roket Fişeği:fisek|Yıldız Tozu:yildiz'],
 sehir:['Esnaf|Muhtar|Belediye Başkanı|Metropol Mimarı|Şehir Efsanesi','Gün Batımı:gunbatimi|Neon Cadde:neon|Park Şehri:orman|Gece Şehri:gece','Şehir Şenliği:fisek|Konfeti Geçidi:konfeti'],
 tavla:['Zarcı|Kapı Kapan|Mars Ustası|Tavla Kurdu|Kahvehane Efsanesi','Ceviz Masa:altin|Yeşil Çuha:orman|Gece Kahvesi:gece|Fildişi:pastel','Çifte Zar:yildiz|Mars Kutlaması:konfeti'],

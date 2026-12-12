@@ -17,12 +17,7 @@ G={
  bg='''function(x,W,H,t,e){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3b2a22');g.addColorStop(1,'#140d0a');x.fillStyle=g;x.fillRect(0,0,W,H);
  for(var i=0;i<40;i++){var a=(i*97)%W,b=(i*53)%H;x.fillStyle=i%7?'rgba(255,255,255,.05)':'rgba(120,220,255,'+(.3+.3*Math.sin(t*2+i))+')';x.fillRect(a,b,i%7?3:4,i%7?3:4)}
  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,H*.9,W,H*.1)}'''),
-'studyo':dict(title='Yaxest Stüdyo',cur='$',gold='🎮',tap='Kod yaz',desc='Garajda bir oyun yap, e-spor turnuvalarına ve metaverse’e uzan. Kendi oyun imparatorluğunu kur.',color='#6aa8ff',
- u=[('Garaj Ekibi','🛠️'),('Program Yazılımcı','👨‍💻'),('Grafik Sanatçı','🎨'),('Ses Tasarımcı','🎧'),('Test Takımı','🐞'),('Pazarlama','📣'),('Mobil Oyun','📱'),('Konsol Oyunu','🎮'),('E-Spor Turnuvası','🏆'),('Metaverse','🥽')],
- walk=dict(e=['👾','🕹️','💾','⌨️'],y=.9,j=8,dir=1),
- bg='''function(x,W,H,t,e){var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b1050');g.addColorStop(1,'#07203a');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.strokeStyle='rgba(106,168,255,.13)';x.lineWidth=1;for(var i=0;i<W;i+=24){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(var j=0;j<H;j+=24){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
- x.fillStyle='rgba(61,240,255,'+(.15+.1*Math.sin(t*3))+')';x.fillRect(0,H*.9,W,3)}'''),
+# 'studyo' artık Rapper Tycoon: kendi motoru studyo/rap.js içinde, bu üreteçle yazılmaz.
 'koloni':dict(title='Yaxest Koloni',cur='⚡',gold='🌟',tap='Enerji topla',desc='Mars’ta ilk güneş panelinden yıldız gemisi filosuna: uzay kolonini kur ve gezegeni terraform et.',color='#ff7043',
  u=[('Güneş Paneli','☀️'),('Su Çıkarıcı','💧'),('Sera Kubbesi','🌱'),('Madenci Dron','🛸'),('Fabrika','🏭'),('Enerji Santrali','🔋'),('Yörünge İstasyonu','🛰️'),('Işınlanma Kapısı','🌀'),('Terraform Motoru','🪐'),('Yıldız Gemisi Filosu','🚀')],
  walk=dict(e=['👨‍🚀','🤖','🚙','🛸'],y=.9,j=8,dir=1),

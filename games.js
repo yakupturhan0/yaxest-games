@@ -6,7 +6,7 @@ window.YAXEST_GAMES=[
 {id:'moda',n:'Yaxest Moda',i:'👗',c:'#ff5c8a',k:'Giydirme',d:'Karakterini giydir, saçını ve makyajını yap, Moda Şovu\'nda jüriyi etkile. 60+ kıyafet, 10 sahne, fotoğraf ve gardırop.',new:1},
 {id:'kafe',n:'Yaxest Kafe',i:'☕',c:'#ff9f43',k:'Tycoon',d:'Çay ocağından dünya zincirine: kafeni büyüt, çevrimdışıyken de kazan, yeniden doğ.',new:1},
 {id:'maden',n:'Yaxest Maden',i:'⛏️',c:'#8d6e63',k:'Tycoon',d:'Kürekle başla, yeraltı şehrine kadar kaz. Elmaslar seni bekliyor.',new:1},
-{id:'studyo',n:'Yaxest Stüdyo',i:'🎮',c:'#6aa8ff',k:'Tycoon',d:'Garajda oyun yap, e-spor ve metaverse’e uzan. Kendi oyun imparatorluğun.',new:1},
+{id:'studyo',n:'Yaxest Rapper Tycoon',i:'🎤',c:'#ffb400',k:'Tycoon',d:'Sokak köşesinde mikrofonu kap, şarkı kaydet, hayran topla; kulüpten arenaya, stadyuma yüksel.',new:1},
 {id:'koloni',n:'Yaxest Koloni',i:'🚀',c:'#ff7043',k:'Tycoon',d:'Mars’ta güneş panelinden yıldız gemisine: uzay kolonini kur ve terraform et.',new:1},
 {id:'sehir',n:'Yaxest Şehir',i:'🌆',c:'#3ddbb0',k:'Tycoon',d:'Küçük dükkândan uzay limanlı metropole: şehrini kur ve büyüt.',new:1},
 {id:'tavla',n:'Yaxest Tavla',i:'🎲',c:'#c9955b',k:'Masa',d:'Arkadaşınla oda kur, zar at, taşlarını eve topla. Tam kurallı tavla, bot ile de oynanır.',new:1},
