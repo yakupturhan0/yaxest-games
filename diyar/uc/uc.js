@@ -53,6 +53,68 @@ function evler3(G) { let L; try { L = YKN.plots3(); } catch (e) { return; } cons
     if (!a || a.k !== k) { if (a) a.g.removeFromParent(); let h = 0; for (const c of (q.e ? q.e.u : q.id)) h = (h * 31 + c.charCodeAt(0)) | 0; const g = q.e ? oyuncuEvi(q.e.lv, CATI[Math.abs(h) % CATI.length], q.ben) : bosArsa(q.fiyat ? '🪙 ' + q.fiyat : '');
       const x = X(q.p.x), z = Z(q.p.y); g.position.set(x, YK(x, z), z); g.rotation.y = Math.atan2(cx - q.p.x, cy - q.p.y); dunyaG.add(g); dondur(g); evM.set(q.id, { k, g }); }
     if (q.e && Math.hypot(q.p.x - G.px, q.p.y - G.py) < 520) plaka(proj(q.p.x, q.p.y, 3.4 + q.e.lv * .25), (q.ben ? '★ ' : '🏠 ') + q.e.n + (q.e.oi ? ' · evde' : ''), q.ben ? '#ffd479' : '#e8dcff'); } }
+/* ---------- ev içi 3B (konut odası; konut.js mantığı aynı, çizim burada) ----------
+   Oda mantık alanı 560×400 px, 40 px kare. 3B'de 1 kare = .6 birim. Duvar/zemin dokuları YRA2 (odasanat.js) resimlerinden. */
+const EI = { S: null, K: null, dk: '', wk: '', kis: new Map(), dg: null, ray: new T.Raycaster(), ty: new T.Plane(new T.Vector3(0, 1, 0), 0) };
+const OT = 40, OS = .6, evX = px => (px - 280) / OT * OS, evZ = py => (py - 200) / OT * OS;
+function eiKur() {
+  const S = EI.S = new T.Scene(); S.background = new T.Color('#120c18'); EI.K = new T.PerspectiveCamera(33, 1.4, .1, 60); EI.K.position.set(0, 7.4, 8.4); EI.K.lookAt(0, .2, .35);
+  S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 1.6)); const g = new T.DirectionalLight(0xfff0d4, 2.2); g.position.set(3, 6, 5); S.add(g); const l = new T.PointLight(0xffc27a, 6, 9, 1.6); l.position.set(0, 2.4, 1); S.add(l);
+  EI.zemin = new T.Mesh(new T.PlaneGeometry(8.4, 4.8), new T.MeshLambertMaterial({ color: '#fff' })); EI.zemin.rotation.x = -Math.PI / 2; EI.zemin.position.set(0, 0, evZ(240)); S.add(EI.zemin);
+  /* ön: alçak duvar ve ortada kapı (2B odadaki gibi alt kenarda) */ for (const sx of [-1, 1]) { const f = new T.Mesh(new T.BoxGeometry(3.45, .55, .25), new T.MeshLambertMaterial({ color: '#8a5a36' })); f.position.set(sx * 2.475, .27, evZ(400) + .12); S.add(f); } { const kp = new T.Mesh(new T.BoxGeometry(1.5, .04, .5), new T.MeshLambertMaterial({ color: '#5a3a22' })); kp.position.set(0, .02, evZ(400) + .2); S.add(kp); const ds = new T.Mesh(new T.PlaneGeometry(10, 3), new T.MeshBasicMaterial({ color: '#0c0810' })); ds.rotation.x = -Math.PI / 2; ds.position.set(0, -.01, evZ(400) + 1.6); S.add(ds); }
+  EI.duvar = new T.Mesh(new T.PlaneGeometry(8.4, 3), new T.MeshLambertMaterial({ color: '#fff' })); EI.duvar.position.set(0, 1.5, evZ(80)); S.add(EI.duvar);
+  for (const sx of [-1, 1]) { const w = new T.Mesh(new T.PlaneGeometry(4.8, 2.2), new T.MeshLambertMaterial({ color: '#d8c4a8' })); w.rotation.y = -sx * Math.PI / 2; w.position.set(sx * 4.2, 1.1, evZ(240)); S.add(w); (EI.yan = EI.yan || []).push(w); }
+  const sup = new T.Mesh(new T.BoxGeometry(8.5, .18, .12), new T.MeshLambertMaterial({ color: '#7a4a26' })); sup.position.set(0, .09, evZ(80) + .06); S.add(sup);
+  const pen = new T.Mesh(new T.PlaneGeometry(1.6, 1.1), new T.MeshBasicMaterial({ color: '#9fd4ff' })); pen.position.set(evX(258), 1.9, evZ(80) + .02); S.add(pen); EI.pen = pen;
+  const pc = new T.Mesh(new T.BoxGeometry(1.75, 1.25, .08), new T.MeshLambertMaterial({ color: '#7a4a26' })); pc.position.set(evX(258), 1.9, evZ(80) + .01); S.add(pc); pen.position.z += .05;
+}
+const em3 = {}; function m3(hex, b) { const k = hex + (b ? 'b' : ''); return em3[k] || (em3[k] = b ? new T.MeshBasicMaterial({ color: hex }) : new T.MeshLambertMaterial({ color: hex })); }
+function kut(g, w, h, d, hex, x, y, z, b) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), m3(hex, b)); m.position.set(x, y, z); g.add(m); return m; }
+function sil3(g, r, h, hex, x, y, z, n = 12) { const m = new T.Mesh(new T.CylinderGeometry(r, r, h, n), m3(hex)); m.position.set(x, y, z); g.add(m); return m; }
+function top3(g, r, hex, x, y, z, b) { const m = new T.Mesh(new T.SphereGeometry(r, 12, 9), m3(hex, b)); m.position.set(x, y, z); g.add(m); return m; }
+function esya3(g, o) { const w = (o.w || 1) * OS, d = (o.h || 1) * OS, x = evX((o.x + (o.w || 1) / 2) * OT), z = evZ((o.y + (o.h || 1) / 2) * OT), zd = evZ(80) + .08;
+  switch (o.i) {
+    case 'rug': kut(g, w, .02, d, '#a8322e', x, .01, z); kut(g, w * .8, .025, d * .7, '#d8a050', x, .012, z); break;
+    case 'plant': sil3(g, .16, .3, '#9a5a32', x, .15, z); top3(g, .26, '#3f8f4a', x, .52, z); top3(g, .17, '#57b160', x + .1, .66, z + .05); break;
+    case 'lamp': sil3(g, .14, .05, '#4a3524', x, .03, z); sil3(g, .03, 1.2, '#4a3524', x, .6, z, 6); { const c = new T.Mesh(new T.ConeGeometry(.24, .26, 12, 1, true), m3('#f2d49a')); c.position.set(x, 1.25, z); g.add(c); } top3(g, .09, '#ffe2a0', x, 1.16, z, 1); break;
+    case 'fire': kut(g, w, 1.05, .45, '#8a8580', x, .52, zd + .2); kut(g, w * .62, .55, .3, '#2a1a12', x, .32, zd + .3); top3(g, .17, '#ff8a2a', x - .1, .22, zd + .38, 1); top3(g, .14, '#ffd24a', x + .1, .2, zd + .38, 1); kut(g, w + .1, .1, .55, '#6a3a22', x, 1.08, zd + .22); break;
+    case 'piano': kut(g, w, .8, .5, '#1a1416', x, .4, zd + .25); kut(g, w * .9, .06, .18, '#f4f0e8', x, .74, zd + .55); kut(g, w * .9, .5, .06, '#1a1416', x, 1.05, zd + .02); break;
+    case 'aqua': kut(g, w * .9, .4, d * .5, '#5a3a22', x, .2, z); { const a = kut(g, w * .9, .5, d * .5, '#6ac8ff', x, .65, z); a.material = new T.MeshLambertMaterial({ color: '#6ac8ff', transparent: true, opacity: .45 }); } top3(g, .06, '#ff8a2a', x - .1, .62, z, 1); top3(g, .05, '#ffd24a', x + .12, .72, z, 1); break;
+    case 'cat': top3(g, .18, '#e0a060', x, .18, z).scale.set(1.3, .9, 1); top3(g, .13, '#e0a060', x + .2, .32, z); for (const s of [-1, 1]) { const e = new T.Mesh(new T.ConeGeometry(.05, .1, 4), m3('#c88040')); e.position.set(x + .2, .46, z + s * .07); g.add(e); } break;
+    case 'tree': { const c = new T.Mesh(new T.ConeGeometry(.38, 1.1, 9), m3('#2f7a3a')); c.position.set(x, .75, z); g.add(c); sil3(g, .07, .22, '#6a3a22', x, .11, z, 6); top3(g, .09, '#ffd24a', x, 1.34, z, 1); for (let i = 0; i < 6; i++) top3(g, .045, ['#ff4a4a', '#4aa8ff', '#ffd24a'][i % 3], x + Math.cos(i) * .22, .5 + i * .1, z + Math.sin(i) * .22, 1); } break;
+    case 'cup': kut(g, .4, .4, .4, '#5a3a22', x, .2, z); sil3(g, .1, .25, '#ffc21a', x, .55, z); top3(g, .12, '#ffd24a', x, .7, z).scale.set(1, .5, 1); break;
+    case 'chest': kut(g, w * .8, .4, d * .6, '#8a5a32', x, .2, z); kut(g, w * .84, .14, d * .64, '#6a3a1a', x, .45, z); kut(g, .1, .12, .04, '#ffc21a', x, .34, z + d * .31); break;
+    case 'globe': sil3(g, .05, .5, '#4a3524', x, .25, z, 6); top3(g, .22, '#3a8ad0', x, .7, z); top3(g, .12, '#5aa64a', x + .1, .76, z + .12); break;
+    case 'desk': kut(g, w * .9, .08, d * .7, '#8a5a32', x, .62, z); for (const a of [-1, 1]) for (const b of [-1, 1]) kut(g, .07, .6, .07, '#6a3a1a', x + a * w * .4, .3, z + b * d * .3); kut(g, .3, .2, .2, '#f4f0e8', x - .2, .76, z); break;
+    case 'paint': kut(g, w * .8, .7, .05, '#8a5a32', x, 1.9, zd); kut(g, w * .7, .6, .06, '#6ab0d8', x, 1.9, zd + .01); kut(g, w * .7, .2, .07, '#5aa64a', x, 1.72, zd + .015); break;
+    case 'shelf': kut(g, w * .9, 1.3, .3, '#7a4a26', x, 1.3, zd + .12); for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) kut(g, .1, .28, .22, ['#b8322e', '#2f6f8a', '#4a7a3a', '#ffc21a', '#6a3a8a'][(r * 6 + i) % 5], x - w * .35 + i * w * .14, .85 + r * .42, zd + .14); break;
+    case 'clock': { const c = sil3(g, .26, .06, '#f4f0e8', x, 2.1, zd + .02, 20); c.rotation.x = Math.PI / 2; kut(g, .03, .18, .02, '#1a1412', x, 2.15, zd + .06); kut(g, .13, .03, .02, '#1a1412', x + .05, 2.1, zd + .06); } break;
+    case 'flag': kut(g, .04, 1, .04, '#4a3524', x - .2, 1.8, zd + .05); kut(g, .5, .35, .03, '#b8322e', x + .05, 2.1, zd + .05); break;
+    case 'sword': for (const s of [-1, 1]) { const b = kut(g, .06, .95, .03, '#d8dce4', x, 1.9, zd + .05); b.rotation.z = s * .6; } break;
+    default: kut(g, w * .7, .5, d * .6, '#8a6a4a', x, .25, z);
+  } }
+function yatak3(g, bst) { const B = [['#c0584a', '#e8e0d0'], ['#6b4bd6', '#ffe9a8'], ['#2a8fd8', '#fff7c2']][bst] || ['#c0584a', '#e8e0d0'], x = evX(120), z = evZ(124), L = 2.4, W = 1.15;
+  kut(g, L + .1, .32, W + .1, '#6a3a1a', x, .16, z); kut(g, .12, .9, W + .14, '#6a3a1a', x - L / 2, .45, z); kut(g, L - .1, .14, W - .06, '#f4f0e8', x, .38, z); kut(g, L * .62, .09, W, B[0], x + L * .17, .47, z);
+  for (const s of [-1, 1]) kut(g, .4, .12, W * .42, B[1], x - L / 2 + .32, .5, z + s * W * .24); }
+API.evIci = (cv, st, dt) => {
+  if (!hazir || !R || !API.on) return false; if (!EI.S) eiKur(); API.evAcik = performance.now() + 400;
+  /* duvar kâğıdı ve zemin */ const wk = st.wp + '|' + (window.YRA2 ? 1 : 0); if (EI.wk !== wk && window.YRA2) { EI.wk = wk; try { const tw = new T.CanvasTexture(YRA2.wall(st.wp || 0, 560, 84)); tw.colorSpace = T.SRGBColorSpace; EI.duvar.material.map = tw; EI.duvar.material.needsUpdate = true; const tf = new T.CanvasTexture(YRA2.floor(560, 320, 80)); tf.colorSpace = T.SRGBColorSpace; EI.zemin.material.map = tf; EI.zemin.material.needsUpdate = true; const ws = (YRA2.WP && YRA2.WP[st.wp]) || null; if (ws) EI.yan.forEach(w => w.material.color.set(ws.b)); } catch (e) {} }
+  /* eşyalar */ const dk = JSON.stringify(st.esya) + '|' + st.bst; if (EI.dk !== dk) { EI.dk = dk; if (EI.dg) { EI.S.remove(EI.dg); EI.dg.traverse(m => m.geometry && m.geometry.dispose()); } EI.dg = new T.Group(); yatak3(EI.dg, st.bst || 0); st.esya.forEach(o => esya3(EI.dg, o)); EI.S.add(EI.dg); }
+  /* kişiler */ const gor = new Set(); let yat = 0;
+  for (const q of st.kisi) { const s = SINIF[q.cls] || SINIF.savasci, gm = gorMetin(q.gor), im = q.cls + gm; let a = EI.kis.get(q.id); if (a && a.im !== im) { a.k.sil(); EI.kis.delete(q.id); a = null; } if (!a) { a = { im, k: new Kisi(s.m, Object.assign({ el: s.el, ton: s.ton, v: s.v, dur: s.dur, boy: 1.4 }, gm ? { gor: gm } : null)), kap: new T.Group() }; a.kap.add(a.k.g); EI.S.add(a.kap); EI.kis.set(q.id, a); }
+    gor.add(q.id); const k = a.k;
+    if (k.silah) k.silah.visible = !q.s; if (q.s) { const sl = Math.min(1, yat++); a.kap.position.set(evX(150), .52, evZ(108 + sl * 34)); a.kap.rotation.set(0, Math.PI / 2, 0); k.g.rotation.set(-Math.PI / 2, 0, 0); k.g.position.set(0, 0, 0); k.oynat(k.dur, .2, .4); }
+    else { a.kap.position.set(evX(q.x), 0, evZ(q.y)); a.kap.rotation.set(0, 0, 0); k.g.rotation.set(0, q.mv ? (q.fl < 0 ? -Math.PI / 2 : Math.PI / 2) : (q.fl < 0 ? -.35 : .35), 0); if (k.tek <= 0) k.oynat(q.mv ? k.kos : k.dur, .16, q.mv ? 1.1 : 1); }
+    k.tik(dt); }
+  for (const [id, a] of EI.kis) if (!gor.has(id)) { a.k.sil(); EI.S.remove(a.kap); EI.kis.delete(id); }
+  /* çiz */ const es = R.getSize(new T.Vector2()), pr = R.getPixelRatio(), w = Math.min(cv.clientWidth, es.x), h = Math.min(cv.clientHeight, es.y); if (w < 8 || h < 8) return true;
+  const pw = Math.round(w * pr), ph = Math.round(h * pr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  EI.K.aspect = w / h; EI.K.updateProjectionMatrix(); R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.render(EI.S, EI.K); cv.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - ph, pw, ph, 0, 0, pw, ph); R.setScissorTest(false); R.setViewport(0, 0, es.x, es.y);
+  return true;
+};
+/* oda tuvalindeki dokunuşu mantık koordinatına çevir (zemin düzlemiyle kesişim) */
+API.evIciEkran = (cv, cx, cy) => { if (!EI.K) return null; const r = cv.getBoundingClientRect(); EI.ray.setFromCamera(new T.Vector2((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), EI.K); const p = new T.Vector3(); if (!EI.ray.ray.intersectPlane(EI.ty, p)) return null; return { x: p.x / OS * OT + 280, y: p.z / OS * OT + 200 }; };
+API.evKapat = () => { API.evAcik = 0; for (const [, a] of EI.kis) a.k.sil(); EI.kis.clear(); if (EI.S) EI.S.clear(); EI.S = null; EI.dk = ''; EI.wk = ''; EI.dg = null; };
 /* hareket etmeyen alt ağaçlar (kasaba binaları): her karede dünya matrisi yeniden hesaplanmasın (telefonda ~%5 işlemci) */
 function dondur(g) { if (!g) return; g.updateMatrixWorld(true); g.traverse(o => { o.matrixAutoUpdate = false; }); g.matrixWorldAutoUpdate = false; }
 /* ---------- yer etiketleri (2B üst katman) ---------- */
@@ -172,7 +234,7 @@ API.render = function (t, dpr) {
   okTik(dt); inceleTik(G, dt); const yk = kis((6 - API.uzak) / 4, 0, 1), u = kam.userData, hx = her.x + (API.bk ? API.bk.ox : 0), hz = her.z + (API.bk ? API.bk.oz : 0), hy = her.y + (API.inc ? mix(.82, 1.12, kis((3.4 - API.uzak) / 1.6, 0, 1)) : mix(1.15, 1.3, yk)) + (API.binek ? .5 : 0); if (u.x == null) { u.x = hx; u.y = hy; u.z = hz; } const kk = 1 - Math.exp(-dt * (2 + AY('kamY', 5) * 1.8)); u.x += (hx - u.x) * kk; u.y += (hy - u.y) * kk; u.z += (hz - u.z) * kk; const cp = Math.cos(API.egim), sal = (window.YF ? YF.offset() : [0, 0]).map(q => q * AY('sars', 10) / 10), uz = API.uzak * (WW < HH ? 1.25 : 1); kam.position.set(u.x + Math.sin(API.yaw) * cp * uz + sal[0] * .012, u.y + Math.sin(API.egim) * uz + sal[1] * .012, u.z + Math.cos(API.yaw) * cp * uz); if (!zn) kam.position.y = Math.max(kam.position.y, yer(kam.position.x, kam.position.z) + (API.inc ? .18 : .45)); kam.lookAt(u.x, u.y, u.z); kam.updateMatrixWorld(); if (AY('saydam', 1)) HV.value.set(u.x, u.y - .25, u.z).applyMatrix4(kam.matrixWorldInverse); else HV.value.set(0, 0, -.01);
   if (fpk) fpk.g.visible = false; if (fppMi()) fppKamera(G, dt, !!(G.keys.u || G.keys.d || G.keys.l || G.keys.r || G.jx || G.jy)); { const fv = fppMi() ? AY('fppFov', 70) : AY('fov', 42) + (WW < HH ? 10 : 0), nr = fppMi() ? .06 : .3; if (kam.fov !== fv || kam.near !== nr) { kam.fov = fv; kam.near = nr; kam.updateProjectionMatrix(); } }
   if (API.inc) { for (const [kk2, a] of kis3) if (kk2 !== 'ben' && a.k.g.position.distanceTo(kis3.get('ben').k.g.position) < 7) a.k.g.visible = false; for (const [, a] of lev) a.s.visible = false; senG.visible = false; } else if (API._inc) for (const [, a] of lev) a.s.visible = true; API._inc = !!API.inc; kontrast();
-  if (API.sinema) HV.value.set(0, 0, 1), API.sinema(kam, sahne, kis3); lekeTik(); if (R.shadowMap.enabled) { R.shadowMap.autoUpdate = false; if (kal > 1 || kare % 3 === 0) R.shadowMap.needsUpdate = true; } onizleCiz(dt); if (kom) kom.render(dt); else R.render(sahne, kam);
+  if (API.sinema) HV.value.set(0, 0, 1), API.sinema(kam, sahne, kis3); lekeTik(); if (R.shadowMap.enabled) { R.shadowMap.autoUpdate = false; if (kal > 1 || kare % 3 === 0) R.shadowMap.needsUpdate = true; } onizleCiz(dt); if (API.evAcik && API.evAcik > performance.now()) { /* ev içindeyken dış dünya çizilmez (oda tam ekran) */ } else if (kom) kom.render(dt); else R.render(sahne, kam);
   ust(G, P, t, dt, dpr, zn); return true;
 };
 

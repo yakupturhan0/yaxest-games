@@ -35,7 +35,7 @@ function myD(){var h=hm();if(!h)return[];var d=lay().map(function(o){return{i:o.
 /* ---- kayıt: sunucudan gelen + yerel ---- */
 function mine(){var h=hm();return h?{pid:h.pl,u:myPk()||'me',n:P.nick,lv:h.lv||1,d:myD(),os:0,g:[]}:null}
 function entry(id){var h=hm();if(h&&h.pl===id){var m=mine(),s=R[id];if(s&&s.u===myPk()){m.os=s.os;m.g=s.g;m.oi=s.oi}return m}var s2=R[id];if(s2&&s2.u&&s2.u!==myPk())return s2;return null}
-function apS(){try{var a=Object.assign({},P.ap||{});a.cl=P.cls;return JSON.stringify(a)}catch(e){return'{}'}}
+function apS(){try{var a=Object.assign({},P.ap||{});a.cl=P.cls;try{if(P.g3&&window.YIRK)a.g=YIRK.yaz(P.g3)}catch(x){}var s=JSON.stringify(a);if(s.length>650)s=JSON.stringify({cl:a.cl,g:a.g});return s}catch(e){return'{}'}}
 function apP(s){try{return JSON.parse(s)}catch(e){return{}}}
 function mergeR(m){if(m&&m.P){R=m.P;lastQ=Date.now()}}
 function query(){if(Date.now()-lastQ<4000)return;lastQ=Date.now();send({t:'evq'})}
@@ -115,7 +115,7 @@ function enter(id,guest){if(room)return;var e=entry(id);if(!e&&!guest){D.say('Bu
   if(guest)send({t:'evj',id:id,ap:apS(),x:room.px,y:room.py});else syncMine({in:1,hb:1,x:room.px,y:room.py});
   room.rt={};room.raf=requestAnimationFrame(loop);room.iv=setInterval(beat,3000);roomRefresh()}
 function hereH(h){try{if(window.YNet&&YNet.on&&YNet.on())YNet.send({t:'p',x:Math.round(G.px),y:Math.round(G.py),f:0,lv:P.lv,h:h?1:undefined})}catch(e){}}
-function leave(){if(!room)return;var id=room.id;hereH(0);/* hızlı kanala 'çıktım' de: karşı taraf hayalet görmesin */send({t:'evm',id:id,x:0,y:0,o:1});if(room.sl)sleep(false,true);if(room.guest)send({t:'evl',id:id});else syncMine({in:0,sl:0});cancelAnimationFrame(room.raf);clearInterval(room.iv);window.removeEventListener('keydown',room.kd);window.removeEventListener('keyup',room.ku);try{room.el.remove()}catch(e){}room=null;if(G)G.paused=false;if(D)D.saveNow()}
+function leave(){if(!room)return;var id=room.id;try{if(window.Y3D&&Y3D.evKapat)Y3D.evKapat()}catch(e){}hereH(0);/* hızlı kanala 'çıktım' de: karşı taraf hayalet görmesin */send({t:'evm',id:id,x:0,y:0,o:1});if(room.sl)sleep(false,true);if(room.guest)send({t:'evl',id:id});else syncMine({in:0,sl:0});cancelAnimationFrame(room.raf);clearInterval(room.iv);window.removeEventListener('keydown',room.kd);window.removeEventListener('keyup',room.ku);try{room.el.remove()}catch(e){}room=null;if(G)G.paused=false;if(D)D.saveNow()}
 function beat(){if(!room)return;if(room.guest)send({t:'evj',id:room.id,ap:apS(),x:Math.round(room.px),y:Math.round(room.py)});else syncMine({hb:1,in:1,x:Math.round(room.px),y:Math.round(room.py),sl:room.sl?1:0})}
 function sleep(on,quiet){if(!room)return;var now=Date.now();
   if(on){if(room.guest&&now<room.gcd){room.msg='Biraz önce uyudun, '+Math.ceil((room.gcd-now)/1000)+' sn sonra tekrar uyuyabilirsin.';roomRefresh();return}
@@ -177,7 +177,7 @@ function nearThing(x,y,r){var its=allItems(),best=null,bd=r;
   if(Math.hypot(x-(BED.x+BED.w/2),y-(BED.y+BED.h+10))<Math.max(r,90)){best={k:'bed'};bd=0}
   its.forEach(function(o){if(!DEC[o.i]||!FP[o.i])return;var f=FP[o.i],cx=(o.x+f[0]/2)*TW,cy=(o.y+f[1])*TW;if(!DEC[o.i].f)return;var d=Math.hypot(x-cx,y-cy);if(d<bd&&['piano','chest','cat','aqua','fire','tree'].indexOf(o.i)>=0){bd=d;best={k:o.i}}});return best}
 function useNear(){if(!room||room.tab===1)return;var t=nearThing(room.px,room.py,80);if(t)useAt(t.k)}
-function cvTap(ev){if(!room)return;var r=room.cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CW,y=(ev.clientY-r.top)/r.height*CH,h=hm();
+function cvTap(ev){if(!room)return;var r=room.cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CW,y=(ev.clientY-r.top)/r.height*CH,h=hm();/* 3B oda: dokunuş zemin düzlemine izdüşürülür */if(window.Y3D&&Y3D.on&&Y3D.evIciEkran&&room.tab!==1){var q=Y3D.evIciEkran(room.cv,ev.clientX,ev.clientY);if(q){x=q.x;y=q.y}}
   if(room.tab===1&&!room.guest){/* düzenleme modu */
     var tx=Math.floor(x/TW),ty=Math.floor(y/TW);
     if(room.sel){var d=DEC[room.sel],f=FP[room.sel];if(tx+f[0]>COLS)tx=COLS-f[0];if(d.f){ty=Math.max(2,Math.min(8,ty))}else ty=Math.max(0,Math.min(1,ty));
@@ -209,6 +209,13 @@ function step(dt){var a=room,sp=118*dt,dx=0,dy=0;if(a.sl)return;
   if(a.py>=CH+4&&doorX(a.px)){leave()}}
 function loop(){if(!room)return;var c=room.cx,now=Date.now(),t=(now-room.t0)/1000,dt=Math.min(.05,Math.max(0,t-room.tt));room.tt=t;step(dt);if(!room)return;rtTick(now);for(var rk in room.rt){var rq=room.rt[rk],kk=Math.min(1,dt*12);rq.dx+=(rq.x-rq.dx)*kk;rq.dy+=(rq.y-rq.dy)*kk}
   var e=entry(room.id)||{d:[],g:[],lv:1},th=theme(e.d),own=!room.guest;
+  /* 3B oda: Y3D açıksa oda gerçek 3B çizilir (uc.js API.evIci); mantık (yürüme, uyku, eşyalar) aynı */
+  if(window.Y3D&&Y3D.on&&Y3D.evIci&&room.tab!==1){var ks=[],gp=function(s){var a=apP(s||'{}')||{};return{cls:a.cl||'savasci',gor:a.g||''}};
+    var meG={cls:P.cls,gor:P.g3&&window.YIRK?YIRK.yaz(P.g3):''};ks.push({id:'ben',cls:meG.cls,gor:meG.gor,x:room.px,y:room.py,fl:room.fl,mv:room.mv,s:room.sl?1:0});
+    if(!own){var oL3=rtGet(e.u),oa=gp(e.ap);if(oL3||e.oi)ks.push({id:'o'+e.u,cls:oa.cls,gor:oa.gor,x:oL3?oL3.dx:(e.ox||7*TW),y:oL3?oL3.dy:(e.oy||CH-40),fl:oL3&&oL3.fl<0?-1:1,mv:oL3?oL3.mv:0,s:ownerSl(e)?1:0})}
+    (e.g||[]).forEach(function(g){if(room.guest&&g.u===myPk())return;var L=rtGet(g.u),ga=gp(g.ap);ks.push({id:'g'+g.u,cls:ga.cls,gor:ga.gor,x:L?L.dx:(g.x||7*TW),y:L?L.dy:(g.y||CH-40),fl:L&&L.fl<0?-1:1,mv:L?L.mv:0,s:guestSl(g)?1:0})});
+    var es=theme(e.d).it.map(function(o){var f=FP[o.i]||[1,1];return{i:o.i,x:o.x,y:o.y,w:f[0],h:f[1]}});
+    try{if(Y3D.evIci(room.cv,{wp:th.wp||0,bst:th.bd||0,esya:es,kisi:ks},dt)){if(room.sl&&Date.now()-room.slT>=8000){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,48,room.cv.width,36);c.fillStyle='#7dff9b';c.font='800 '+Math.round(room.cv.width/40)+'px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Dinlendin! Kalkabilirsin.',room.cv.width/2,72)}room.raf=requestAnimationFrame(loop);return}}catch(er){console.error(er)}}
   var hr=3;try{hr=YX2.dbg.hourP()}catch(er){}var night=(typeof hr==='number'&&(hr>=19||hr<6));
   c.clearRect(0,0,CW,CH);
   /* duvar, parke, pencere (el çizimi, önbellekli) */
