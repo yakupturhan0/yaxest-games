@@ -1,6 +1,12 @@
 name = "yaxest-games"
 main = "worker.js"
 compatibility_date = "2025-04-01"
+# Panelden girilen değişkenler (TS_KEY vb.) her otomatik yayında silinmesin
+keep_vars = true
+
+# Workers Logs: hata ve kötüye kullanım izleri kalsın (panelden açınca push ile kapanmasın)
+[observability]
+enabled = true
 
 [[durable_objects.bindings]]
 name = "WORLD"
