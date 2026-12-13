@@ -68,10 +68,24 @@ function draw() {
       '<div class="row"><button class="btn" id="sy" type="button">' +
       esc(T("Şimdi eşitle")) +
       '</button><button class="btn alt" id="pwc" type="button">' +
-      esc(T("Şifremi değiştir")) +
+      esc(T("Şifremi e-postayla sıfırla")) +
       '</button><button class="btn alt" id="so" type="button">' +
       esc(T("Çıkış yap")) +
       "</button></div></section>" +
+      '<section class="card" id="sifre"><b>' +
+      esc(T("Şifre değiştir")) +
+      '</b><form id="pf" novalidate><div style="display:grid;gap:12px"><label>' +
+      esc(T("Şu anki şifren")) +
+      '<input id="cpw" type="password" autocomplete="current-password" required></label><label>' +
+      esc(T("Yeni şifre")) +
+      '<input id="npw" type="password" autocomplete="new-password" minlength="8" required></label><label>' +
+      esc(T("Yeni şifreni tekrar yaz")) +
+      '<input id="npw2" type="password" autocomplete="new-password" minlength="8" required></label>' +
+      '<div class="msg" id="msg3" role="status" aria-live="polite"></div><button class="btn" id="pgo" type="submit">' +
+      esc(T("Şifreyi değiştir")) +
+      '</button><p class="fine">' +
+      esc(T("En az 8 karakter. Değiştirince diğer cihazlardaki oturumların kapanır, bu cihazda açık kalırsın.")) +
+      "</p></div></form></section>" +
       '<section class="card warn" id="sil"><b>' +
       esc(T("Hesabı sil")) +
       '</b><p class="fine">' +
@@ -83,6 +97,7 @@ function draw() {
       "</button></section>";
     // Diyar ayarlarındaki "Hesabımı sil" buraya #sil ile gelir: silme bölümüne kaydır
     if (location.hash === "#sil") setTimeout(() => $("sil").scrollIntoView({ block: "center" }), 80);
+    if (location.hash === "#sifre") setTimeout(() => $("sifre").scrollIntoView({ block: "center" }), 80);
     $("sy").onclick = async () => {
       if (busy) return;
       busy = true;
@@ -112,6 +127,38 @@ function draw() {
         fail(e);
       }
       busy = false;
+    };
+    $("pf").onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (busy) return;
+      const m = $("msg3"),
+        cur = $("cpw").value,
+        nw = $("npw").value,
+        nw2 = $("npw2").value,
+        bad = (t) => {
+          m.className = "msg err";
+          m.textContent = T(t);
+        };
+      if (!cur) return bad("Şu anki şifreni yaz");
+      if (nw.length < 8) return bad("Yeni şifre en az 8 karakter olmalı");
+      if (nw !== nw2) return bad("Yeni şifreler aynı değil");
+      if (nw === cur) return bad("Yeni şifre eskisiyle aynı olamaz");
+      if (s.email && nw.toLowerCase().includes(String(s.email).split("@")[0].toLowerCase())) return bad("Şifre e-posta adını içermesin");
+      if (!A.changePw) return bad("Sayfayı yenileyip tekrar dene");
+      busy = true;
+      $("pgo").disabled = true;
+      m.className = "msg ok";
+      m.textContent = T("Değiştiriliyor…");
+      try {
+        await A.changePw(cur, nw);
+        $("cpw").value = $("npw").value = $("npw2").value = "";
+        m.className = "msg ok";
+        m.textContent = T("Şifren değişti. Diğer cihazlarda yeni şifrenle tekrar giriş yapman gerekecek.");
+      } catch (e) {
+        bad((e && e.msg) || "Bir sorun oluştu. Tekrar dene");
+      }
+      busy = false;
+      $("pgo").disabled = false;
     };
     $("so").onclick = () => {
       A.signOut();

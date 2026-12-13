@@ -7,7 +7,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null
 function st(){try{return JSON.parse(ls(K)||'null')}catch(e){return null}}
 function setSt(o){ls(K,o?JSON.stringify(o):null);fire()}
 function fire(){try{dispatchEvent(new CustomEvent('yx-acct'))}catch(e){}}
-var ERR={EMAIL_EXISTS:'Bu e-posta ile zaten hesap var',INVALID_LOGIN_CREDENTIALS:'E-posta ya da şifre yanlış',INVALID_PASSWORD:'E-posta ya da şifre yanlış',EMAIL_NOT_FOUND:'E-posta ya da şifre yanlış',WEAK_PASSWORD:'Şifre en az 6 karakter olmalı',INVALID_EMAIL:'Geçerli bir e-posta yaz',TOO_MANY_ATTEMPTS_TRY_LATER:'Çok fazla deneme. Biraz sonra tekrar dene',USER_DISABLED:'Bu hesap devre dışı',MISSING_PASSWORD:'Şifreni yaz',NETWORK:'Bağlantı kurulamadı. İnterneti kontrol et'};
+var ERR={PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Şifre güvenlik kurallarına uymuyor. Daha uzun ve karışık bir şifre dene',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Güvenlik için çıkış yapıp tekrar giriş yap, sonra dene',EMAIL_EXISTS:'Bu e-posta ile zaten hesap var',INVALID_LOGIN_CREDENTIALS:'E-posta ya da şifre yanlış',INVALID_PASSWORD:'E-posta ya da şifre yanlış',EMAIL_NOT_FOUND:'E-posta ya da şifre yanlış',WEAK_PASSWORD:'Şifre en az 6 karakter olmalı',INVALID_EMAIL:'Geçerli bir e-posta yaz',TOO_MANY_ATTEMPTS_TRY_LATER:'Çok fazla deneme. Biraz sonra tekrar dene',USER_DISABLED:'Bu hesap devre dışı',MISSING_PASSWORD:'Şifreni yaz',NETWORK:'Bağlantı kurulamadı. İnterneti kontrol et'};
 function mkErr(code){var c=String(code||'').split(' ')[0].split(':')[0];var e=new Error(c);e.msg=ERR[c]||(c==='NETWORK'?ERR.NETWORK:'Bir sorun oluştu. Tekrar dene');return e}
 function post(url,body,hdr){return fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr||{}),body:JSON.stringify(body)}).catch(function(){throw mkErr('NETWORK')}).then(function(r){return r.json().then(function(j){if(!r.ok)throw mkErr(j&&j.error&&j.error.message);return j})})}
 function save(j,email){var o={uid:j.localId,email:email||j.email,idToken:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000-60000,last:(st()||{}).last||0};setSt(o);return o}
@@ -34,6 +34,11 @@ function push(keep){return token().then(function(s){return window.YXBackup.make(
 function del(pw){var s=st();if(!s)return Promise.reject(mkErr('NOAUTH'));
   return post(ID+'accounts:signInWithPassword?key='+FB.apiKey,{email:s.email,password:pw,returnSecureToken:true}).then(function(j){var o=save(j,s.email);
     return fetch(doc(o),{method:'DELETE',headers:{Authorization:'Bearer '+o.idToken}}).catch(function(){}).then(function(){return post(ID+'accounts:delete?key='+FB.apiKey,{idToken:o.idToken})}).then(function(){setSt(null)})})}
+/* şifre değiştir: önce mevcut şifreyle yeniden giriş (şifreyi bilmeyen biri açık kalmış bir cihazdan değiştiremesin), sonra yeni şifre.
+   Şifre yalnızca Google kimlik servisine gider. Firebase değişiklikten sonra diğer cihazlardaki oturumları kapatır; bu cihaz yeni oturumla devam eder. */
+function changePw(cur,nw){var s=st();if(!s)return Promise.reject(mkErr('NOAUTH'));
+  return post(ID+'accounts:signInWithPassword?key='+FB.apiKey,{email:s.email,password:cur,returnSecureToken:true}).then(function(j){
+    return post(ID+'accounts:update?key='+FB.apiKey,{idToken:j.idToken,password:nw,returnSecureToken:true}).then(function(u){save({localId:u.localId||j.localId,email:s.email,idToken:u.idToken||j.idToken,refreshToken:u.refreshToken||j.refreshToken,expiresIn:u.expiresIn||j.expiresIn},s.email);return true})})}
 function sync(){return pull().then(function(n){return push().then(function(){return n})})}
 /* arka plan: değişince (en çok 3 dakikada bir) ve sayfadan çıkarken gönder */
 function bg(){if(!conf()||!st())return;
@@ -74,6 +79,6 @@ function sendGift(o){return token().then(function(s){var p=o.nick&&o.nick!=='*'?
     return tf(FS+'/gifts',{method:'POST',headers:{Authorization:'Bearer '+s.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)return httpErr(r);return r.json()})})})}
 function listGifts(){return token().then(function(s){return tf(FS+'/gifts?pageSize=40&orderBy=t%20desc',{headers:{Authorization:'Bearer '+s.idToken}}).then(function(r){if(!r.ok)return httpErr(r);return r.json()}).then(function(j){return(j.documents||[]).map(giftRow)})})}
 function delGift(id){return token().then(function(s){return fetch(FS+'/gifts/'+id,{method:'DELETE',headers:{Authorization:'Bearer '+s.idToken}}).then(function(r){return r.ok})})}
-window.YXAcct={verify:verify,myGifts:myGifts,claimGift:claimGift,sendGift:sendGift,listGifts:listGifts,delGift:delGift,claimNick:claimNick,releaseNick:releaseNick,nickKey:nickKey,conf:conf,state:st,signUp:signUp,signIn:signIn,signOut:signOut,reset:reset,pull:pull,push:push,sync:sync,del:del,token:token};
+window.YXAcct={verify:verify,myGifts:myGifts,claimGift:claimGift,sendGift:sendGift,listGifts:listGifts,delGift:delGift,claimNick:claimNick,releaseNick:releaseNick,nickKey:nickKey,conf:conf,state:st,signUp:signUp,signIn:signIn,signOut:signOut,reset:reset,changePw:changePw,pull:pull,push:push,sync:sync,del:del,token:token};
 if(window.YXBackup)bg();else{var s=document.createElement('script');s.src=(document.currentScript&&document.currentScript.src||'').replace('account.js','backup.js');if(s.src){s.onload=bg;document.head.appendChild(s)}}
 })();
