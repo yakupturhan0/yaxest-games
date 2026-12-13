@@ -270,14 +270,19 @@ export class World {
   async insan(pk, tok, ip, now) {
     if (!(this.env.TS_KEY && this.env.TS_SECRET)) return true;
     const k = 'tv:' + pk, v = await this.g(k, 0); if (v && now - v < 864e5) return true;
-    tok = String(tok || ''); if (!tok || tok.length > 4096) return false;
+    /* sigorta: anahtar yanlış girilirse herkes dışarıda kalmasın. Son 30 dk'da hiç başarılı doğrulama yokken 3+ farklı oyuncu
+       başarısız olduysa ayar bozuk sayılır ve kapı açılır (gerçek oyuncular doğrulanabiliyorsa bot sel'i bunu tetikleyemez). */
+    const red = () => { const W = 18e5; this.tsH = (this.tsH || []).filter(x => now - x.t < W && x.pk !== pk); this.tsH.push({ t: now, pk }); if (this.tsH.length > 200) this.tsH.shift();
+      const bozuk = (!this.tsOk || now - this.tsOk > W) && this.tsH.length >= 3; if (bozuk && !this.tsUy) { this.tsUy = now; console.log('TURNSTILE: başarılı doğrulama yok, sigorta açıldı (TS_KEY/TS_SECRET kontrol edin)'); } return bozuk; };
+    tok = String(tok || ''); if (!tok || tok.length > 4096) return red();
     let j; try { const f = new FormData(); f.append('secret', this.env.TS_SECRET); f.append('response', tok); if (ip) f.append('remoteip', ip);
       j = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })).json(); }
     /* Cloudflare'e ulaşılamazsa artık herkes geçmiyor: yalnızca daha önce doğrulanmış hesap geçer, yeni hesap kapıda kalır */
     catch (e) { return !!v; }
+    if (j && Array.isArray(j['error-codes']) && j['error-codes'].includes('invalid-input-secret')) { console.log('TURNSTILE: TS_SECRET geçersiz'); return red(); }
     const hostOk = typeof j.hostname === 'string' && /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
-    if (j && j.success && hostOk) { await this.state.storage.put(k, now); return true; }
-    return false;
+    if (j && j.success && hostOk) { this.tsOk = now; this.tsUy = 0; await this.state.storage.put(k, now); return true; }
+    return red();
   }
   async hi(ws, m, now) {
     const prev = this.A(ws); if (prev.id) return;

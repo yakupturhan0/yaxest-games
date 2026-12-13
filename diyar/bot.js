@@ -15,8 +15,9 @@ function kur(){if(el)return;var st=document.createElement('style');st.textConten
  el=document.createElement('div');el.id='ybot';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML='<div class="k"><b>🛡️ Kısa bir güvenlik kontrolü</b><div id="ybotw"></div><small>Diyar\'ı botlardan koruyoruz. Kutuyu işaretlemen yeterli.</small></div>';document.body.appendChild(el);box=el.querySelector('#ybotw')}
 /* eylem: 'kayit' | 'giris'. Hata/zaman aşımında '' döner (sunucu, açıksa, girişi reddeder ve oyuncuya söylenir). */
 function al(eylem){return anahtar().then(function(k){if(!k)return'';return api().then(function(ts){kur();return new Promise(function(ok){var bitti=0,id=null;
-  function son(v){if(bitti)return;bitti=1;clearTimeout(tm);el.classList.remove('on');try{if(id!==null)ts.remove(id)}catch(e){}ok(v||'')}
-  var tm=setTimeout(function(){son('')},90000);
+  function son(v){if(bitti)return;bitti=1;clearTimeout(tm);clearTimeout(sessiz);el.classList.remove('on');try{if(id!==null)ts.remove(id)}catch(e){}ok(v||'')}
+  /* Cloudflare 15 sn'de hiç ses vermezse (yanlış anahtar, ağ) oyuncu beklemesin; kutu çıktıysa 90 sn tanınır */
+  var tm=setTimeout(function(){son('')},90000),sessiz=setTimeout(function(){if(!el.classList.contains('on'))son('')},15000);
   box.innerHTML='';try{id=ts.render(box,{sitekey:k,action:eylem||'giris',appearance:'interaction-only',language:'tr',theme:'dark',
    callback:function(t){son(t)},'error-callback':function(){son('');return true},'expired-callback':function(){son('')},'timeout-callback':function(){son('')},
    'before-interactive-callback':function(){el.classList.add('on')},'after-interactive-callback':function(){}})}catch(e){son('')}})})}).catch(function(){return''})}
