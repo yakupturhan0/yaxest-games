@@ -12,11 +12,25 @@ enabled = true
 name = "WORLD"
 class_name = "World"
 
+# Masa oyunu odaları (halka açık MQTT aracılarının yerine)
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "Oda"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["World"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Oda"]
 
 # Alan adın Cloudflare'de ise sunucu dunya.yaxestgames.com adresinden yayınlanır
 [[routes]]
 pattern = "dunya.yaxestgames.com"
 custom_domain = true
+
+# Yönetici paneli için iki sır gerekir (depoya yazılmaz, Cloudflare'de saklanır):
+#   wrangler secret put ADMIN_UIDS   → yönetici hesaplarının Firebase uid'leri, virgülle ayrılmış
+#   wrangler secret put ADMIN_TOTP   → node tools/yonetici-2fa.mjs çıktısındaki gizli anahtar
+# İkisi de yoksa yönetim paneli ve oyun içi kurucu yetkisi kapalı kalır.
