@@ -10,7 +10,7 @@ function saved(){try{return localStorage.getItem(LK)||''}catch(e){return''}}
 function on(){return !!(window.YNet&&YNet.on&&YNet.on())}
 function link(c){return'https://yaxestgames.com/diyar/?davet='+c}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var ERR={auth:'Davet sistemi için hesabınla giriş yapmalısın.',hizli:'Biraz bekleyip tekrar dene.',kod:'Bu davet kodu bulunamadı. Harfleri kontrol et.',kullanildi:'Bu hesapta zaten bir davet kodu kullanıldı.',lv:'Davet kodu yalnızca 10. seviyeye kadar girilebilir.',kendi:'Kendi kodunu kullanamazsın.',sus:'Hesabın güvenlik incelemesinde.',dolu:'Bu kodun sahibi en fazla davet sayısına ulaşmış.'};
+var ERR={auth:'Davet sistemi için hesabınla giriş yapmalısın.',hizli:'Biraz bekleyip tekrar dene.',kod:'Bu davet kodu bulunamadı. Harfleri kontrol et.',kullanildi:'Bu hesapta zaten bir davet kodu kullanıldı.',lv:'Davet kodu yalnızca 10. seviyeye kadar girilebilir.',kendi:'Kendi kodunu kullanamazsın.',sus:'Hesabın güvenlik incelemesinde.',dolu:'Bu kodun sahibi en fazla davet sayısına ulaşmış.',dogrula:'Davet kodu için önce e-posta adresini doğrulamalısın. Doğrulama bağlantısını e-postana gönderdik; bağlantıya tıkladıktan sonra oyuna yeniden girip kodu tekrar gir.',ag:'Bu ağdan çok sayıda davet kodu kullanıldı. Bir süre sonra tekrar dene.'};
 var css='#ydv{position:fixed;inset:0;z-index:66;display:none;align-items:center;justify-content:center;background:rgba(5,3,15,.62);padding:12px;padding-top:max(12px,env(safe-area-inset-top))}#ydv.on{display:flex}'+
 '#ydv .c{width:min(540px,100%);max-height:100%;overflow:auto;background:linear-gradient(#2c1d10,#1a1109);border:2px solid #c99a45;border-radius:18px;padding:14px 16px;color:#f3e2bd;font:14px/1.45 system-ui,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.6)}'+
 '#ydv h3{margin:0 0 2px;font:900 19px Cinzel,Georgia,serif;color:#ffd77a}#ydv p{margin:4px 0;color:#d9c59c;font-size:13px}#ydv h4{margin:12px 0 4px;font:800 13px "Chakra Petch",system-ui;color:#e0b35a;letter-spacing:.06em;text-transform:uppercase}'+
@@ -50,7 +50,8 @@ function open(){draw();ask()}
 function close(){if(el)el.classList.remove('on')}
 function net(m){if(m.t==='rfc'){if(m.e)return;info=m;var p=P();if(p&&m.used){p.rfd=1}if(el&&el.classList.contains('on'))draw();autoPrompt();return}
   if(m.t==='rfr'){if(m.ok){var p=P();if(p){p.rfd=1;try{D().saveNow()}catch(e){}}try{localStorage.removeItem(LK)}catch(e){}pend=null;if(info)info.used=1;draw('🎉 Kod kabul edildi'+(m.by?' ('+m.by+' seni davet etti)':'')+'! Hoş geldin hediyen çantana geldi.','ok')}
-    else{if(m.e==='kullanildi'||m.e==='lv'){var p2=P();if(p2&&m.e==='kullanildi')p2.rfd=1;try{localStorage.removeItem(LK)}catch(e){}}draw(ERR[m.e]||'Kod kullanılamadı.','er')}}}
+    else{if(m.e==='kullanildi'||m.e==='lv'){var p2=P();if(p2&&m.e==='kullanildi')p2.rfd=1;try{localStorage.removeItem(LK)}catch(e){}}if(m.e==='dogrula'&&window.YXAcct&&YXAcct.verify&&!vsent){vsent=1;YXAcct.verify().catch(function(){vsent=0})}draw(ERR[m.e]||'Kod kullanılamadı.','er')}}}
+var vsent=0;
 /* ?davet=KOD ile gelen yeni oyuncuya, dünyaya bağlanınca bir kez sor */
 var asked=false;function autoPrompt(){if(asked||!saved()||!canRedeem())return;var g=D().G;if(!g||g.mode!=='world')return;if(document.querySelector('#ygt.on,.pan.on,#yshop.on'))return;asked=true;draw('Bir arkadaşın seni davet etti! Kodu kullanarak hoş geldin hediyeni al.','ok')}
 setInterval(function(){if(!on()||!P())return;if(!info){ask();return}if(saved()&&!asked)autoPrompt()},5000);

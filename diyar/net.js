@@ -27,7 +27,9 @@ function connect(){if(!live||ws||!G)return;
     w.onclose=function(ev){if(!me&&retry<2)D.say('🌐 Bağlantı kapandı (kod '+(ev&&ev.code)+').','sys');ws=null;me=null;others={};if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*Math.pow(2,retry++)))}};
     w.onerror=function(){try{w.close()}catch(e){}}}).catch(function(e){if(retry<1)D.say('🌐 Çevrimiçi için hesabına giriş yapmalısın (Hesap menüsü). '+((e&&e.code)||''),'sys');if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,3000*Math.pow(2,retry++)))}})}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function hand(m){
+/* lsq: sunucu defterinin bu istemcinin işlediği son hareket numarası; anlık görüntüyle geri gönderilir (sunucu eski görüntüyü ayırt eder) */
+function hand(m){hand0(m);if(m&&m.lsq){var Pq=(D&&D.P)||P;if(Pq&&+m.lsq>(Pq.lsq||0)){Pq.lsq=+m.lsq;try{D.saveNow()}catch(e){}}}}
+function hand0(m){
   if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m)}
   else if(m.t==='join'){add(m.p);D.say('🌐 '+m.p.n+' diyara katıldı.','x')}
   else if(m.t==='leave'){delete others[m.id]}
@@ -44,6 +46,7 @@ function hand(m){
   else if(m.t==='ct'){if(others[m.id])others[m.id].cg=m.cg;if(window.YSoc)YSoc.hand(m)}
   else if(m.t==='adm'){applyAdm(m.q)}
   else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yakupt196@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
+  else if(m.t==='snq'){/* sunucu bir devretmeden önce güncel envanter istiyor; istek varsa bir kez yeniden gönderilir */snT=0;try{sendSn()}catch(e){}if(m.re)setTimeout(function(){send(m.re)},1200)}
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
   else if(m.t==='err'&&m.m==='bot'){live=0;D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.','sys')}
    else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
@@ -63,7 +66,8 @@ function applyAdm(q){if(!q||!q.id||!P)return;send({t:'aa',id:q.id});P.adm=P.adm|
       else if(window.YK&&YK.valid(k)){if(sg>0)YK.put(P,k,n);else YK.take(P,k,n);tx.push((sg>0?'+':'−')+YK.name(k))}}catch(e){}})}
   if(!tx.length)return;D.saveNow();D.say((sg>0||q.k==='lv'?'🎁 ':'⚠️ ')+(q.msg||'Yönetici değişikliği')+': '+tx.join(' · '),'sys')}
 var snT=99;
-function sendSn(){if(!P||!Y)return;var mats={};Object.keys(Y.MATS).forEach(function(k){if(P[k]>0)mats[k]=P[k]});send({t:'sn',d:{cls:P.cls,lv:P.lv,xp:P.xp,gold:P.gold,wt:P.wt,at:P.at,mats:mats,rn:P.rn||{},ow:P.ow||{},oz:P.oz||{},pe:P.pe||{}}})}
+function sendSn(){var P=(D&&D.P)||P0();if(!P||!Y)return;var mats={};Object.keys(Y.MATS).forEach(function(k){if(P[k]>0)mats[k]=P[k]});send({t:'sn',d:{cls:P.cls,lv:P.lv,xp:P.xp,gold:P.gold,wt:P.wt,at:P.at,mats:mats,rn:P.rn||{},ow:P.ow||{},oz:P.oz||{},pe:P.pe||{},lsq:P.lsq||0}})}
+function P0(){return P}
 function add(p){if(!p||!p.id||p.id===me)return;others[p.id]={id:p.id,k:p.k,n:p.n,ap:p.ap,lv:p.lv||1,x:p.x,y:p.y,dx:p.x,dy:p.y,f:0,cg:p.cg||'',w:p.w||0,l:p.l||0}}
 function tick(dt){if(!G)return;if(window.YSoc)try{YSoc.tick(dt)}catch(e){}beat+=dt;if(!on())return;snT+=dt;if(snT>(me?105:999)){snT=0;try{sendSn()}catch(e){}}lastSend+=dt;
   var wx=G.px,wy=G.py;if(G.mode!=='world'){if(!G.saveW)return;wx=G.saveW.x;wy=G.saveW.y}/* zindanda arena koordinatı sunucuya gitmez */

@@ -14,8 +14,11 @@ function save(j,email){var o={uid:j.localId,email:email||j.email,idToken:j.idTok
 function signUp(email,pw){if(!conf())return Promise.reject(mkErr('NOCONF'));return post(ID+'accounts:signUp?key='+FB.apiKey,{email:email,password:pw,returnSecureToken:true}).then(function(j){save(j,email);return push()})}
 function signIn(email,pw){if(!conf())return Promise.reject(mkErr('NOCONF'));return post(ID+'accounts:signInWithPassword?key='+FB.apiKey,{email:email,password:pw,returnSecureToken:true}).then(function(j){save(j,email);return pull().then(function(n){return push().then(function(){return n})})})}
 function reset(email){return post(ID+'accounts:sendOobCode?key='+FB.apiKey,{requestType:'PASSWORD_RESET',email:email})}
+/* e-posta doğrulama bağlantısı gönder; doğrulanana kadar token sık yenilenir (sunucu email_verified'ı token'dan okur) */
+function verify(){return token().then(function(s){return post(ID+'accounts:sendOobCode?key='+FB.apiKey,{requestType:'VERIFY_EMAIL',idToken:s.idToken}).then(function(){var o=st();if(o){o.vr=Date.now();setSt(o)}return true})})}
+function claimsOf(t){try{return JSON.parse(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){return{}}}
 function signOut(){setSt(null);ls('yx-sync',null)}
-function token(){var s=st();if(!s)return Promise.reject(mkErr('NOAUTH'));if(Date.now()<s.exp)return Promise.resolve(s);
+function token(){var s=st();if(!s)return Promise.reject(mkErr('NOAUTH'));var vr=s.vr&&Date.now()-s.vr<864e5&&Date.now()-(s.vt||0)>30000&&!claimsOf(s.idToken).email_verified;if(Date.now()<s.exp&&!vr)return Promise.resolve(s);if(vr){s.vt=Date.now();setSt(s)}
   return fetch(ST+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.rt)}).catch(function(){throw mkErr('NETWORK')}).then(function(r){return r.json().then(function(j){if(!r.ok){if(r.status===400){setSt(null)}throw mkErr('NOAUTH')}
     var o=Object.assign({},s,{idToken:j.id_token,rt:j.refresh_token||s.rt,exp:Date.now()+(+j.expires_in||3600)*1000-60000});setSt(o);return o})})}
 function doc(s){return'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/users/'+s.uid}
@@ -71,6 +74,6 @@ function sendGift(o){return token().then(function(s){var p=o.nick&&o.nick!=='*'?
     return tf(FS+'/gifts',{method:'POST',headers:{Authorization:'Bearer '+s.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)return httpErr(r);return r.json()})})})}
 function listGifts(){return token().then(function(s){return tf(FS+'/gifts?pageSize=40&orderBy=t%20desc',{headers:{Authorization:'Bearer '+s.idToken}}).then(function(r){if(!r.ok)return httpErr(r);return r.json()}).then(function(j){return(j.documents||[]).map(giftRow)})})}
 function delGift(id){return token().then(function(s){return fetch(FS+'/gifts/'+id,{method:'DELETE',headers:{Authorization:'Bearer '+s.idToken}}).then(function(r){return r.ok})})}
-window.YXAcct={myGifts:myGifts,claimGift:claimGift,sendGift:sendGift,listGifts:listGifts,delGift:delGift,claimNick:claimNick,releaseNick:releaseNick,nickKey:nickKey,conf:conf,state:st,signUp:signUp,signIn:signIn,signOut:signOut,reset:reset,pull:pull,push:push,sync:sync,del:del,token:token};
+window.YXAcct={verify:verify,myGifts:myGifts,claimGift:claimGift,sendGift:sendGift,listGifts:listGifts,delGift:delGift,claimNick:claimNick,releaseNick:releaseNick,nickKey:nickKey,conf:conf,state:st,signUp:signUp,signIn:signIn,signOut:signOut,reset:reset,pull:pull,push:push,sync:sync,del:del,token:token};
 if(window.YXBackup)bg();else{var s=document.createElement('script');s.src=(document.currentScript&&document.currentScript.src||'').replace('account.js','backup.js');if(s.src){s.onload=bg;document.head.appendChild(s)}}
 })();

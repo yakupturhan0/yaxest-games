@@ -2,6 +2,7 @@
    WebSocket Hibernation API: boştayken süre ücreti yok, gelen mesajlar 20:1 sayılır.
    Giriş: Firebase ID token imzası (Google JWKS) sunucuda doğrulanır. Oyuncunun herkese açık kimliği uid değil, uid'den türeyen kısa "pk"dır.
    Sosyal katman: arkadaş, DM, parti, takas, düello, klan, emote, dünya çanı. Kalıcı veri DO depolamasında (SQLite). */
+import { DEGER } from './degerler.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 400 * 48, MAX_SPEED = 900;
@@ -10,7 +11,7 @@ const TTL = { pt: 60e3, tr: 60e3, du: 60e3 }, WEEK = 7 * 864e5;
 /* Ortak veri (profil, klan, takma ad, DM, sıralama) merkezsizdir: her anahtar, adının özetine göre 5 dünyadan birinde tutulur
    (shard). Herhangi bir dünya, sahibi olan dünyaya /kv ile sorar; tek hata noktası ve tek yük merkezi yoktur.
    Eski veri Dünya 1'de duruyorsa okuma bulamayınca oraya da bakar (taşıma gerekmez). Canlı olanlar dünyaya özel kalır. */
-const SHARED = k => /^(u:|c:|nk:|d:|ban:|mt:|adm:|sn:|ak:|sus:|iap:|rc:|rf:|rfn:)/.test(k) || k === 'cidx' || k === 'lb' || k === 'rp' || k === 'bugs' || k === 'bell' || k === 'bidx' || k === 'susx' || k === 'alog' || k === 'mkx' || k === 'evx';
+const SHARED = k => /^(u:|c:|nk:|d:|ban:|mt:|adm:|sn:|ak:|sus:|iap:|rc:|rf:|rfn:|lg:|rip:)/.test(k) || k === 'cidx' || k === 'lb' || k === 'rp' || k === 'bugs' || k === 'bell' || k === 'bidx' || k === 'susx' || k === 'alog' || k === 'mkx' || k === 'evx';
 const shardOf = k => { let h = 2166136261; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return (h % WORLDS) + 1; };
 const KINDS = ['fr', 'pt', 'tr', 'du', 'cl', 'gf'];
 const WAGERS = [0, 100, 500, 1000, 5000];
@@ -44,9 +45,64 @@ const need = l => l >= 20 ? 0 : (l * l) * 400;
 const pub = a => ({ id: a.id, k: a.pk, n: a.nick, ap: a.ap, lv: a.lv, x: a.x, y: a.y, cg: a.cg || '', w: a.w || 0, l: a.l || 0 });
 const cleanOffer = (g, it) => {
   const o = { g: int(g, 0, 200000), it: {} }; let n = 0;
-  if (it && typeof it === 'object') for (const k of Object.keys(it)) { if (n >= 6) break; if (!/^[mrwze]:[\w:]{1,24}$/.test(k)) continue; const q = int(it[k], 0, 99999); if (q > 0) { o.it[k] = (k[0] === 'w' || k[0] === 'z') ? 1 : q; n++; } }
+  if (it && typeof it === 'object') for (const k of Object.keys(it)) { if (n >= 6) break; if (!/^[mrwze]:[\w:]{1,24}$/.test(k) || !validItem(k)) continue; const q = int(it[k], 0, 99999); if (q > 0) { o.it[k] = (k[0] === 'w' || k[0] === 'z') ? 1 : q; n++; } }
   return o;
 };
+/* ---- Sunucu defteri (lg:<pk>) ----
+   Envanter hâlâ istemcide tutulur. Sunucu, istemcinin ~105 sn'de bir gönderdiği anlık görüntünün (sn) bir kopyasını tutar ve
+   kendi aracılık ettiği her hareketi (takas, pazar, klan deposu/bağışı, hediye, düello bahsi, yönetici kuyruğu) bu kopyaya anında işler.
+   Başka bir oyuncuya geçen her şey önce bu defterden düşülür: kimse sunucunun bildiğinden fazlasını veremez.
+   Defteri büyütmenin tek yolu yeni anlık görüntüdür ve o da servet artış hızı denetiminden geçer (bkz. snap). */
+const LG_FRESH = 90e3;           /* devretmeden önce anlık görüntü en çok bu kadar eski olabilir */
+const LG_OUT_WIN = 30 * 60e3;    /* devredilen eşyanın "geri gelmesi" bu süre boyunca izlenir */
+const REF_MIN_PM = 5 * 36e5;     /* davet ödülü için davet edilenin sunucuda ölçülen en az oyun süresi */
+const REF_IP_MAX = 3, REF_IP_WIN = 30 * 864e5; /* aynı ağdan 30 günde en çok 3 davet kodu kullanımı */
+const valOf = k => DEGER[k] || 0;
+const validItem = k => Object.prototype.hasOwnProperty.call(DEGER, k);
+const snapItems = o => { const it = {}; for (const k in o.mats) it['m:' + k] = o.mats[k]; for (const k in o.rn) it['r:' + k] = o.rn[k]; for (const k of o.ow) it['w:' + k] = 1; for (const k of o.oz) it['z:' + k] = 1; for (const k in o.pe) it['e:' + k] = o.pe[k]; return it; };
+const worth = (g, it) => { let v = g || 0; for (const k in it || {}) v += valOf(k) * it[k]; return v; };
+const ipNet = ip => { ip = String(ip || ''); if (ip.includes(':')) return ip.split(':').slice(0, 4).join(':'); return ip.split('.').slice(0, 3).join('.'); };
+/* defter işlemi (yalnızca defterin sahibi olan dünyada, atomik çalışır) */
+async function lgOp(st, b) {
+  const k = b.k, now = Date.now(); let L = (await st.get(k)) || null;
+  if (L) { L.it = L.it || {}; L.cc = L.cc || []; L.ox = (L.ox || []).filter(x => now - x.t < LG_OUT_WIN); L.sq = L.sq || 0; }
+  if (b.a === 'get') return { ok: 1, L };
+  if (b.a === 'snap') {
+    const n = b.n || {}, it = {}; for (const ik in n.it || {}) if (validItem(ik)) it[ik] = int(n.it[ik], 0, 1e9);
+    const gold = int(n.gold, 0, 1e12), lv = int(n.lv, 1, 150), out = { ok: 1 };
+    if (L) {
+      /* istemci, sunucunun son bildirdiği hareketi henüz işlememişse bu görüntü eskidir: yok say (cihaz değişince 10 dk sonra kabul) */
+      if (int(n.lsq, 0, 1e12) < L.sq && now - (L.sqT || 0) < 10 * 60e3) return { ok: 0, e: 'old' };
+      out.gain = worth(gold, it) - worth(L.gold, L.it); out.h = Math.max(.03, (now - L.t) / 36e5); out.plv = L.lv;
+      /* başkasına devredilip kısa süre içinde yeniden ortaya çıkan değer (çoğaltma imzası) */
+      const og = {}; for (const x of L.ox) og[x.k] = (og[x.k] || 0) + x.q;
+      let dupe = 0; for (const ik in og) { const back = ik === 'g' ? gold - L.gold : (it[ik] || 0) - (L.it[ik] || 0); if (back > 0) dupe += Math.min(back, og[ik]) * (ik === 'g' ? 1 : valOf(ik)); }
+      out.dupe = dupe;
+    } else out.first = 1;
+    const pm = (L ? L.pm || 0 : 0) + (L ? Math.min(now - L.t, 150e3) : 0);
+    out.pm = pm;
+    await st.put(k, { t: now, lv, gold, it, pm, sq: L ? L.sq : 0, sqT: L ? L.sqT || 0 : 0, cc: L ? L.cc : [], ox: L ? L.ox : [] });
+    return out;
+  }
+  if (b.a === 'take' || b.a === 'can') {
+    if (!L || (b.fresh && now - L.t > b.fresh)) return { ok: 0, e: 'sync' };
+    const g = int(b.g, 0, 1e12); if ((L.gold || 0) < g) return { ok: 0, e: 'gold', k: 'g', need: g, have: L.gold || 0 };
+    for (const ik in b.it || {}) { const q = int(b.it[ik], 0, 1e9); if ((L.it[ik] || 0) < q) return { ok: 0, e: 'item', k: ik, need: q, have: L.it[ik] || 0 }; }
+    if (b.a === 'can') return { ok: 1 };
+    if (g) { L.gold -= g; L.ox.push({ t: now, k: 'g', q: g }); }
+    for (const ik in b.it || {}) { const q = int(b.it[ik], 0, 1e9); if (!q) continue; L.it[ik] -= q; if (L.it[ik] <= 0) delete L.it[ik]; L.ox.push({ t: now, k: ik, q }); }
+    L.ox = L.ox.slice(-60); L.sq++; L.sqT = now; await st.put(k, L); return { ok: 1, sq: L.sq };
+  }
+  if (b.a === 'give') { /* alacak (eksi değer borç): sunucunun aracılık ettiği giriş; cc aynı teslimin iki kez işlenmesini önler */
+    if (!L) return { ok: 1, sq: 0 }; /* defter yoksa ilk anlık görüntü gerçek durumu getirecek */
+    if (b.cc) { if (L.cc.includes(b.cc)) return { ok: 1, sq: L.sq }; L.cc = L.cc.concat([b.cc]).slice(-30); }
+    L.gold = Math.max(0, (L.gold || 0) + int(b.g, -1e12, 1e12));
+    for (const ik in b.it || {}) { if (!validItem(ik)) continue; const v = (L.it[ik] || 0) + int(b.it[ik], -1e9, 1e9); if (v > 0) L.it[ik] = (ik[0] === 'w' || ik[0] === 'z') ? 1 : v; else delete L.it[ik]; }
+    if (b.lv) L.lv = int(b.lv, 1, 150);
+    if (!b.nosq) { L.sq++; L.sqT = now; } await st.put(k, L); return { ok: 1, sq: L.sq };
+  }
+  return { ok: 0, e: 'op' };
+}
 
 /* ---- Google Play satın alma doğrulaması ----
    Gizli değişkenler (Cloudflare > Worker > Ayarlar > Değişkenler ve Gizli Değerler):
@@ -91,7 +147,7 @@ export class World {
   async rd(w, k) { if (w === this.me()) { const v = await this.state.storage.get(k); return v === undefined ? null : v; } return (await (await this.kv(w, { op: 'g', k })).json()).v; }
   async fetch(req) {
     const pn = new URL(req.url).pathname;
-    if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); return new Response('bad', { status: 400 }); }
+    if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); if (b.op === 'lg' && /^lg:p[0-9a-f]{14}$/.test(b.k)) return new Response(JSON.stringify(await lgOp(this.state.storage, b))); return new Response('bad', { status: 400 }); }
     const wh = +req.headers.get('x-world') || 0; if (wh && wh !== this.wn) { this.wn = wh; await this.state.storage.put('_wn', wh); }
     if (pn === '/olcum') { try { await this.omFlush(); } catch (e) {} const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('oy:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
     if (pn === '/mh') { /* misafir hunisi (yalnızca dunya-1): mh:<gün> = {b:{id:1}, 3:{..}, c:{..}, k:{..}}; kimlik cihazda üretilen rastgele kısa koddur, kişisel veri değildir */
@@ -154,6 +210,26 @@ export class World {
   saveP(pk, p) { return this.s('u:' + pk, p); }
   fresh(r, now) { return now - r.t < (TTL[r.k] || WEEK); }
   setA(w, f) { const a = this.A(w); f(a); try { w.serializeAttachment(a); } catch (e) {} return a; }
+  /* ---- defter ---- */
+  async lg(pk, body) { const k = 'lg:' + pk, w = shardOf(k), b = { ...body, op: 'lg', k }; return w === this.me() ? await lgOp(this.state.storage, b) : await (await this.kv(w, b)).json(); }
+  /* Devretmeden önce sahiplik kontrolü. Defter eskiyse ya da yetmiyorsa istemciden hemen yeni anlık görüntü istenir ve
+     istek (m verilmişse) bir kez otomatik yeniden gönderilir; yeniden gönderilen istek yine yetmezse reddedilir ve yöneticiye kaydedilir. */
+  /* o: { m: yeniden gönderilecek istek, take: kontrol edip düş, quiet: oyuncuya mesaj yok, late: snq'yu çağıran gönderecek } */
+  async own(ws, a, g, it, o) {
+    o = o || {}; let r;
+    try { r = await this.lg(a.pk, { a: o.take ? 'take' : 'can', g, it, fresh: LG_FRESH }); } catch (e) { if (!o.quiet) this.err(ws, 'Envanter kaydına şu an ulaşılamıyor, biraz sonra tekrar dene.'); return null; }
+    if (r.ok) return r;
+    const retry = o.m && !o.m.re;
+    this.setA(ws, x => { x.snq = Date.now(); }); if (!o.late) this.snd(ws, { t: 'snq', re: retry ? { ...o.m, re: 1 } : undefined });
+    if (retry) return null;
+    if (r.e === 'sync') { if (!o.quiet) this.err(ws, 'Envanterin sunucuyla eşitleniyor, birkaç saniye sonra tekrar dene.'); return null; }
+    if (!o.quiet) this.err(ws, r.e === 'gold' ? 'Sunucudaki kayda göre bu kadar altının yok.' : 'Sunucudaki kayda göre bu eşya sende yok ya da yetersiz.');
+    /* taze anlık görüntüye rağmen yetmiyorsa istemci sahip olmadığı bir şeyi teklif ediyor demektir */
+    { try { await this.alog({ op: '⚠ sahiplik reddi', pk: a.pk, n: a.nick, d: (r.k || '?') + ' istenen ' + (r.need || 0) + ', kayıtta ' + (r.have || 0) }); } catch (e) {} }
+    return null;
+  }
+  async lvOf(pk) { try { const r = await this.lg(pk, { a: 'get' }); return r.L ? r.L.lv || 1 : 1; } catch (e) { return 1; } }
+  async credit(pk, g, it, extra) { try { return await this.lg(pk, { a: 'give', g, it, ...(extra || {}) }); } catch (e) { return { ok: 0 }; } }
 
   /* ---- giriş ---- */
   /* bot doğrulaması (Cloudflare Turnstile): yalnızca TS_KEY + TS_SECRET tanımlıysa. Doğrulanan hesap bu dünyada 24 saat yeniden sorulmaz.
@@ -185,7 +261,7 @@ export class World {
     const p = await this.prof(pk); p.n = nick; let cg = '';
     if (p.cl) { const C = await this.g('c:' + p.cl, null); if (C && C.mem[pk]) { cg = p.cl; C.mem[pk].n = nick; await this.s('c:' + p.cl, C); } else p.cl = null; }
     await this.saveP(pk, p); await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
-    const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? JSON.parse(ap) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
+    const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? JSON.parse(ap) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
     ws.serializeAttachment(a);
     const roster = this.all().map(w => this.A(w)).filter(x => x.id && x.id !== a.id).map(pub);
     this.snd(ws, { t: 'hi', id: a.id, k: pk, roster });
@@ -325,7 +401,9 @@ export class World {
       if (!me.fr[tpk]) return this.err(ws, 'Hediye sadece arkadaşlara.');
       const day = Math.floor(now / 864e5), gs = me.gd === day ? me.gs : 0, g = int(m.g, 1, 1000);
       if (gs >= 3) return this.err(ws, 'Günde en fazla 3 hediye gönderebilirsin.');
-      me.gd = day; me.gs = gs + 1; await this.saveP(a.pk, me); d = { g }; this.snd(ws, { t: 'gok', g });
+      if (await this.susp(a.pk)) return this.err(ws, '🛡 Hesabın güvenlik incelemesinde: hediye gönderme geçici olarak kapalı.');
+      const tk = await this.own(ws, a, g, {}, { m, take: true }); if (!tk) return this.setA(ws, x => { x.ir = 0; });
+      me.gd = day; me.gs = gs + 1; await this.saveP(a.pk, me); d = { g }; this.snd(ws, { t: 'gok', g, lsq: tk.sq });
     }
     else if (k === 'cl') {
       if (!a.cg) return this.err(ws, 'Önce bir klanda olmalısın.');
@@ -339,7 +417,7 @@ export class World {
         if (ta.pi && ta.pi === a.pi) return this.err(ws, 'Zaten aynı partidesiniz.');
       } else {
         if (a.du || a.tr || ta.du || ta.tr) return this.err(ws, 'Biri şu an düello ya da takasta.');
-        if (k === 'du') { const g = int(m.g, 0, 5000); if (!WAGERS.includes(g)) return; d = { g }; }
+        if (k === 'du') { const g = int(m.g, 0, 5000); if (!WAGERS.includes(g)) return; if (g && !(await this.own(ws, a, g, {}, { m }))) return this.setA(ws, x => { x.ir = 0; }); d = { g }; }
       }
     }
     const rq = { rid: rid(8), k, f: a.pk, fn: a.nick, t: now, d };
@@ -358,7 +436,7 @@ export class World {
       const op = await this.prof(r.f), mp2 = await this.prof(a.pk); mp2.fr[r.f] = r.fn; op.fr[a.pk] = a.nick; await this.saveP(a.pk, mp2); await this.saveP(r.f, op);
       await this.fl(ws); if (sw) { this.err(sw, a.nick + ' artık arkadaşın! 🤝'); await this.fl(sw); } this.err(ws, r.fn + ' artık arkadaşın! 🤝'); return;
     }
-    if (r.k === 'gf') { this.snd(ws, { t: 'gift', g: int(r.d.g, 1, 1000), fn: r.fn }); return this.fl(ws); }
+    if (r.k === 'gf') { const g = int(r.d.g, 1, 1000), cr = await this.credit(a.pk, g, {}, { cc: 'gf:' + r.rid }); this.snd(ws, { t: 'gift', g, fn: r.fn, lsq: cr.sq }); return this.fl(ws); }
     if (r.k === 'cj') {
       const C = await this.g('c:' + String(r.d.tag || ''), null); if (!C || !['lead', 'off'].includes((C.mem[a.pk] || {}).r)) return this.fl(ws);
       const ok = await this.joinClan(r.f, r.fn, C.tag); this.err(ws, ok ? r.fn + ' klana alındı.' : 'Katılma tamamlanamadı.'); if (ok && sw) this.err(sw, C.name + ' klanına kabul edildin!'); return this.fl(ws);
@@ -406,10 +484,16 @@ export class World {
     await this.s('pt:' + pid, P); await this.partyPush(pid);
   }
   /* ---- düello ---- */
-  startDuel(w1, w2, g, now) {
+  async startDuel(w1, w2, g, now) {
     const a1 = this.A(w1), a2 = this.A(w2);
+    /* bahis iki taraftan da sunucu defterinde emanete alınır (istemci de 'ds' gelince düşer); kazanan 2 katını alır */
+    let s1 = null, s2 = null;
+    if (g) {
+      s1 = await this.own(w1, a1, g, {}, { take: true }); if (!s1) return this.err(w2, 'Rakibin bahsi karşılayamadı, düello başlamadı.');
+      s2 = await this.own(w2, a2, g, {}, { take: true }); if (!s2) { await this.credit(a1.pk, g, {}, { nosq: 1 }); return this.err(w1, 'Rakibin bahsi karşılayamadı, düello başlamadı.'); }
+    }
     this.setA(w1, x => { x.du = { o: a2.id, hp: 300, g, ct: 0, t0: now }; }); this.setA(w2, x => { x.du = { o: a1.id, hp: 300, g, ct: 0, t0: now }; });
-    const o = { t: 'ds', a: a1.id, b: a2.id, hp: 300, g, an: a1.nick, bn: a2.nick }; this.snd(w1, o); this.snd(w2, o);
+    const o = { t: 'ds', a: a1.id, b: a2.id, hp: 300, g, an: a1.nick, bn: a2.nick }; this.snd(w1, { ...o, lsq: s1 && s1.sq }); this.snd(w2, { ...o, lsq: s2 && s2.sq });
   }
   /* ortak zindan aktarması: yalnızca aynı partideki (aynı dünyadaki) üyelere iletir. Oyun mantığı parti liderinin istemcisinde (host). */
   async dgr(ws, a, m, now) {
@@ -439,14 +523,14 @@ export class World {
     if (!win && !lose && !d1) return;
     if (d1 || d2) { // berabere (süre doldu)
       const g = d1 ? this.A(d1).du.g : 0;
-      for (const w of [d1, d2]) if (w) { this.setA(w, x => { x.du = null; }); this.snd(w, { t: 'de', w: null, g }); }
+      for (const w of [d1, d2]) if (w) { const x0 = this.A(w), cr = g && x0.pk ? await this.credit(x0.pk, g, {}) : null; this.setA(w, x => { x.du = null; }); this.snd(w, { t: 'de', w: null, g, lsq: cr && cr.sq }); }
       return;
     }
     const wa = win ? this.A(win) : null, la = lose ? this.A(lose) : null, g = (wa && wa.du ? wa.du.g : la && la.du ? la.du.g : 0);
     const wid = wa && wa.id, lid = la && la.id;
     if (win) this.setA(win, x => { x.du = null; }); if (lose) this.setA(lose, x => { x.du = null; });
-    const o = { t: 'de', w: wid || null, l: lid || null, g };
-    if (win) this.snd(win, o); if (lose) this.snd(lose, o);
+    const o = { t: 'de', w: wid || null, l: lid || null, g }, cw = g && wa && wa.pk ? await this.credit(wa.pk, 2 * g, {}) : null;
+    if (win) this.snd(win, { ...o, lsq: cw && cw.sq }); if (lose) this.snd(lose, o);
     if (wa && wa.pk) { const p = await this.prof(wa.pk); p.w++; await this.saveP(wa.pk, p); this.setA(win, x => { x.w = p.w; }); await this.lbSet(wa.pk, wa.nick, p); }
     if (la && la.pk) { const p = await this.prof(la.pk); p.l++; await this.saveP(la.pk, p); if (lose) this.setA(lose, x => { x.l = p.l; }); }
   }
@@ -460,14 +544,17 @@ export class World {
 
   /* ---- yönetim: ban, susturma, eşya kuyruğu, oyuncu anlık görüntüsü ---- */
   async snap(ws, a, m, now) {
-    if (now - (a.sn || 0) < 100e3) return; this.setA(ws, x => { x.sn = now; });
+    /* normalde 100 sn'de bir; sunucu bir devretme öncesi istediyse (snq) 3 sn sonra da kabul edilir */
+    const asked = a.snq && now - a.snq < 30e3 && now - (a.sn || 0) > 3e3;
+    if (!asked && now - (a.sn || 0) < 100e3) return; this.setA(ws, x => { x.sn = now; x.snq = 0; });
     const d = m.d; if (!d || typeof d !== 'object') return;
     const mp = (o, re, n) => { const r = {}; if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, n)) if (re.test(k)) { const v = int(o[k], 0, 1e9); if (v) r[k] = v; } return r; };
     const ls = (o, n) => (o && typeof o === 'object' ? Object.keys(o).filter(k => /^\w{1,16}:\d{1,2}$/.test(k) && o[k]).slice(0, n) : []);
     const o = { cls: clean(d.cls, 14), lv: int(d.lv, 1, 999), xp: int(d.xp, 0, 1e12), gold: int(d.gold, 0, 1e12), jt: int(d.jt, 0, 1e12), wt: int(d.wt, 0, 99), at: int(d.at, 0, 99), mats: mp(d.mats, /^\w{1,16}$/, 60), rn: mp(d.rn, /^\w{1,16}$/, 40), ow: ls(d.ow, 80), oz: ls(d.oz, 80), pe: mp(d.pe, /^\w{1,16}$/, 40) };
     const pv = await this.g('sn:' + a.pk, null), inc = a.inc || 0; this.setA(ws, x => { x.inc = 0; });
     await this.s('sn:' + a.pk, { t: now, w: this.me(), n: a.nick, d: o });
-    try { await this.refDone(a.pk, a.nick, o.lv, now); } catch (e) {}
+    let lr = null; try { lr = await this.lg(a.pk, { a: 'snap', n: { lv: o.lv, gold: o.gold, it: snapItems(o), lsq: d.lsq } }); } catch (e) {}
+    try { await this.refDone(a.pk, a.nick, o.lv, now, lr && lr.ok ? lr.pm || 0 : 0); } catch (e) {}
     /* Akla yatkınlık denetimi: altın/seviye oyunda kazanılabilecek hızın çok üstündeyse hesap karantinaya alınır (pazar + takas kapanır, yönetici görür). */
     const why = [];
     if (d.lv > 150) why.push('seviye ' + d.lv);
@@ -476,6 +563,13 @@ export class World {
       const h = Math.max(.03, (now - pv.t) / 36e5), dg = o.gold - pv.d.gold - inc, cap = 1e5 + h * (1e5 + o.lv * 8e3);
       if (dg > cap) why.push('+' + dg + ' altın / ' + h.toFixed(2) + ' sa');
       if (pv.d.lv >= 10 && o.lv - pv.d.lv > 3 + h * 12) why.push('Sv ' + pv.d.lv + '→' + o.lv + ' / ' + h.toFixed(2) + ' sa');
+    }
+    /* Defter denetimi: altın + eşya değeri (server/degerler.js) birlikte, sunucunun aracılık ettiği girişler hariç.
+       Başkasına devredilen değerin kısa sürede "geri gelmesi" çoğaltma imzasıdır; serveti de gerçekten artırdıysa karantina. */
+    if (lr && lr.ok && !lr.first) {
+      const rate = lr.h * (1e5 + o.lv * 8e3);
+      if (lr.gain > 1e5 + rate) why.push('servet +' + Math.round(lr.gain) + ' / ' + lr.h.toFixed(2) + ' sa');
+      if (Math.min(lr.dupe || 0, lr.gain) > 2000 + rate) why.push('devredilen değer geri geldi: ' + Math.round(lr.dupe));
     }
     if (why.length && !(await this.g('sus:' + a.pk, null))) { await this.s('sus:' + a.pk, { t: now, n: a.nick, why: why.join(', ') }); const sx = await this.g('susx', {}); sx[a.pk] = { n: a.nick, t: now, why: why.join(', ').slice(0, 120) }; const ks = Object.keys(sx); if (ks.length > 200) delete sx[ks[0]]; await this.s('susx', sx); await this.alog({ op: '🛡 karantina', pk: a.pk, n: a.nick, d: why.join(', ') }); }
   }
@@ -513,19 +607,23 @@ export class World {
     if (now - (a.rft || 0) < 3000) return R({ ok: false, e: 'hizli' }); this.setA(ws, x => { x.rft = now; });
     const code = String(m.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); if (code.length < 6) return R({ ok: false, e: 'kod' });
     if (await this.g('rf:' + a.pk, null)) return R({ ok: false, e: 'kullanildi' });
+    if (!a.ev) return R({ ok: false, e: 'dogrula' }); /* e-postası doğrulanmamış hesap davet kodu kullanamaz (bedava hesap çiftçiliğine karşı) */
     const sn = await this.g('sn:' + a.pk, null), lv = Math.max(a.lv || 1, sn && sn.d ? sn.d.lv || 1 : 1); if (lv > 10) return R({ ok: false, e: 'lv' });
     const by = await this.g('rc:' + code, null); if (!by) return R({ ok: false, e: 'kod' }); if (by === a.pk) return R({ ok: false, e: 'kendi' });
     if (await this.susp(a.pk)) return R({ ok: false, e: 'sus' });
+    const ipk = 'rip:' + await sha('ip|' + ipNet(a.ip)), ipr = (a.ip ? await this.g(ipk, []) : []).filter(t => now - t < REF_IP_WIN);
+    if (ipr.length >= REF_IP_MAX) return R({ ok: false, e: 'ag' });
     const st = await this.g('rfn:' + by, { n: 0, d: 0, l: [] }); if (st.n >= REF_MAX) return R({ ok: false, e: 'dolu' });
     st.n++; st.l = (st.l || []).concat([{ n: clean(a.nick, 16), t: now, d: 0 }]).slice(-REF_MAX);
-    await this.s('rfn:' + by, st); await this.s('rf:' + a.pk, { by, t: now, done: 0, n: clean(a.nick, 16) });
+    await this.s('rfn:' + by, st); await this.s('rf:' + a.pk, { by, t: now, done: 0, n: clean(a.nick, 16) }); if (a.ip) await this.s(ipk, ipr.concat([now]).slice(-10));
     const q = { id: rid(8), k: 'give', at: now, g: 5000, it: { gem: 50, 'm:pt_x': 3 }, msg: '🤝 Davetle geldin, hoş geldin hediyesi' };
     const L = await this.g('adm:' + a.pk, []); L.push(q); await this.s('adm:' + a.pk, L.slice(-30)); this.snd(ws, { t: 'adm', q });
     await this.alog({ op: '🤝 davet', pk: a.pk, n: a.nick, d: 'davet eden: ' + (st.nick || by) });
     return R({ ok: true, by: st.nick || '' });
   }
-  async refDone(pk, nick, lv, now) {
-    if (lv < 15) return; const r = await this.g('rf:' + pk, null); if (!r || r.done) return; if (await this.susp(pk)) return;
+  async refDone(pk, nick, lv, now, pm) {
+    /* ödül: davet edilen 15. seviye + sunucuda ölçülen en az 5 saat çevrimiçi oyun + karantinada değil */
+    if (lv < 15 || (pm || 0) < REF_MIN_PM) return; const r = await this.g('rf:' + pk, null); if (!r || r.done) return; if (await this.susp(pk)) return;
     r.done = 1; r.dt = now; await this.s('rf:' + pk, r);
     const st = await this.g('rfn:' + r.by, { n: 0, d: 0, l: [] }); st.d = (st.d || 0) + 1; (st.l || []).forEach(x => { if (x.n === r.n) x.d = 1; }); await this.s('rfn:' + r.by, st);
     const q = { id: rid(8), k: 'give', at: now, g: 15000, it: { gem: 150 }, msg: '🤝 Davet ödülü: ' + clean(nick, 16) + ' 15. seviyeye ulaştı' };
@@ -538,6 +636,9 @@ export class World {
     const id = clean(m.id, 12); if (!id) return;
     const q = await this.g('adm:' + a.pk, []), r = q.filter(x => x.id !== id);
     const it = q.find(x => x.id === id); if (it && it.g > 0) this.setA(ws, x => { x.inc = (x.inc || 0) + it.g; });
+    /* yönetici/davet kuyruğu teslim edilince sunucu defterine de işlenir (istemci zaten uyguladı; sıra numarası artmaz) */
+    if (it && (it.k === 'give' || it.k === 'take')) { const sg = it.k === 'take' ? -1 : 1, gi = {}; for (const k of Object.keys(it.it || {})) if (validItem(k)) gi[k] = sg * it.it[k]; await this.credit(a.pk, sg * (it.g || 0), gi, { cc: 'adm:' + it.id, nosq: 1 }); }
+    else if (it && it.k === 'lv') await this.credit(a.pk, 0, {}, { lv: it.v, cc: 'adm:' + it.id, nosq: 1 });
     if (r.length !== q.length) { if (r.length) await this.s('adm:' + a.pk, r); else await this.del('adm:' + a.pk); await this.alog({ op: 'teslim', pk: a.pk, n: a.nick, d: id }); }
   }
   async alog(e) { const L = await this.g('alog', []); L.push({ t: Date.now(), ...e }); await this.s('alog', L.slice(-200)); }
@@ -579,7 +680,8 @@ export class World {
   async startTrade(w1, w2) {
     const a1 = this.A(w1), a2 = this.A(w2), tid = rid(6);
     if (a1.pk && a1.pk === a2.pk) return this.snd(w1, { t: 'tx', m: 'Kendinle takas yapamazsın.' });
-    if ((a1.lv || 1) < 5 || (a2.lv || 1) < 5) { for (const w of [w1, w2]) this.snd(w, { t: 'tx', m: 'Takas için iki tarafın da en az 5. seviye olması gerekir.' }); return; }
+    /* seviye, istemcinin o an söylediği değil sunucu defterindeki (anlık görüntü denetiminden geçmiş) seviyedir */
+    if ((await this.lvOf(a1.pk)) < 5 || (await this.lvOf(a2.pk)) < 5) { for (const w of [w1, w2]) this.snd(w, { t: 'tx', m: 'Takas için iki tarafın da en az 5. seviye olması gerekir.' }); return; }
     const T = { a: { id: a1.id, n: a1.nick, g: 0, it: {}, lk: 0, ok: 0 }, b: { id: a2.id, n: a2.nick, g: 0, it: {}, lk: 0, ok: 0 } };
     this.setA(w1, x => { x.tr = tid; }); this.setA(w2, x => { x.tr = tid; }); await this.s('tr:' + tid, T); this.tpush(T);
   }
@@ -603,7 +705,7 @@ export class World {
     const fair = (k, f, n) => { const m = med(k); return m ? Math.max(1, Math.min(f, m * n * 2)) : f; };
     if (b.a === 'add') {
       const k = String(b.ik || ''), n = k[0] === 'm' ? int(b.n, 1, 9999) : 1, f = fair(k, int(b.f, 1, 5e7), n), pr = int(b.pr, 1, 2e8), [lo, hi] = band(f);
-      if (!/^[mrwze]:[\w:]{1,24}$/.test(k)) out.ok = 0, out.e = 'Geçersiz eşya.';
+      if (!/^[mrwze]:[\w:]{1,24}$/.test(k) || !validItem(k)) out.ok = 0, out.e = 'Geçersiz eşya.';
       else if (pr < lo || pr > hi) out.ok = 0, out.e = 'Fiyat ' + lo + ' – ' + hi + ' arasında olmalı.';
       else if (S.L.filter(l => l.s === pk).length >= 8) out.ok = 0, out.e = 'En fazla 8 ilanın olabilir.';
       else if (S.L.length >= 300) out.ok = 0, out.e = 'Pazar şu an dolu, biraz sonra dene.';
@@ -612,6 +714,7 @@ export class World {
       const i = S.L.findIndex(l => l.id === String(b.id || ''));
       if (i < 0) out.ok = 0, out.e = 'İlan artık yok (satılmış ya da kaldırılmış).';
       else if (S.L[i].s === pk) out.ok = 0, out.e = 'Kendi ilanını satın alamazsın.';
+      else if (int(b.pr, 0, 2e8) !== S.L[i].pr) out.ok = 0, out.e = 'İlanın fiyatı değişmiş. Listeyi yenileyip tekrar dene.';
       else if ((Qf(pk).it || []).length >= 30) out.ok = 0, out.e = 'Teslim kutun dolu, önce Oyuncu Pazarı sekmesini yenileyip topla.';
       else { const l = S.L[i]; S.L.splice(i, 1); const bq = Qf(pk); bq.it.push(l.k + (l.n > 1 ? '#' + l.n : '')); (S.B[pk] = S.B[pk] || []).push(l.id); if (S.B[pk].length > 12) S.B[pk].shift(); out.id = l.id; const q = Qf(l.s); q.g += Math.max(1, Math.floor(l.pr * .95)); q.sold = (q.sold || 0) + 1; (S.H[l.k] = S.H[l.k] || []).push(Math.max(1, Math.round(l.pr / (l.n || 1)))); if (S.H[l.k].length > 6) S.H[l.k].shift(); out.k = l.k; out.n = l.n || 1; out.pr = l.pr; }
     } else if (b.a === 'cancel') {
@@ -639,8 +742,30 @@ export class World {
     const b = { a: map[m.t], pk: a.pk, sn: a.nick, ik: m.k, n: m.n, f: m.f, pr: m.pr, id: m.id, c: m.c, q: int(m.q, 0, 1e9), op: 'mk', k: 'mkx' };
     if (b.a === 'add' && bad(clean(a.nick, 16))) b.sn = 'Oyuncu';
     if ((b.a === 'add' || b.a === 'buy') && await this.susp(a.pk)) return this.snd(ws, { t: 'mkr', ok: 0, a: b.a, q: b.q, e: '🛡 Hesabın güvenlik incelemesinde: pazar geçici olarak kapalı. Hata olduğunu düşünüyorsan yöneticiye yaz.' });
-    let r; try { const w = shardOf('mkx'); r = w === this.me() ? await this.mkApply(b) : await (await this.kv(w, b)).json(); } catch (e) { return this.snd(ws, { t: 'mkr', ok: 0, a: b.a, q: b.q, e: 'Pazara şu an ulaşılamıyor.' }); }
-    if (b.a === 'collect' && r.d && r.d.g > 0) this.setA(ws, x => { x.inc = (x.inc || 0) + r.d.g; });
+    /* İlan verilen eşya ve satın alma bedeli önce sunucu defterinden emanete alınır; pazar işlemi tutmazsa iade edilir.
+       (İstemci de aynı anda kendi tarafında düşüyor; bu yüzden eşitleme isteği (snq) hata yanıtından SONRA gönderilir.) */
+    const fail = (e, lsq) => this.snd(ws, { t: 'mkr', ok: 0, a: b.a, q: b.q, e, lsq });
+    let esc = null, tk = null;
+    if (b.a === 'add') {
+      const k = String(m.k || ''), n = k[0] === 'm' ? int(m.n, 1, 9999) : 1;
+      if (!validItem(k)) return fail('Geçersiz eşya.');
+      b.n = n; b.f = Math.max(1, valOf(k) * n); /* adil değer sunucudaki tablodan (server/degerler.js), istemcinin söylediğinden değil */
+      esc = { g: 0, it: { [k]: n } };
+    } else if (b.a === 'buy') {
+      const pr = int(m.pr, 0, 2e8); if (!pr) return fail('Oyunun eski bir sürümü açık: sayfayı yenileyip tekrar dene.');
+      esc = { g: pr, it: {} };
+    }
+    if (esc) {
+      tk = await this.own(ws, a, esc.g, esc.it, { take: true, quiet: true, late: true });
+      if (!tk) { fail(esc.g ? 'Sunucudaki kayda göre bu kadar altının yok ya da envanterin henüz eşitlenmedi. Birkaç saniye sonra tekrar dene.' : 'Sunucudaki kayda göre bu eşya sende yok ya da envanterin henüz eşitlenmedi. Birkaç saniye sonra tekrar dene.'); this.snd(ws, { t: 'snq' }); return; }
+    }
+    let r; try { const w = shardOf('mkx'); r = w === this.me() ? await this.mkApply(b) : await (await this.kv(w, b)).json(); } catch (e) { if (esc) await this.credit(a.pk, esc.g, esc.it, { nosq: 1 }); return fail('Pazara şu an ulaşılamıyor.', tk && tk.sq); }
+    if (esc) { if (!r.ok) await this.credit(a.pk, esc.g, esc.it, { nosq: 1 }); r.lsq = tk.sq; }
+    if (b.a === 'collect' && r.d) {
+      const it = {}; for (const e of r.d.it || []) { const [k, n] = String(e).split('#'); if (validItem(k)) it[k] = (it[k] || 0) + Math.max(1, Math.min(9999, +n || 1)); }
+      const cr = await this.credit(a.pk, r.d.g || 0, it, { cc: 'mk:' + r.d.c }); r.lsq = cr.sq;
+      if (r.d.g > 0) this.setA(ws, x => { x.inc = (x.inc || 0) + r.d.g; });
+    }
     r.t = 'mkr'; r.me = a.pk; this.snd(ws, r);
   }
 
@@ -700,18 +825,31 @@ export class World {
   }
   async tradeAct(ws, a, m) {
     if (!a.tr) return; if (m.t === 'tx') return this.tradeCancel(a.tr, 'Takas iptal edildi.');
-    const T = await this.g('tr:' + a.tr, null); if (!T) return; const s = T.a.id === a.id ? 'a' : 'b', o = s === 'a' ? 'b' : 'a';
+    let T = await this.g('tr:' + a.tr, null); if (!T) return; const s = T.a.id === a.id ? 'a' : 'b';
     if (m.t === 'to') { const c = cleanOffer(m.g, m.it); T[s].g = c.g; T[s].it = c.it; T.a.lk = T.b.lk = T.a.ok = T.b.ok = 0; }
     else if (m.t === 'tl') { T[s].lk = T[s].lk ? 0 : 1; T.a.ok = T.b.ok = 0; }
     else if (m.t === 'tc') {
       if (!(T.a.lk && T.b.lk)) return;
       for (const x of ['a', 'b']) { const w = this.byId(T[x].id), pk = w && this.A(w).pk; if (pk && await this.susp(pk)) return this.tradeCancel(a.tr, '🛡 ' + T[x].n + ' hesabı güvenlik incelemesinde, takas yapılamaz.'); }
+      /* onaylayan, teklif ettiğinin sunucu defterinde gerçekten kendisinde olduğunu kanıtlamalı (gerekirse yeni anlık görüntü istenir, onay bir kez otomatik yinelenir) */
+      const mine = JSON.stringify([T[s].g, T[s].it]);
+      if (!(await this.own(ws, a, T[s].g, T[s].it, { m }))) return;
+      T = await this.g('tr:' + a.tr, null); if (!T || !(T.a.lk && T.b.lk) || JSON.stringify([T[s].g, T[s].it]) !== mine) return;
       T[s].ok = 1;
       if (T.a.ok && T.b.ok) {
+        const W = { a: this.byId(T.a.id), b: this.byId(T.b.id) }, PK = { a: W.a && this.A(W.a).pk, b: W.b && this.A(W.b).pk };
+        if (!PK.a || !PK.b) return this.tradeCancel(a.tr, 'Karşı taraf ayrıldı, takas iptal.');
         const day = Math.floor(Date.now() / 864e5), vol = T.a.g + T.b.g, lim = [];
-        for (const x of ['a', 'b']) { const w = this.byId(T[x].id), pk = w && this.A(w).pk; if (!pk) continue; const k = 'tv:' + pk, v = await this.g(k, null), cur = v && v.d === day ? v : { d: day, n: 0, g: 0 }; cur.n++; cur.g += vol; if (cur.n > 40 || cur.g > 1000000) lim.push(T[x].n); else await this.s(k, cur); }
+        /* günlük takas hacmi 'tq:' anahtarında (eskiden 'tv:' idi ve Turnstile kaydıyla çakışıyordu) */
+        for (const x of ['a', 'b']) { const k = 'tq:' + PK[x], v = await this.g(k, null), cur = v && v.d === day ? v : { d: day, n: 0, g: 0 }; cur.n++; cur.g += vol; if (cur.n > 40 || cur.g > 1000000) lim.push(T[x].n); else await this.s(k, cur); }
         if (lim.length) return this.tradeCancel(a.tr, 'Günlük takas sınırı aşıldı (' + lim.join(', ') + '). Yarın tekrar dene.');
-        for (const x of ['a', 'b']) { const w = this.byId(T[x].id), y = x === 'a' ? 'b' : 'a'; if (w) { this.setA(w, z => { z.tr = null; z.inc = (z.inc || 0) + (T[y].g || 0); }); this.snd(w, { t: 'td', give: { g: T[x].g, it: T[x].it }, get: { g: T[y].g, it: T[y].it }, fn: T[y].n }); } }
+        /* önce iki taraftan da düş (atomik, defterin sahibi dünyada), sonra karşılıklı ekle */
+        const ta = await this.lg(PK.a, { a: 'take', g: T.a.g, it: T.a.it, fresh: 10 * 60e3 });
+        if (!ta.ok) return this.tradeCancel(a.tr, 'Takas tamamlanamadı: ' + T.a.n + ' teklifini karşılayamıyor.');
+        const tb = await this.lg(PK.b, { a: 'take', g: T.b.g, it: T.b.it, fresh: 10 * 60e3 });
+        if (!tb.ok) { await this.credit(PK.a, T.a.g, T.a.it, { nosq: 1 }); return this.tradeCancel(a.tr, 'Takas tamamlanamadı: ' + T.b.n + ' teklifini karşılayamıyor.'); }
+        const G = { a: await this.credit(PK.a, T.b.g, T.b.it), b: await this.credit(PK.b, T.a.g, T.a.it) };
+        for (const x of ['a', 'b']) { const w = W[x], y = x === 'a' ? 'b' : 'a'; if (w) { this.setA(w, z => { z.tr = null; z.inc = (z.inc || 0) + (T[y].g || 0); }); this.snd(w, { t: 'td', give: { g: T[x].g, it: T[x].it }, get: { g: T[y].g, it: T[y].it }, fn: T[y].n, lsq: G[x].sq }); } }
         await this.state.storage.delete('tr:' + a.tr); return;
       }
     }
@@ -765,17 +903,32 @@ export class World {
     await this.s('c:' + tag, C); await this.cidx(C); await this.clanPush(tag);
   }
   async clanDonate(ws, a, m) {
-    if (!a.cg) return; const g = int(m.g, 1, 100000), C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk]) return;
+    if (!a.cg) return; const g = int(m.g, 1, 100000); let C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk]) return;
+    if (await this.susp(a.pk)) return this.err(ws, '🛡 Hesabın güvenlik incelemesinde: bağış geçici olarak kapalı.');
+    /* bağış sunucu defterindeki altından düşülür: olmayan altınla klan XP'si şişirilemez */
+    const tk = await this.own(ws, a, g, {}, { m, take: true }); if (!tk) return;
+    C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk]) { await this.credit(a.pk, g, {}, { nosq: 1 }); return; }
     C.xp += g; C.mem[a.pk].c += g; C.msgs.push({ n: '📢', m: a.nick + ' kasaya ' + g + ' altın bağışladı.', t: Date.now() }); C.msgs = C.msgs.slice(-40);
-    await this.s('c:' + a.cg, C); await this.cidx(C); this.snd(ws, { t: 'cdok', g }); await this.clanPush(a.cg);
+    await this.s('c:' + a.cg, C); await this.cidx(C); this.snd(ws, { t: 'cdok', g, lsq: tk.sq }); await this.clanPush(a.cg);
   }
   async clanDepot(ws, a, m) {
-    if (!a.cg) return; const k = String(m.k || ''); if (!/^(m:[a-z_0-9]{1,14}|r:[a-z]{2,12}|w:[a-z]{3,10}:\d{1,2})$/.test(k)) return;
-    const q = (k[0] === 'w' || k[0] === 'z') ? 1 : int(m.q, 1, 999), C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk]) return; C.dep = C.dep || {};
-    const cap = 300 + 200 * lvl(C.xp), tot = Object.values(C.dep).reduce((s, v) => s + v, 0), nm = clean(m.n, 24) || k, me = C.mem[a.pk];
-    if (m.t === 'cdp') { if (tot + q > cap) return this.err(ws, 'Klan deposu dolu (' + cap + ').'); if (Object.keys(C.dep).length >= 60 && !C.dep[k]) return this.err(ws, 'Depoda çok fazla tür var.'); C.dep[k] = (C.dep[k] || 0) + q; C.msgs.push({ n: '📦', m: a.nick + ' depoya ' + q + '× ' + nm + ' koydu.', t: Date.now() }); }
+    if (!a.cg) return; const k = String(m.k || ''); if (!/^(m:[a-z_0-9]{1,14}|r:[a-z]{2,12}|w:[a-z]{3,10}:\d{1,2})$/.test(k) || !validItem(k)) return;
+    const q = (k[0] === 'w' || k[0] === 'z') ? 1 : int(m.q, 1, 999); let C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk]) return; C.dep = C.dep || {};
+    const nm = clean(m.n, 24) || k, me = C.mem[a.pk]; let lsq;
+    const room = C => { const cap = 300 + 200 * lvl(C.xp), tot = Object.values(C.dep || {}).reduce((s, v) => s + v, 0); if (tot + q > cap) return 'Klan deposu dolu (' + cap + ').'; if (Object.keys(C.dep || {}).length >= 60 && !(C.dep || {})[k]) return 'Depoda çok fazla tür var.'; return ''; };
+    if (m.t === 'cdp') {
+      const full = room(C); if (full) return this.err(ws, full);
+      if (await this.susp(a.pk)) return this.err(ws, '🛡 Hesabın güvenlik incelemesinde: depoya koyma geçici olarak kapalı.');
+      /* depoya konan eşya önce sunucu defterinden düşülür: sahip olunmayan eşya depoya bırakılamaz */
+      const tk = await this.own(ws, a, 0, { [k]: q }, { m, take: true }); if (!tk) return;
+      C = await this.g('c:' + a.cg, null); const full2 = C && C.mem[a.pk] ? room(C) : 'Klan bulunamadı.';
+      if (full2) { await this.credit(a.pk, 0, { [k]: q }, { nosq: 1 }); return this.err(ws, full2); }
+      C.dep = C.dep || {}; C.dep[k] = (C.dep[k] || 0) + q; lsq = tk.sq; C.msgs.push({ n: '📦', m: a.nick + ' depoya ' + q + '× ' + nm + ' koydu.', t: Date.now() });
+    }
     else { if (!(me.r === 'lead' || me.r === 'off' || C.dw)) return this.err(ws, 'Bu klanda depodan sadece lider ve subaylar alabilir.'); if ((C.dep[k] || 0) < q) return this.err(ws, 'Depoda yeterli yok.'); C.dep[k] -= q; if (!C.dep[k]) delete C.dep[k]; C.msgs.push({ n: '📦', m: a.nick + ' depodan ' + q + '× ' + nm + ' aldı.', t: Date.now() }); }
-    C.msgs = C.msgs.slice(-40); await this.s('c:' + a.cg, C); this.snd(ws, { t: 'cdr', a: m.t === 'cdp' ? 'p' : 'w', k, q }); await this.clanPush(a.cg);
+    C.msgs = C.msgs.slice(-40); await this.s('c:' + a.cg, C);
+    if (m.t !== 'cdp') { const cr = await this.credit(a.pk, 0, { [k]: q }); lsq = cr.sq; }
+    this.snd(ws, { t: 'cdr', a: m.t === 'cdp' ? 'p' : 'w', k, q, lsq }); await this.clanPush(a.cg);
   }
   async clanDepotToggle(ws, a, m) {
     if (!a.cg) return; const C = await this.g('c:' + a.cg, null); if (!C || !C.mem[a.pk] || C.mem[a.pk].r !== 'lead') return;
