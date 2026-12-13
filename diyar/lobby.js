@@ -114,6 +114,7 @@ function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.
 '<button class="row" id="s4"><span>📳</span><b>Titreşim<br><small>Hasar ve seviye atlamada</small></b>'+tg(vib,'Açık','Kapalı')+'</button>'+
    '<button class="row" id="s6"><span>🔊</span><b>Ses<br><small>Müzik ve efektler</small></b>'+'<span class="tg'+(snd?' on':'')+'">'+['Kapalı','Efektler','Müzik + efekt'][snd]+'</span></button>'+
    '<button class="row" id="s7"><span>👤</span><b>Hesap<br><small>'+esc(a.email())+'</small></b><span class="tg">Çıkış yap</span></button>'+
+   '<button class="row" id="s12"><span>🔑</span><b>Şifremi değiştir<br><small>Şifre değiştirme bağlantısı e-postana gelir</small></b></button>'+
    '<button class="row danger" id="s8"><span>🗑</span><b>Karakteri sil<br><small>Geri alınamaz</small></b></button>'+
    '<button class="row danger" id="s9"><span>⛔</span><b>Hesabımı sil<br><small>Hesap ve tüm veriler kalıcı olarak silinir</small></b></button>'+
    '<button class="row" id="s10"><span>📜</span><b>Kullanım Koşulları ve Gizlilik<br><small>Kurallar, veriler, bildirme ve engelleme</small></b></button>';show(h);
@@ -124,7 +125,10 @@ function settings(){var a=api(),pix=!(window.YPX)||YPX.want(),pk=window.YPX?YPX.
   $('#s3').onclick=function(){try{localStorage.setItem('yd-lowfx',low?'0':'1')}catch(e){}var on=!low;window.YD_LOWFX=on;document.body.classList.toggle('lowfx',on);settings()};
   $('#s11').onclick=function(){try{localStorage.setItem('yd-tik',tik?'0':'1')}catch(e){}settings()};$('#s4').onclick=function(){try{localStorage.setItem('yd-vib',vib?'0':'1')}catch(e){}settings()};
   $('#s6').onclick=function(){try{localStorage.setItem('yd-ses',(snd+1)%3)}catch(e){}settings()};
-  $('#s7').onclick=function(){if(window.YMS&&YMS.on()){close();__yd.goGate();return}a.signOut()};if(window.YMS&&YMS.on()){var s7=$('#s7');s7.innerHTML='<span>💾</span><b>Hesap aç<br><small>Misafir karakterin taşınır · 🎁 kayıt hediyesi</small></b><span class="tg on">Aç</span>';var s9=$('#s9');if(s9)s9.style.display='none'}
+  $('#s7').onclick=function(){if(window.YMS&&YMS.on()){close();__yd.goGate();return}a.signOut()};if(window.YMS&&YMS.on()){var s7=$('#s7');s7.innerHTML='<span>💾</span><b>Hesap aç<br><small>Misafir karakterin taşınır · 🎁 kayıt hediyesi</small></b><span class="tg on">Aç</span>';var s9=$('#s9');if(s9)s9.style.display='none';var s12=$('#s12');if(s12)s12.style.display='none'}
+  /* şifre değiştirme: Firebase'in kendi e-posta bağlantısıyla (sitedeki Hesap sayfasıyla aynı yol) */
+  var pwb=0;$('#s12').onclick=function(){if(pwb)return;var sm=$('#s12').querySelector('small'),em=a.email();if(!em||!window.YXAcct||!YXAcct.reset){sm.textContent='Şu an gönderilemedi. Sayfayı yenileyip tekrar dene.';return}pwb=1;sm.textContent='Gönderiliyor…';
+   YXAcct.reset(em).then(function(){sm.textContent='Bağlantı '+em+' adresine gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.'},function(e){sm.textContent=(e&&e.msg)||'Gönderilemedi. Biraz sonra tekrar dene.'}).then(function(){pwb=0})};
   var armed=0;$('#s8').onclick=function(){if(!armed){armed=1;$('#s8').querySelector('small').textContent='Emin misin? Silmek için tekrar bas';setTimeout(function(){armed=0},4000);return}a.del()}}
 window.YLB={open:open,close:close};
 /* oyun bu dosyadan önce karakter ekranını açtıysa lobiyi şimdi aç */

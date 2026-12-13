@@ -288,6 +288,7 @@ export class World {
     if (j && Array.isArray(j['error-codes']) && j['error-codes'].includes('invalid-input-secret')) { console.log('TURNSTILE: TS_SECRET geçersiz'); return red(); }
     const hostOk = typeof j.hostname === 'string' && /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
     if (j && j.success && hostOk) { this.tsOk = now; this.tsUy = 0; await this.state.storage.put(k, now); return true; }
+    console.log('TURNSTILE: doğrulanmadı', JSON.stringify({ hata: j && j['error-codes'], host: j && j.hostname, basari: !!(j && j.success) }));
     return red();
   }
   async hi(ws, m, now) {
