@@ -73,7 +73,7 @@ function drawBoard(c,x,y,t,plate){var ol='#1b1530';c.save();c.lineJoin='round';
     c.fillStyle=ol;c.font='900 14px "Chakra Petch",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',x+40,y-73+b)}
   c.restore();if(plate)plate(c,x,y-86,'Diyar Gazetesi','#e8c070')}
 function collect(ents,ctx,Y,t,plate){var p=pos(Y);ents.push({y:p.y,f:function(){drawBoard(ctx,p.x,p.y,t,plate)}})}
-function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
 var CSS='<style>.ygz,.ygz *{font-family:Georgia,"Times New Roman",serif!important;color:#2b2318!important;text-shadow:none!important}'+'.ygz{background:#f4ecd6!important;border-radius:6px;padding:14px 14px 10px;box-shadow:inset 0 0 0 1px #cbb88f,inset 0 0 40px rgba(120,90,40,.18)}'+'.ygz .gk{color:#8a3b2a!important}.ygz div{background:transparent!important;border-color:#8a7a60}</style>';
 function html(){var top=HABER[0],rest=HABER.slice(1),F='';
   var h=CSS+'<div class="ygz" style="background:#f4ecd6;color:#2b2318;border-radius:6px;padding:14px 14px 10px;box-shadow:inset 0 0 0 1px #cbb88f,inset 0 0 40px rgba(120,90,40,.18)">'+

@@ -105,7 +105,7 @@ function ui(){mk();var on=!!(G&&G.mode==='world'&&S.near&&gate);btn.style.displa
   var h='';if(G&&G.mode==='world'&&gate&&P&&St().f){var d=Math.hypot(G.px-gate.x,G.py-gate.y)/TS;if(d<60&&d>2.4)h='🏛 Esthar · '+Math.round(d*2)+' m · '+dirTxt()}
   if(G&&G.mode==='dungeon'&&G.dg&&G.dg.id===ID){var w=Y.DUNGEONS[ID].stages[G.dg.stage];h=G.dg.done||!w?'🏛 Esthar fethedildi':(G.dg.stage<0?'🏛 Esthar · kubbe açılıyor':'🏛 Esthar · '+w.n+' · '+(G.dg.stage+1)+'/7')}
   if(h!==lastHud){hud.textContent=h;lastHud=h}hud.style.display=h&&!document.querySelector('.pan.on')?'block':'none'}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function open(html){mk();pan.innerHTML='<div class="bx">'+html+'</div>';pan.style.display='flex';var c=pan.querySelector('[data-x]');if(c)c.onclick=closePanel;var g=pan.querySelector('[data-go]');if(g)g.onclick=enter;var s=pan.querySelector('[data-story]');if(s)s.onclick=storyPanel;var gg=pan.querySelector('[data-gate]');if(gg)gg.onclick=function(){showPanel()};var m=pan.querySelector('[data-mem]');if(m)m.onclick=function(){memPanel(-1)}}
 function closePanel(){if(pan)pan.style.display='none'}
 function storyPanel(){var o=St();o.i=1;D.saveNow();open('<h2>Kayıp Kent Esthar</h2><div class="k">Kadim bir kentin mühürlü kapısı</div>'+

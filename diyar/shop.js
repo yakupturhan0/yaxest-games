@@ -11,7 +11,7 @@ function A(){return window.__lb}
 function P(){return A()&&A().P()}
 function Y(){return window.YD}
 function save(){try{A().save()}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[<>&"']/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){n=Math.round(n||0);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'B':String(n)}
 function gem(){var p=P();return p?(p.gem|0):0}
 function jet(){try{return YX.coins()}catch(e){return 0}}

@@ -4,7 +4,7 @@
 (function(){
 var L=null,raf=0,sheet=null,LST={};
 function $(s){return L.querySelector(s)}
-function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[<>&"']/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]})}
 function api(){return window.__lb}
 function wname(n){var W=(window.YNet&&YNet.WNAMES)||[];return n>0?(W[n-1]||'Dünya '+n):'Çevrimdışı'}
 function curW(){var w=1;try{var v=localStorage.getItem('yx-world');if(v!==null)w=+v}catch(e){}return w}

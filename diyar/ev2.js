@@ -38,7 +38,7 @@ function P(){return D&&D.P}
 function st(){var p=P();if(!p)return null;var e=p.ev2;if(!e||typeof e!=='object')e=p.ev2={};if(!Array.isArray(e.g)||e.g.length!==6)e.g=[null,null,null,null,null,null];e.cr=e.cr||{};e.kl=e.kl||{};e.tr=e.tr||{};e.bs=e.bs||{};return e}
 function hlv(){var p=P();return p&&p.hm&&p.hm.pl?Math.max(1,p.hm.lv||1):0}
 function now(){return Date.now()}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmtT(ms){ms=Math.max(0,ms);var m=Math.ceil(ms/MIN);return m>=60?Math.floor(m/60)+' sa '+(m%60)+' dk':m+' dk'}
 function night(){try{var h=(YX2.dbg.hourP()+21)%24;return h>=20||h<6}catch(e){return false}}
 /* ---------- bahçe ---------- */

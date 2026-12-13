@@ -683,7 +683,7 @@ export class World {
   /* ev içi hızlı kanal: konum + uyku durumu, aynı dünyada aynı evde olanlara (en çok ~9/sn). Kalıcı kayıt yok; yetki kontrolü evx'te
      (istemci yalnızca evin sahibini ve kayıtlı misafirleri çizer). */
   evm(ws, a, m, now) {
-    if (!a.pk || !a.id || (now - (a.emt || 0) < 80 && !m.o)) return; const id = /^p([1-9]|1[0-2])$/.test(String(m.id || '')) ? String(m.id) : ''; if (!id) return;
+    if (!a.pk || !a.id || (now - (a.emt || 0) < 80 && !m.o)) return; const id = /^p([1-9]|1[0-2])$/.test(String(m.id || '')) ? String(m.id) : ''; if (!id || a.evOk !== id) return; /* onaysız dinleme/gönderme yok */
     a.emt = now; a.evr = id; ws.serializeAttachment(a);
     const o = JSON.stringify({ t: 'evm', id, pk: a.pk, x: num(m.x, 0, 600), y: num(m.y, 0, 420), fl: m.fl < 0 ? -1 : 1, mv: m.mv ? 1 : 0, s: m.s ? 1 : 0, o: m.o ? 1 : undefined });
     for (const w of this.all()) { if (w === ws) continue; const b = this.A(w); if (b.evr === id && now - (b.emt || 0) < 10e3) try { w.send(o); } catch (e) {} }
@@ -696,6 +696,7 @@ export class World {
     if (b.a === 'invite' || b.a === 'uninvite') { b.ipk = String(m.pk || ''); if (m.n) { const t = await this.g('nk:' + clean(m.n, 16).toLocaleLowerCase('tr'), null); if (t) b.ipk = t; } }
     let r; try { const w = shardOf('evx'); r = w === this.me() ? await this.evApply(b) : await (await this.kv(w, b)).json(); } catch (e) { return this.snd(ws, { t: 'evr', ok: 0, a: b.a, e: 'Emlak kaydına şu an ulaşılamıyor.' }); }
     r.t = 'evr'; r.me = a.pk; this.snd(ws, r);
+    /* hızlı oda kanalına (evm) yalnızca o eve girmesi onaylanan katılır */ if (r.ok && ((b.a === 'join' && r.id) || (b.a === 'sync' && b.in))) { const evId = b.a === 'join' ? r.id : Object.keys(r.P || {}).find(k => r.P[k].u === a.pk); if (evId) this.setA(ws, x => { x.evOk = evId; }); } else if (b.a === 'leave' || (b.a === 'sync' && b.in === 0)) this.setA(ws, x => { x.evOk = ''; });
   }
   async tradeAct(ws, a, m) {
     if (!a.tr) return; if (m.t === 'tx') return this.tradeCancel(a.tr, 'Takas iptal edildi.');
@@ -850,7 +851,8 @@ export default {
       const H = { 'access-control-allow-origin': okO ? org : 'https://yaxestgames.com', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'vary': 'origin', 'content-type': 'application/json' };
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
       if (req.method !== 'POST' || !okO) return new Response('{}', { status: 403, headers: H });
-      const t = (await req.text()).slice(0, 200);
+      const t = (await req.text()).slice(0, 200), ip = (req.headers.get('cf-connecting-ip') || '').slice(0, 45), gun = Math.floor((Date.now() + 3 * 36e5) / 864e5);
+      globalThis.__mhIp = globalThis.__mhIp && globalThis.__mhIp.g === gun ? globalThis.__mhIp : { g: gun, m: new Map() }; const sy = (globalThis.__mhIp.m.get(ip) || 0) + 1; globalThis.__mhIp.m.set(ip, sy); if (sy > 12 || globalThis.__mhIp.m.size > 50000) return new Response('{}', { status: 429, headers: H });
       const r = await env.WORLD.get(env.WORLD.idFromName('dunya-1')).fetch('https://w/mh', { method: 'POST', body: t });
       return new Response('{}', { status: r.status, headers: H });
     }

@@ -7,7 +7,7 @@
 var START=new Date(2026,10,21).getTime(),END=new Date(2027,0,7).getTime();
 var D=null,Y=null,SH=[],flk=[],fw=[],fwN=0,lastHour=-1,showT=0,bannerDay='';
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function on(){var n=(window.YRT?YRT.now():Date.now());return n>=START&&n<END}
 function dayKey(){var d=new Date((window.YRT?YRT.now():Date.now()));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}

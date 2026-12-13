@@ -37,7 +37,7 @@ function popup(f,d){var e=document.getElementById('dginv');if(!e){e=document.cre
   e.style.display='';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},20000);
   document.getElementById('dgy').onclick=function(){e.style.display='none';var P=D().P;send('join',{n:P.nick||P.name||'Oyuncu',ap:myAp(),lv:P.lv,cls:P.cls},f);D().say('Katılma isteği gönderildi…','sys')};
   document.getElementById('dgn').onclick=function(){e.style.display='none'}}
-function esc(s){return String(s||'').replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+function esc(s){return String(s||'').replace(/[<>&"']/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]})}
 function nameOf(id){try{var o=YNet.others()[id];if(o)return o.n}catch(e){}var m=mates().filter(function(x){return x.id===id})[0];return m?m.n:'Arkadaşın'}
 function join(f,d){var g=G();if(!g||g.mode!=='world'||g.dead>0)return;var y=D();last=null;curS=null;
   y.enterDg(d.id,{cl:f,lv:d.lv,pn:d.pn});if(!g.dg)return;g.dg.cl=f;g.px+=56;if(d.ro)ro=d.ro;
