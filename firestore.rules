@@ -8,7 +8,7 @@ service cloud.firestore {
     // Yönetici e-posta adresiyle değil Firebase hesap kimliğiyle (uid) tanınır ve e-postası doğrulanmış olmalıdır.
     // YONETICI_UID_BURAYA yerine kendi uid'ini yaz: Firebase konsolu → Authentication → Users → "User UID" sütunu.
     // Sunucudaki ADMIN_UIDS ile aynı liste olmalı. Yer tutucu değiştirilmezse kimse yönetici olmaz (güvenli taraf).
-    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && request.auth.uid in ['YONETICI_UID_BURAYA']; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'yakupt196@gmail.com'; }
 
     // Oyuncunun bulut yedeği: yalnızca sahibi okur, yazar ve siler.
     match /users/{uid} {

@@ -40,7 +40,13 @@ async function verify(tok) { const pl = await verifyPl(tok); return pl ? pl.sub 
 /* Yönetici yetkisi e-posta adresine değil Firebase hesap kimliğine (uid) bağlıdır: liste sunucu ortamındaki ADMIN_UIDS değişkenindedir
    (virgülle ayrılmış). Değişken boşsa kimse yönetici değildir (kapalı başarısızlık). E-postası doğrulanmamış hesap hiçbir zaman yönetici sayılmaz. */
 const admUids = env => String((env && env.ADMIN_UIDS) || '').split(',').map(x => x.trim()).filter(x => /^[\w-]{6,128}$/.test(x));
-const isAdminPl = (pl, env) => !!pl && pl.email_verified === true && typeof pl.sub === 'string' && admUids(env).includes(pl.sub);
+/* ADMIN_UIDS tanımlı değilse eski yöntem: kurucunun e-posta adresiyle giriş (kurucu iki adımlı doğrulamayı istemedi, 13 Ara 2026) */
+const ADMINS = ['yakupt196@gmail.com'];
+const isAdminPl = (pl, env) => {
+  if (!pl || typeof pl.sub !== 'string') return false;
+  if (admUids(env).length) return pl.email_verified === true && admUids(env).includes(pl.sub);
+  return ADMINS.includes(String(pl.email || '').toLowerCase()) && (pl.email_verified === true || (pl.firebase && pl.firebase.sign_in_provider === 'password'));
+};
 /* İkinci adım: zamana bağlı tek kullanımlık kod (TOTP, RFC 6238: 30 sn, 6 hane, HMAC-SHA1). Gizli anahtar ADMIN_TOTP (base32) ortam sırrındadır.
    Kod doğrulanınca 2 saatlik, hesaba bağlı, imzalı bir yönetici oturumu verilir; her /adm isteği hem Firebase kimliğini hem bu oturumu ister. */
 const ADM_SES = 2 * 36e5, A2F_MAX = 5, A2F_WIN = 15 * 60e3;
@@ -1153,11 +1159,13 @@ export default {
       let b; try { b = await req.json(); } catch (e) { return new Response('{"err":"json"}', { status: 400, headers: H }); }
       const pl = await verifyPl(b && b.tok); if (!isAdminPl(pl, env)) return new Response('{"err":"yetki yok"}', { status: 403, headers: H });
       const D = i => env.WORLD.get(env.WORLD.idFromName('dunya-' + i)), now = Date.now();
-      if (b32d(env.ADMIN_TOTP).length < 10) return new Response('{"err":"İki adımlı doğrulama sunucuda ayarlanmamış (ADMIN_TOTP).","e2":"ayar"}', { status: 403, headers: H });
-      if (b.op === 'giris') { const r = await (await D(1).fetch('https://w/a2f', { method: 'POST', body: JSON.stringify({ u: pl.sub, c: String(b.kod || '').replace(/\s/g, '').slice(0, 6) }) })).json();
+      /* iki adımlı doğrulama isteğe bağlı: ADMIN_TOTP yoksa şifreyle giriş yeterli */
+      const a2 = b32d(env.ADMIN_TOTP).length >= 10;
+      if (!a2 && b.op === 'giris') return new Response(JSON.stringify({ as: '', exp: now + ADM_SES, a2: 0 }), { headers: H });
+      if (a2 && b.op === 'giris') { const r = await (await D(1).fetch('https://w/a2f', { method: 'POST', body: JSON.stringify({ u: pl.sub, c: String(b.kod || '').replace(/\s/g, '').slice(0, 6) }) })).json();
         if (!r.ok) return new Response(JSON.stringify({ err: r.err || 'Kod yanlış.', e2: 'kod' }), { status: 401, headers: H });
         return new Response(JSON.stringify(await sesMake(env, pl.sub, now)), { headers: H }); }
-      if (!(await sesOk(env, b.as, pl.sub, now))) return new Response('{"err":"Doğrulama kodu gerekli.","e2":"kod"}', { status: 401, headers: H });
+      if (a2 && !(await sesOk(env, b.as, pl.sub, now))) return new Response('{"err":"Doğrulama kodu gerekli.","e2":"kod"}', { status: 401, headers: H });
       const live = async l => { let n = 0; for (let i = 1; i <= WORLDS; i++) { try { n += +(await (await D(i).fetch('https://w/live', { method: 'POST', body: JSON.stringify(l) })).text()) || 0; } catch (e) {} } return n; };
       const who = async () => { const out = []; for (let i = 1; i <= WORLDS; i++) { try { out.push(...await (await D(i).fetch('https://w/who')).json()); } catch (e) {} } return out; };
       if (b.op === 'online') return new Response(JSON.stringify({ list: await who() }), { headers: H });

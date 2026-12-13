@@ -29,15 +29,19 @@ test('e-postası doğrulanmamış hesap yönetici değil (şifreli giriş istisn
   const r = await adm(env, { tok: await jeton(UID, { email_verified: false }), op: 'log' });
   assert.equal(r.s, 403);
 });
-test('ADMIN_UIDS boşsa kimse yönetici değil', async () => {
-  const { env } = kur({ ADMIN_UIDS: '' });
+test('ADMIN_UIDS boşsa eski yöntem: yalnızca kurucunun e-postası yönetici', async () => {
+  const { env } = kur({ ADMIN_UIDS: '', ADMIN_TOTP: '' });
   const r = await adm(env, { tok: await jeton(UID), op: 'log' });
   assert.equal(r.s, 403);
+  const k = await adm(env, { tok: await jeton(BASKA, { email: 'yakupt196@gmail.com' }), op: 'log' });
+  assert.equal(k.s, 200);
 });
-test('ADMIN_TOTP ayarlı değilse panel kapalı', async () => {
-  const { env } = kur({ ADMIN_TOTP: '' });
-  const r = await adm(env, { tok: await jeton(UID), op: 'log' });
-  assert.equal(r.s, 403); assert.equal(r.j.e2, 'ayar');
+test('ADMIN_TOTP yoksa şifreyle giriş yeterli, kod istenmez', async () => {
+  const { env } = kur({ ADMIN_TOTP: '' }), tok = await jeton(UID);
+  const g = await adm(env, { tok, op: 'giris' });
+  assert.equal(g.s, 200); assert.equal(g.j.a2, 0);
+  const r = await adm(env, { tok, op: 'log' });
+  assert.equal(r.s, 200);
 });
 test('doğrulama kodu olmadan işlem yapılamaz', async () => {
   const { env } = kur();
