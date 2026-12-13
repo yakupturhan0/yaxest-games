@@ -48,7 +48,7 @@ function hand0(m){
   else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yakupt196@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
   else if(m.t==='snq'){/* sunucu bir devretmeden önce güncel envanter istiyor; istek varsa bir kez yeniden gönderilir */snT=0;try{sendSn()}catch(e){}if(m.re)setTimeout(function(){send(m.re)},1200)}
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
-  else if(m.t==='err'&&m.m==='bot'){live=0;D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.','sys')}
+  else if(m.t==='err'&&m.m==='bot'){live=0;var hk=window.YBOT&&YBOT.hata?YBOT.hata():'';D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.'+(hk?' (Hata: '+hk+')':''),'sys')}
    else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
   else if(m.t==='evr'){if(window.YKN)YKN.hand(m)}else if(m.t==='evm'){if(window.YKN&&YKN.rt)YKN.rt(m)}else if(m.t==='mkr'){if(window.YK&&YK.mkHand)YK.mkHand(m)}
   else if(m.t==='dgr'){if(window.YDG)try{YDG.hand(m)}catch(e){}}else if(window.YSoc){YSoc.hand(m)}}

@@ -21,7 +21,11 @@ function fix(p){if(p.g3&&window.YIRK)p.g3=YIRK.gecerli(p.g3);/* harita 320 -> 40
 function switchCls(k){if(k===P.cls)return;var o={};CKEYS.forEach(function(q){o[q]=P[q]});P.cl[P.cls]=o;var n=P.cl[k]||{lv:1,xp:0,wl:0,al:0,sw:null,sa:null,sr:{},sl:null,wt:0};CKEYS.forEach(function(q){P[q]=n[q]==null?(q==='lv'?1:(q==='sw'||q==='sa'||q==='sl'?null:q==='sr'?{}:0)):n[q]});P.cls=k;clampGear(P);P.x=Y.CX*TS;P.y=Y.CY*TS+70;saveNow()}
 /* ---------- giriş / karakter ekranları ---------- */
 var gUp=0;
-function gMode(up){gUp=up;$('gt1').classList.toggle('on',!up);$('gt2').classList.toggle('on',!!up);$('g2').hidden=!up;$('gin').textContent=up?'Hesap oluştur':'Giriş yap';$('pw').autocomplete=up?'new-password':'current-password';$('gerr').textContent=''}
+/* şifremi unuttum: Firebase sıfırlama bağlantısı. Hesap olup olmadığını belli etmemek için 'bulunamadı' da başarı gibi gösterilir */
+function forgot(){var e=$('em').value.trim(),er=$('gerr');er.classList.remove('ok');if(!e){er.textContent='Önce e-postanı yaz, bağlantıyı oraya gönderelim.';$('em').focus();return}if(!window.YXAcct||!YXAcct.reset||$('gfp').disabled)return;
+  function ok(){er.classList.add('ok');er.textContent='Bu e-postayla bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.'}
+  $('gfp').disabled=true;er.textContent='Gönderiliyor…';YXAcct.reset(e).then(ok,function(x){if(x&&x.message==='EMAIL_NOT_FOUND')return ok();er.textContent=(x&&x.msg)||'Bir sorun oluştu'}).then(function(){$('gfp').disabled=false})}
+function gMode(up){gUp=up;$('gt1').classList.toggle('on',!up);$('gt2').classList.toggle('on',!!up);$('g2').hidden=!up;$('gin').textContent=up?'Hesap oluştur':'Giriş yap';$('pw').autocomplete=up?'new-password':'current-password';$('gerr').textContent='';$('gerr').classList.remove('ok');$('gfp').hidden=!!up}
 function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').textContent='';if(up&&!$('gok').checked){$('gerr').textContent='Hesap açmak için Kullanım Koşulları ve Gizlilik politikasını kabul etmelisin.';return}
   if(!e||!p){$('gerr').textContent='E-posta ve şifre gerekli';return}
   if(!/^\S+@\S+\.\S+$/.test(e)){$('gerr').textContent='Geçerli bir e-posta yaz';return}
@@ -31,7 +35,7 @@ function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').text
   $('gin').disabled=true;
   try{if(window.YMS)YMS.hazirla(up)}catch(x){}
   /* hesap açarken bot doğrulaması (açıksa) */
-  (up&&window.YBOT?YBOT.acik().then(function(on){if(!on)return 1;$('gerr').textContent='Güvenlik kontrolü…';return YBOT.al('kayit').then(function(t){$('gerr').textContent='';if(!t)throw{msg:'Güvenlik kontrolü tamamlanamadı. Tekrar dene.'};return 1})}):Promise.resolve(1)).then(function(){return up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)}).then(function(){/* misafir karakteri hesaba taşı (girişte bulut kaydı indirildikten SONRA) */try{if(window.YMS)YMS.migrate(up)}catch(x){}toChar()}).catch(function(er){/* hesap açıldı ama bulut yedeği o an yazılamadı: yine de devam et. Girişte bulut okunamadıysa misafiri TAŞIMA (gerçek karakteri ezebilir), sadece misafir modunu kapat */if(acct()&&!acct().guest){try{if(window.YMS){if(up)YMS.migrate(true);else YMS.cik()}}catch(x){}toChar();return}$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
+  (up&&window.YBOT?YBOT.acik().then(function(on){if(!on)return 1;$('gerr').textContent='Güvenlik kontrolü…';return YBOT.al('kayit').then(function(t){$('gerr').textContent='';if(!t){var hk=YBOT.hata?YBOT.hata():'';throw{msg:'Güvenlik kontrolü tamamlanamadı. Tekrar dene.'+(hk?' (Hata: '+hk+')':'')}};return 1})}):Promise.resolve(1)).then(function(){return up?YXAcct.signUp(e,p):YXAcct.signIn(e,p)}).then(function(){/* misafir karakteri hesaba taşı (girişte bulut kaydı indirildikten SONRA) */try{if(window.YMS)YMS.migrate(up)}catch(x){}toChar()}).catch(function(er){/* hesap açıldı ama bulut yedeği o an yazılamadı: yine de devam et. Girişte bulut okunamadıysa misafiri TAŞIMA (gerçek karakteri ezebilir), sadece misafir modunu kapat */if(acct()&&!acct().guest){try{if(window.YMS){if(up)YMS.migrate(true);else YMS.cik()}}catch(x){}toChar();return}$('gerr').textContent=(er&&er.msg)||'Bir sorun oluştu'}).then(function(){$('gin').disabled=false})}
 var selCls='savasci';
 function detHtml(k){var c=Y.CLASSES[k];return'<b>'+c.ic+' '+esc(c.n)+'</b> · '+esc(c.role)+'<div class="sk"><span>👊</span><div>Temel saldırı: '+(c.melee?'yakın':'uzak')+' menzil</div></div>'+c.sk.map(function(s){return'<div class="sk"><span>'+s.ic+'</span><div><b>'+esc(s.n)+'</b> · '+s.cd+' sn</div></div>'}).join('')}
 function clsDet(){$('det').innerHTML=detHtml(selCls)}
@@ -619,7 +623,7 @@ $('mm').onclick=function(){if(G&&G.mode==='world'&&!G.paused){drawMap();openPan(
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closePan});
 $('mfs').onclick=function(){if(!fsOk()){showIos(true);closePan();return}try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
 $('mchar').onclick=function(){closePan();leaveGame()};
-$('dtown').onclick=function(){respawn('town')};$('dhere').onclick=function(){respawn('here')};$('gf').onsubmit=function(ev){ev.preventDefault();gate()};$('gt1').onclick=function(){gMode(0)};$('gt2').onclick=function(){gMode(1)};$('cmk').onclick=mkChar;$('wdok').onclick=function(){wdClose(true)};$('wdx').onclick=function(){wdClose(false)};$('cout').onclick=function(){YXAcct.signOut();show('s-gate')};
+$('dtown').onclick=function(){respawn('town')};$('dhere').onclick=function(){respawn('here')};$('gf').onsubmit=function(ev){ev.preventDefault();gate()};$('gt1').onclick=function(){gMode(0)};$('gfp').onclick=forgot;$('gt2').onclick=function(){gMode(1)};$('cmk').onclick=mkChar;$('wdok').onclick=function(){wdClose(true)};$('wdx').onclick=function(){wdClose(false)};$('cout').onclick=function(){YXAcct.signOut();show('s-gate')};
 
 /* ---------- güncelleme ---------- */
 function update(dt){G.t+=dt;if(window.YHB)try{YHB.tick(dt)}catch(e){}if(G.mode==='world'&&window.YW)YW.fix(G);if(G.swT>0)G.swT-=dt;var st=S(),c=C();
