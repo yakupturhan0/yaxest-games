@@ -37,7 +37,12 @@ var EK = { /* ırka özel ayrıntı seçenekleri */
   elf: ['Uzun kulak', 'Kısa kulak', 'Yaprak taç'], cuce: ['Sade', 'Miğfer boynuzu', 'Örgü süsü'],
   iblis: ['Koç boynuzu', 'Düz boynuz', 'Taç boynuz', 'Kanatlı'], vampir: ['Yüksek yaka', 'Pelerin yaka', 'Kanatlı'],
   kurt: ['Gri yele', 'Beyaz yele', 'Kara yele'], insan: ['Sade', 'Atkı', 'Omuz kürkü'] };
-var ALAN = ['irk', 'cins', 'ten', 'sac', 'sacR', 'goz', 'sakal', 'kiy', 'kask', 'pel', 'ek', 'sapka', 'sirt', 'yuzA', 'boyun'];
+var ALAN = ['irk', 'cins', 'ten', 'sac', 'sacR', 'goz', 'sakal', 'kiy', 'kask', 'pel', 'ek', 'sapka', 'sirt', 'yuzA', 'boyun', 'zr', 'pak', 'kas', 'agiz', 'iz', 'boyA', 'kilo'];
+/* yüz ve beden ayrıntıları (2.0 bedenler; çizimi uc/tasarim.js). zr: sınıf zırhı ('sinif' = sınıfın temel seti, 'none' = zırhsız, yoksa renk paketi), pak: kostüm paketi */
+var KAS = ['Doğal', 'Kalın', 'İnce', 'Kalkık', 'Çatık', 'Üzgün', 'Kesik', 'Gür'];
+var AGIZ = ['Doğal', 'Gülümseme', 'Geniş gülüş', 'Ciddi', 'Şaşkın', 'Sırıtma', 'Dil çıkarma', 'Kedi ağzı'];
+var IZ = ['Yok', 'Çil', 'Allık', 'Yara izi', 'Savaş boyası', 'Yıldız', 'Gözaltı çizgisi'];
+var BOYA = ['Çok kısa', 'Kısa', 'Orta', 'Uzun', 'Çok uzun'], KILO = ['Çok zayıf', 'Zayıf', 'Orta', 'Dolgun', 'İri'];
 /* kostüm yuvaları: Terzi'deki (look.js YL.CAT) şapka, sırt, yüz, boyun eşyaları; sahiplik P.cs['yuva:id'] */
 var KOS = { sapka: 'hat', sirt: 'back', yuzA: 'face', boyun: 'neck' };
 function kid(v) { v = String(v == null ? 'none' : v); return /^[a-z]{1,14}$/.test(v) ? v : 'none'; }
@@ -51,12 +56,14 @@ function gecerli(g) {
   o.kiy = sinirla(g.kiy, KIY.length); if (KIY[o.kiy].irk && KIY[o.kiy].irk !== o.irk) o.kiy = 0;
   o.kask = g.kask ? 1 : 0; o.pel = g.pel === 0 ? 0 : 1; o.ek = sinirla(g.ek, (EK[o.irk] || ['']).length);
   o.sapka = kid(g.sapka); o.sirt = kid(g.sirt); o.yuzA = kid(g.yuzA); o.boyun = kid(g.boyun);
+  o.zr = g.zr == null ? 'sinif' : kid(g.zr); o.pak = kid(g.pak); o.kas = sinirla(g.kas, KAS.length); o.agiz = sinirla(g.agiz, AGIZ.length); o.iz = sinirla(g.iz, IZ.length);
+  o.boyA = sinirla(g.boyA == null ? 2 : g.boyA, BOYA.length); o.kilo = sinirla(g.kilo == null ? 2 : g.kilo, KILO.length);
   return o;
 }
 /* ağ için kısa metin: "irk.cins.ten..." (en çok ~40 karakter) */
 function yaz(g) { g = gecerli(g); return ALAN.map(function (k) { return g[k]; }).join('.'); }
-function oku(s) { if (!s || typeof s !== 'string') return null; var p = s.split('.'); if (p.length < 11) return null; var g = {}; ALAN.forEach(function (k, i) { if (p[i] == null) return; g[k] = (k === 'irk' || k === 'cins' || KOS[k]) ? p[i] : +p[i]; }); return gecerli(g); }
+function oku(s) { if (!s || typeof s !== 'string') return null; var p = s.split('.'); if (p.length < 11) return null; var g = {}; ALAN.forEach(function (k, i) { if (p[i] == null) return; g[k] = (k === 'irk' || k === 'cins' || k === 'zr' || k === 'pak' || KOS[k]) ? p[i] : +p[i]; }); return gecerli(g); }
 function rastgele(irk) { var r = function (n) { return Math.floor(Math.random() * n); }; var i = IRK[irk] ? irk : SIRA[r(SIRA.length)], c = Math.random() < .5 ? 'k' : 'e'; var ks = KIY.map(function (k, j) { return (!k.irk || k.irk === i) ? j : -1; }).filter(function (j) { return j >= 0; });
   return gecerli({ irk: i, cins: c, ten: r(6), sac: r(SAC.length), sacR: r(SACR.length), goz: r(GOZ.length), sakal: c === 'e' ? r(SAKAL.length) : 0, kiy: ks[r(ks.length)], kask: 0, pel: 1, ek: r((EK[i] || ['']).length) }); }
-window.YIRK = { KOS: KOS, IRK: IRK, SIRA: SIRA, SAC: SAC, SACR: SACR, GOZ: GOZ, SAKAL: SAKAL, KIY: KIY, EK: EK, gecerli: gecerli, yaz: yaz, oku: oku, rastgele: rastgele };
+window.YIRK = { KAS: KAS, AGIZ: AGIZ, IZ: IZ, BOYA: BOYA, KILO: KILO, KOS: KOS, IRK: IRK, SIRA: SIRA, SAC: SAC, SACR: SACR, GOZ: GOZ, SAKAL: SAKAL, KIY: KIY, EK: EK, gecerli: gecerli, yaz: yaz, oku: oku, rastgele: rastgele };
 })();

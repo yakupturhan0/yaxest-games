@@ -33,6 +33,8 @@ var PETS={
  peri:{n:'Ateş Perisi',r:2,col:'#ff6b3d',b:'xp',q:['Parıl parıl!','Yakmıyorum, söz.','Kıvılcım ister misin?']},
  hayalet:{n:'Hayalet Boo',r:2,col:'#dfe6ff',b:'gold',q:['Bööö! Korktun mu?','Duvarlardan geçerim, borçlardan değil.','Gece dolaşmak için en iyisi.']},
  ejder:{n:'Mini Ejder',r:3,col:'#ff4d6d',b:'xp',q:['Rawr! (Minik ama ciddi.)','Hazine kokusu alıyorum.','Büyüyünce seni sırtımda taşırım.']},
+ yosun:{n:'Yosuncuk',r:1,col:'#6fbf73',b:'regen',q:['Taşım ama yumuşağım.','Yağmuru severim, sen de sever misin?','Sakin ol, filiz gibi büyürüz.']},
+ bulut:{n:'Bulut Kuzusu',r:3,col:'#cfd8f2',b:'xp',q:['Mee! Gökyüzünden geldim.','Bulutlar yumuşak, ben daha yumuşak.','Şimşek gibi seviye atla!']},
  altin:{n:'Altın Kaplumbağa',r:4,col:'#ffd23f',b:'gold',q:['Yavaş ama zengin.','Kabuğumun içi altın dolu.','Acele işe şeytan karışır.']}
 };
 var PKEYS=Object.keys(PETS);
@@ -195,6 +197,8 @@ function drawPet(c,id,x,y,t,sleep){var p=PETS[id],b=Math.sin(t*5+x*.01)*(sleep?.
   else if(id==='hayalet'){c.fillStyle=col;c.globalAlpha=.85;c.beginPath();c.moveTo(-12,16);c.lineTo(-12,0);c.quadraticCurveTo(0,-20,12,0);c.lineTo(12,16);c.lineTo(6,12);c.lineTo(0,16);c.lineTo(-6,12);c.closePath();c.fill();c.stroke();c.globalAlpha=1;eyes(4,0,2.4);c.fillStyle='#1a1220';c.beginPath();c.ellipse(0,7,2.4,3,0,0,6.28);c.fill()}
   else if(id==='ejder'){c.fillStyle='#ff8fa3';c.beginPath();c.moveTo(-10,0);c.lineTo(-24,-8);c.lineTo(-12,8);c.moveTo(10,0);c.lineTo(24,-8);c.lineTo(12,8);c.fill();c.stroke();body(14);c.fillStyle='#ffd0d8';c.beginPath();c.ellipse(0,9,8,6,0,0,6.28);c.fill();eyes(5,1,2.4);c.fillStyle=col;c.beginPath();c.moveTo(-8,-8);c.lineTo(-5,-16);c.lineTo(-2,-9);c.moveTo(8,-8);c.lineTo(5,-16);c.lineTo(2,-9);c.fill();c.stroke()}
   else if(id==='altin'){c.fillStyle='#8aa86a';c.beginPath();c.ellipse(15,8,5,4,0,0,6.28);c.ellipse(-14,12,4,3,0,0,6.28);c.ellipse(-14,0,4,3,0,0,6.28);c.fill();c.stroke();c.fillStyle='#ffd23f';c.beginPath();c.ellipse(0,2,16,12,0,0,6.28);c.fill();c.stroke();c.strokeStyle='#b8860b';c.lineWidth=1.4;c.beginPath();c.moveTo(-8,-4);c.lineTo(-3,6);c.moveTo(0,-8);c.lineTo(0,12);c.moveTo(8,-4);c.lineTo(3,6);c.stroke();c.fillStyle='#8aa86a';c.beginPath();c.arc(17,3,5,0,6.28);c.fill();c.strokeStyle='#1b1530';c.lineWidth=2;c.stroke();eyes(0,2,1.2);}
+  else if(id==='yosun'){c.fillStyle='#8b8f9c';c.beginPath();c.moveTo(-14,14);c.lineTo(-15,0);c.lineTo(-8,-8);c.lineTo(8,-8);c.lineTo(15,0);c.lineTo(14,14);c.closePath();c.fill();c.stroke();c.fillStyle=col;c.beginPath();c.ellipse(0,-7,14,6,0,3.14,6.28);c.fill();c.stroke();c.fillStyle='#4f9a5a';c.beginPath();c.arc(-6,-10,3,0,6.28);c.arc(5,-11,2.6,0,6.28);c.fill();c.strokeStyle='#5a8a3a';c.beginPath();c.moveTo(1,-12);c.lineTo(2,-18);c.stroke();c.fillStyle=col;c.beginPath();c.ellipse(5,-19,4,2,.4,0,6.28);c.fill();eyes(5,2,2.3);c.fillStyle='#9dffb8';c.beginPath();c.moveTo(0,6);c.lineTo(3,10);c.lineTo(0,14);c.lineTo(-3,10);c.fill()}
+  else if(id==='bulut'){c.fillStyle='#f4f6ff';c.beginPath();c.arc(-9,2,8,0,6.28);c.arc(9,2,8,0,6.28);c.arc(0,-4,10,0,6.28);c.arc(-4,9,8,0,6.28);c.arc(5,9,8,0,6.28);c.fill();c.fillStyle='#3d3550';c.beginPath();c.ellipse(0,4,6.5,7,0,0,6.28);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-2.4,3,1.4,0,6.28);c.arc(2.4,3,1.4,0,6.28);c.fill();c.strokeStyle='#ffd36b';c.lineWidth=2;c.beginPath();c.arc(-7,1,3,1.2,4.8);c.arc(7,1,3,-1.6,1.9);c.stroke();c.fillStyle='#7fd8ff';c.beginPath();c.ellipse(-5,19,1.5,2.4,0,0,6.28);c.ellipse(4,21,1.5,2.4,0,0,6.28);c.fill()}
   else if(window.YN)YN.petArt(c,id,p,t,sleep);
   c.restore()}
 

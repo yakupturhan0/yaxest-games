@@ -1,5 +1,8 @@
 /* Yaxest Diyarı 3D · varlıklar: insan karakterler (KayKit, CC0) ve canavarlar (bu dosyada modellenir) */
 import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261212e';
+import { tasarimKur } from './tasarim.js?v=20261213b';
+/* zırh setleri, kostüm paketleri, kostüm eşyaları, yüz ayrıntıları ve özel petler (uc/tasarim.js); görünüm düzenleyici de okur */
+export const TS = tasarimKur(T); try { window.YTAS = TS; } catch (e) {}
 const V = '?v=20261211u', mYol = new URL('./model/', import.meta.url).href, GL = new T.GLTFLoader(), MOD = {}, KLIP = {};
 const TL = new T.TextureLoader();
 const SLH = { sword_2handed: null, sword_1handed: null, shield_badge: null, staff: null, wand: null, spellbook_open: null, dagger: null, crossbow_2handed: null };
@@ -14,7 +17,16 @@ async function modelYukle(ad) {
   /* 6 parçalı gövdeyi tek parçaya indir: tek çizim çağrısı */
   const ilk = sk[0], ayni = sk.every(m => m.skeleton.bones.length === ilk.skeleton.bones.length && m.skeleton.bones.every((b, i) => b === ilk.skeleton.bones[i]));
   if (ayni && sk.length > 1) { const gl = sk.map(m => { const q = m.geometry.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].includes(k)) q.deleteAttribute(k); return q; }); const b = T.mergeGeometries(gl); if (b) { ilk.geometry = b; for (const m of sk.slice(1)) m.removeFromParent(); } }
+  if (/^(Kadin|Knight2|Mage2|Ranger2)$/.test(ad) && ilk) try { yuzMaskeKur(ilk, sahne); } catch (e) {}
   MOD[ad] = { s: sahne, dk };
+}
+/* 2.0 bedenler: özel kaş/ağız seçilince modelin kendi kaşı ve ağız oyuğu gölgelendiricide gizlenir (aKas, aAgz, aAgN; dinlenme pozunda hesaplanır) */
+function yuzMaskeKur(m, sahne) {
+  const g = m.geometry, P = g.attributes.position, U = g.attributes.uv, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, kb = m.skeleton.bones.find(b => b.name === 'head'); if (!kb || !U || !SI) return;
+  sahne.updateMatrixWorld(true); const hp = new T.Vector3().setFromMatrixPosition(kb.matrixWorld), hi = m.skeleton.bones.indexOf(kb), Li = new T.Matrix3().setFromMatrix4(m.matrixWorld).invert(), Lt = new T.Matrix3().setFromMatrix4(m.matrixWorld).transpose();
+  const R = TS.yuzMaske(P.count, (i, v) => { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld).sub(hp); }, i => [U.getX(i), U.getY(i)], i => { let w = 0; for (let j = 0; j < 4; j++) if (SI.getComponent(i, j) === hi) w += SW.getComponent(i, j); return w; });
+  const d = new T.Vector3(); for (const [a, M, nrm] of [[R.aKas, Li], [R.aAgz, Li], [R.aAgN, Lt, 1]]) for (let i = 0; i < P.count; i++) { if (!a[i * 3] && !a[i * 3 + 1] && !a[i * 3 + 2]) continue; d.fromArray(a, i * 3).applyMatrix3(M); if (nrm) d.normalize(); d.toArray(a, i * 3); }
+  g.setAttribute('aKas', new T.BufferAttribute(R.aKas, 3)); g.setAttribute('aAgz', new T.BufferAttribute(R.aAgz, 3)); g.setAttribute('aAgN', new T.BufferAttribute(R.aAgN, 3));
 }
 export async function yukle(ilerle) {
   const a = await GL.loadAsync(mYol + 'anim.glb' + V); for (const c of a.animations) KLIP[c.name] = c;
@@ -23,8 +35,8 @@ export async function yukle(ilerle) {
 }
 /* model malzemesi: kıyafet tonu (ton 0-1), beyaz vuruş parlaması, kenar ışığı */
 function kMal(dk, ton, gri, hex) {
-  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) }, uSac: { value: new T.Color(1, 1, 1) }, uSacA: { value: 0 }, uGoz: { value: new T.Color(0, 0, 0) }, uTen: { value: new T.Color(1, 1, 1) }, uTenA: { value: 0 }, uKiy: { value: new T.Vector4(-1, 1, 1, 0) } }; m.userData.U = U;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;uniform vec3 uTen;uniform float uTenA;uniform vec4 uKiy;uniform vec3 uSac;uniform float uSacA;uniform vec3 uGoz;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat tn0=0.;float sc0=0.;float gz0=0.;\n#ifdef USE_MAP\nif(uSacA>0.){vec2 cu=floor(vMapUv*vec2(8.,4.));sc0=(cu.x==1.&&cu.y==0.)?1.:0.;if(cu.x==2.&&cu.y==0.){diffuseColor.rgb=uGoz*.8+vec3(.02);gz0=1.;}}\n#endif\nif(sc0>0.){float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=uSac*clamp(l/.42,.5,1.35);}else if(gz0<.5){vec3 h0=hsv(diffuseColor.rgb);float tn=step(.015,h0.x)*step(h0.x,.13)*smoothstep(.14,.24,h0.y)*(1.-step(.78,h0.y))*smoothstep(.5,.66,h0.z);if(uTenA>0.)tn0=tn*uTenA;diffuseColor.rgb=mix(diffuseColor.rgb,uTen*clamp(h0.z/.84,.55,1.15),tn);if(uKiy.w>0.){float k=smoothstep(.12,.3,h0.y)*(1.-tn);vec3 n=vec3(uKiy.x<0.?h0.x:uKiy.x,clamp(h0.y*uKiy.y,0.,1.),clamp(h0.z*uKiy.z,0.,1.));vec3 g=diffuseColor.rgb*uKiy.z;diffuseColor.rgb=mix(mix(diffuseColor.rgb,g,1.-tn),rgb(n),k);}}\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten)*(1.-tn0)*(1.-sc0)*(1.-gz0);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
+  const m = new T.MeshLambertMaterial({ map: dk, color: hex || '#ffffff', side: T.FrontSide }), U = { uT2: { value: ton || 0 }, uV: { value: 0 }, uK: { value: new T.Color(0, 0, 0) }, uSac: { value: new T.Color(1, 1, 1) }, uSacA: { value: 0 }, uGoz: { value: new T.Color(0, 0, 0) }, uTen: { value: new T.Color(1, 1, 1) }, uTenA: { value: 0 }, uKiy: { value: new T.Vector4(-1, 1, 1, 0) }, uKasG: { value: 0 }, uAgzG: { value: 0 } }; m.userData.U = U;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec3 aKas;attribute vec3 aAgz;attribute vec3 aAgN;uniform float uKasG;uniform float uAgzG;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mix(objectNormal,aAgN,uAgzG*step(.5,length(aAgN))));').replace('#include <begin_vertex>', 'vec3 transformed=vec3(position)+aKas*uKasG+aAgz*uAgzG;'); s.fragmentShader = 'uniform float uT2;uniform float uV;uniform vec3 uK;uniform vec3 uTen;uniform float uTenA;uniform vec4 uKiy;uniform vec3 uSac;uniform float uSacA;uniform vec3 uGoz;\nvec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}\nvec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat tn0=0.;float sc0=0.;float gz0=0.;\n#ifdef USE_MAP\nif(uSacA>0.){vec2 cu=floor(vMapUv*vec2(8.,4.));sc0=(cu.x==1.&&cu.y==0.)?1.:0.;if(cu.x==2.&&cu.y==0.){diffuseColor.rgb=uGoz*.8+vec3(.02);gz0=1.;}}\n#endif\nif(sc0>0.){float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=uSac*clamp(l/.42,.5,1.35);}else if(gz0<.5){vec3 h0=hsv(diffuseColor.rgb);float tn=step(.015,h0.x)*step(h0.x,.13)*smoothstep(.14,.24,h0.y)*(1.-step(.78,h0.y))*smoothstep(.5,.66,h0.z);if(uTenA>0.)tn0=tn*uTenA;diffuseColor.rgb=mix(diffuseColor.rgb,uTen*clamp(h0.z/.84,.55,1.15),tn);if(uKiy.w>0.){float k=smoothstep(.12,.3,h0.y)*(1.-tn);vec3 n=vec3(uKiy.x<0.?h0.x:uKiy.x,clamp(h0.y*uKiy.y,0.,1.),clamp(h0.z*uKiy.z,0.,1.));vec3 g=diffuseColor.rgb*uKiy.z;diffuseColor.rgb=mix(mix(diffuseColor.rgb,g,1.-tn),rgb(n),k);}}\nif(uT2!=0.){vec3 h=hsv(diffuseColor.rgb);float ten=step(.015,h.x)*step(h.x,.13);float k=smoothstep(.12,.3,h.y)*(1.-ten)*(1.-tn0)*(1.-sc0)*(1.-gz0);diffuseColor.rgb=mix(diffuseColor.rgb,rgb(vec3(fract(h.x+uT2),h.y,h.z)),k);}').replace('#include <emissivemap_fragment>', 'float ke=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.6);totalEmissiveRadiance+=vec3(uV)+uK*(.25+ke)+diffuseColor.rgb*ke*.3;'); }; m.customProgramCacheKey = () => 'kisi'; return m;
 }
 /* ======== oyuncu görünümü (ırk, cinsiyet, ten, saç, sakal, kıyafet seti, ırka özel ekler) ========
    Veri: diyar/irk.js (window.YIRK). Ekler basit geometriden yapılır ve kemiklere bağlanır; animasyonla birlikte oynar. */
@@ -93,18 +105,26 @@ function gorunusUygula(k, g0, o) {
   /* ten ve kıyafet seti gölgelendiricide */
   k.U.uTen.value.set(I.ten[g.ten]); k.U.uTenA.value = 1; const ks = Y.KIY[g.kiy] || Y.KIY[0];
   k.U.uKiy.value.set(ks.h == null ? -1 : ks.h, ks.s || 1, ks.v || 1, ks.h === -1 && !ks.s && !ks.v ? 0 : 1); if (ks.h >= 0 || ks.s || ks.v) k.U.uT2.value = 0;
-  /* boy ve beden oranları */
-  const by = I.boy, kc = kad ? [.93, .97, .93] : [1, 1, 1]; k.ic.scale.set(k.ic.scale.x * by[0] * kc[0], k.ic.scale.y * by[1] * kc[1], k.ic.scale.z * by[2] * kc[2]);
+  /* 2.0 bedenler: sınıf zırhı / kostüm paketi, kostüm eşyaları ve yüz ayrıntıları (uc/tasarim.js). Kemik ölçekleri değişmeden takılır, ırkın kafa ve boy oranı sonra uygulanır */
+  const pak = k.yeni && g.pak !== 'none' ? TS.PAK[g.pak] : null; let pakSac = null;
+  if (k.yeni) { const par = [], sac0 = Y.SACR[g.sacR];
+    if (pak) { par.push(...pak.y()); const q = pak.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; pakSac = pak.sac; }
+    else { const z = TS.zirh(o.sinif || 'savasci', g.zr); if (z) { par.push(...z.parcalar); if (!g.kiy) { const q = z.pal.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; } }
+      for (const sl of ['sapka', 'yuzA', 'boyun', 'sirt']) { const id = g[sl]; if (id === 'none' || (sl === 'sapka' && g.kask) || !TS.ESYA[id]) continue; par.push(...TS.esya(id)); } }
+    par.push(...TS.yuz(g, pakSac || sac0, I.ten[g.ten])); k.U.uKasG.value = g.kas ? 1 : 0; k.U.uAgzG.value = g.agiz ? 1 : 0;
+    if (par.length) { const ms = TS.tak(k.ic, par); (k.ekler = k.ekler || []).push(...ms); } }
+  /* boy ve beden oranları (+ oyuncunun seçtiği boy ve kilo) */
+  const by = I.boy, kc = kad ? [.93, .97, .93] : [1, 1, 1], BY = [.9, .95, 1, 1.05, 1.1][g.boyA], BX = [.95, .975, 1, 1.025, 1.05][g.boyA], KL = [.9, .95, 1, 1.07, 1.14][g.kilo]; k.ic.scale.set(k.ic.scale.x * by[0] * kc[0] * BX * KL, k.ic.scale.y * by[1] * kc[1] * BY, k.ic.scale.z * by[2] * kc[2] * BX * KL);
   let kafa = null, kalca = null, gogus = null; k.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') kafa = b; if (b.name === 'hips') kalca = b; if (b.name === 'chest') gogus = b; });
-  if (kafa) kafa.scale.setScalar((I.kafa || .74) * (kad ? .97 : 1)); if (gogus && kad) gogus.scale.set(.98, 1.04, 1);
-  /* şapka/miğfer ve pelerin tercihi */
-  k.ic.traverse(x => { if (!x.isMesh) return; const n = x.name || ''; if (/Helmet|Visor|Hat|Hood/.test(n) && (k.yeni || !x.isSkinnedMesh)) x.visible = !!g.kask; if (/Cape/.test(n)) x.visible = !!g.pel; });
-  if (!kafa) return; const ten = I.ten[g.ten], sac = Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
+  if (kafa) { kafa.scale.setScalar((I.kafa || .74) * (kad ? .97 : 1)); if (KL !== 1) { kafa.scale.x /= Math.sqrt(KL); kafa.scale.z /= Math.sqrt(KL); } } if (gogus && kad) gogus.scale.set(.98, 1.04, 1);
+  /* şapka/miğfer ve pelerin tercihi (kostüm paketi takılıyken miğfer çıkar, pelerin paketin tercihine uyar) */
+  k.ic.traverse(x => { if (!x.isMesh || x.name === 'tasarim') return; const n = x.name || ''; if (/Helmet|Visor|Hat|Hood/.test(n) && (k.yeni || !x.isSkinnedMesh)) x.visible = !!g.kask && !pak; if (/Cape/.test(n)) x.visible = pak ? !!pak.pel : !!g.pel; });
+  if (!kafa) return; const ten = I.ten[g.ten], sac = pakSac || Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
   if (k.yeni) { /* 2.0 bedenlerin kendi saçı (ve sakal/bıyığı): rengi gölgelendiricide; at kuyruğu, topuz, örgü, mohikan üstüne eklenir; gözler (atlas 2,0) seçilen renkte */ k.U.uSac.value.set(sac); k.U.uSacA.value = 1; k.U.uGoz.value.set(goz); const R2 = KF.r, Y2 = KF.y;
-    if (!g.kask && g.sac === 4) for (let i = 0; i < 6; i++) parca(k, kafa, new T.BoxGeometry(.09, .16, .17), sac, [0, Y2 + R2 * .95 - i * .03, R2 * .55 - i * .2], [-.35 + i * .2, 0, 0]);
-    if (!g.kask && g.sac === 2) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);
-    if (!g.kask && g.sac === 1) { parca(k, kafa, new T.SphereGeometry(.1, 8, 6), sac, [0, Y2 + R2 * .3, -R2 * 1.05]); parca(k, kafa, new T.CapsuleGeometry(.08, .5, 4, 8), sac, [0, Y2 - R2 * .35, -R2 * 1.15], [.25, 0, 0]); }
-    if (!g.kask && g.sac === 3) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.065, .55, 4, 8), sac, [sx * R2 * .8, Y2 - R2 * .8, -R2 * .2], [.1, 0, sx * .12]);
+    if (!g.kask && !pak && g.sac === 4) for (let i = 0; i < 6; i++) parca(k, kafa, new T.BoxGeometry(.09, .16, .17), sac, [0, Y2 + R2 * .95 - i * .03, R2 * .55 - i * .2], [-.35 + i * .2, 0, 0]);
+    if (!g.kask && !pak && g.sac === 2) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);
+    if (!g.kask && !pak && g.sac === 1) { parca(k, kafa, new T.SphereGeometry(.1, 8, 6), sac, [0, Y2 + R2 * .3, -R2 * 1.05]); parca(k, kafa, new T.CapsuleGeometry(.08, .5, 4, 8), sac, [0, Y2 - R2 * .35, -R2 * 1.15], [.25, 0, 0]); }
+    if (!g.kask && !pak && g.sac === 3) for (const sx of [-1, 1]) parca(k, kafa, new T.CapsuleGeometry(.065, .55, 4, 8), sac, [sx * R2 * .8, Y2 - R2 * .8, -R2 * .2], [.1, 0, sx * .12]);
   } else if (!g.kask && g.irk !== 'kurt') sacYap(k, kafa, g, sac);
   if (g.irk === 'kurt') for (let i = 0; i < 6; i++) { const a = -1 + i * .4; parca(k, kafa, new T.ConeGeometry(.09, .26, 5), ['#9a9590', '#f0ece4', '#2a2624'][g.ek] || sac, [Math.sin(a) * R * .55, KY + R * .82, -R * .25 - Math.cos(a) * .1], [-.7, 0, -Math.sin(a) * .5]); } /* kurt adam: kep yerine yele tutamları */
   /* parlayan gözler (iblis, vampir, kurt adam) */
@@ -128,7 +148,7 @@ function gorunusUygula(k, g0, o) {
   if ((g.irk === 'vampir' && g.ek === 2 || g.irk === 'iblis' && g.ek === 3) && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.ConeGeometry(.42, .9, 3), g.irk === 'vampir' ? '#1c1016' : '#3a1414', [sx * .38, .55, -.32], [0, sx * .5, -sx * 1.1], [1, 1, .12]);
   if (g.irk === 'insan' && g.ek === 1 && gogus) parca(k, gogus, new T.TorusGeometry(.32, .09, 6, 14), '#b8322e', [0, .62, .02], [Math.PI / 2, 0, 0]);
   if (g.irk === 'insan' && g.ek === 2 && gogus) for (const sx of [-1, 1]) parca(k, gogus, new T.SphereGeometry(.2, 10, 8), '#8a6a4a', [sx * .45, .55, 0], null, [1.1, .7, 1]);
-  kostum(k, g, kafa, gogus, kalca);
+  if (!k.yeni) kostum(k, g, kafa, gogus, kalca);
 }
 export const SINIF = {
   savasci: { m: 'Knight', el: ['2H_Sword'], ton: .42, v: ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Spin'], dur: '2H_Melee_Idle', bas: 'Knight_Helmet', pel: 'Knight_Cape' },
@@ -246,8 +266,20 @@ export class Yaratik {
   }
   sil() { this.g.removeFromParent(); if (this.k) this.k.sil(); else this.m.material.dispose(); }
 }
+/* özel tasarım petler (uc/tasarim.js PET): süzülen, zıplayan ya da yürüyen sevimli yoldaşlar */
+class Pet {
+  constructor(tip) { const d = TS.PET[tip]; this.tip = tip; this.g = new T.Group(); this.m = TS.pet(tip); this.S = .68; this.m.scale.setScalar(this.S); this.g.add(this.m); this.uc = !!d.uc; this.zip = !!d.zip; this.t = Math.random() * 9; this.mv = 0; this.m.traverse(x => { if (x.isMesh) x.frustumCulled = false; }); }
+  tik(dt, hareket) {
+    this.t += dt; this.mv += ((hareket ? 1 : 0) - this.mv) * Math.min(1, dt * 8); const t = this.t, m = this.m, mv = this.mv, S = this.S;
+    if (this.uc) { m.position.y = .3 + Math.sin(t * 2.4) * .07; m.rotation.z = Math.sin(t * 1.7) * .07; m.rotation.x = mv * .22; m.scale.setScalar(S); }
+    else if (this.zip) { const h = Math.abs(Math.sin(t * 7)); m.position.y = h * .22 * mv; const sy = 1 + Math.sin(t * 3) * .04 * (1 - mv) - (1 - h) * .14 * mv, sx = 1 / Math.sqrt(sy); m.scale.set(S * sx, S * sy, S * sx); }
+    else { m.position.y = Math.abs(Math.sin(t * 9)) * .05 * mv; m.rotation.z = Math.sin(t * 9) * .08 * mv; m.rotation.x = mv * .08; const sy = 1 + Math.sin(t * 2.5) * .025 * (1 - mv); m.scale.set(S, S * sy, S); }
+  }
+  saldir() {} vur() {}
+  sil() { this.g.removeFromParent(); this.m.traverse(x => { if (x.geometry) x.geometry.dispose(); }); }
+}
 /* evcil hayvan ve binek */
-export function evcil(tip, hex) { const esl = { kedi: 'fox', kopek: 'wolf', kus: 'harpy', ejder: 'drake', altin: 'frog' }; const y = new Yaratik(YAR[tip] || INS[tip] ? tip : esl[tip] || 'slime', hex || '#e8b060', 9, 0); return y; }
+export function evcil(tip, hex) { if (TS.PET[tip]) return new Pet(tip); const esl = { kedi: 'fox', kopek: 'wolf', kus: 'harpy', ejder: 'drake', altin: 'frog' }; const y = new Yaratik(YAR[tip] || INS[tip] ? tip : esl[tip] || 'slime', hex || '#e8b060', 9, 0); return y; }
 let binekGeo = null;
 export function binek() { if (!binekGeo) { L = []; const c = '#6b4226'; B.dort(c, { w: .34, b: 1.08, l: 1.35, ky: .62, kr: .21, burun: .42, kl: .105, kulak: 'sivri', kuyruk: 'kalin', yele: '#22160f', yuz: '#543019', goz: '#1a1210' }); for (let i = 0; i < 7; i++) pr(koni(.09, .34, 4), '#22160f', [0, 1.32 + i * .085, .42 + i * .07], [-.9, 0, 0], 1, K.KAFA, [0, 1.2, .5]); pr(top(), '#7c1f2a', [0, 1.36, -.02], [0, 0, 0], [.35, .14, .42]); pr(top(), '#d8a93c', [0, 1.46, -.26], [0, 0, 0], [.22, .1, .08]); pr(new T.TorusGeometry(.22, .02, 5, 18), '#d8a93c', [0, 1.62, .86], [.4, 0, 0], 1, K.KAFA, [0, 1.2, .5]); binekGeo = T.mergeGeometries(L.map(q => { for (const a of Object.keys(q.attributes)) if (!['position', 'normal', 'color', 'aP', 'aF'].includes(a)) q.deleteAttribute(a); return q; })); L = null; } const m = new T.Mesh(binekGeo, cMal()); m.castShadow = true; return m; }
 export { MOD };
