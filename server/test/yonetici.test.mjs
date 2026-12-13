@@ -1,21 +1,12 @@
 /* Yönetici yetkisi ve iki adımlı doğrulama testleri. Firebase anahtarları bellekte üretilir; dışarıya istek gitmez.
    Çalıştır: node server/test/yonetici.test.mjs */
 import assert from 'node:assert/strict';
-import { webcrypto as wc, createHmac } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+import { jeton } from './kimlik.mjs';
 import { evren } from './sahte-ortam.mjs';
 import W from '../worker.js';
 
 const UID = 'yoneticiUid123456', BASKA = 'baskaHesap987654', SIR = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-const { publicKey, privateKey } = await wc.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
-const jwk = { ...(await wc.subtle.exportKey('jwk', publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
-const gercekFetch = globalThis.fetch;
-globalThis.fetch = async (u, i) => String(u).includes('googleapis.com/service_accounts') ? new Response(JSON.stringify({ keys: [jwk] })) : gercekFetch(u, i);
-const b64u = b => Buffer.from(b).toString('base64url');
-async function jeton(uid, ek = {}) {
-  const now = Math.floor(Date.now() / 1000), h = b64u(JSON.stringify({ alg: 'RS256', kid: 'k1' }));
-  const p = b64u(JSON.stringify({ aud: 'yaxest-games', iss: 'https://securetoken.google.com/yaxest-games', sub: uid, iat: now, exp: now + 3600, email: 'kurucu@ornek.test', email_verified: true, firebase: { sign_in_provider: 'password' }, ...ek }));
-  return h + '.' + p + '.' + b64u(await wc.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, new TextEncoder().encode(h + '.' + p)));
-}
 function b32(s) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = 0, v = 0, o = []; for (const c of s) { v = (v << 5) | A.indexOf(c); bits += 5; if (bits >= 8) { o.push((v >>> (bits - 8)) & 255); bits -= 8; } } return Buffer.from(o); }
 function kod(adim) { const m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(adim)); const h = createHmac('sha1', b32(SIR)).update(m).digest(), o = h[19] & 15; return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0'); }
 const simdi = () => Math.floor(Date.now() / 30e3);

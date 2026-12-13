@@ -12,9 +12,18 @@ enabled = true
 name = "WORLD"
 class_name = "World"
 
+# Masa oyunu odaları (halka açık MQTT aracılarının yerine)
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "Oda"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["World"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Oda"]
 
 # Alan adın Cloudflare'de ise sunucu dunya.yaxestgames.com adresinden yayınlanır
 [[routes]]

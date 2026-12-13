@@ -1,5 +1,5 @@
 /* Yaxest oda sistemi: sunucusuz çok oyunculu masa oyunları.
-   Oda sahibi (host) oyunun hakemidir; arkadaşlar oda koduyla bağlanır (halka açık MQTT aracıları üzerinden).
+   Oda sahibi (host) oyunun hakemidir; arkadaşlar oda koduyla bağlanır (kendi sunucumuzdaki oda aktarıcısı üzerinden).
    Eksik oyuncuların yerini bot doldurur. Oyun mantığı (logic) ve arayüzü (ui) oyun dosyasından gelir.
    logic: {n, init(n,opts), apply(st,seat,act), view(st,seat), turn(st), over(st), bot(st,seat,level), hot?}
    ui:    {mount(root,ctx), view(v,meta), unmount?()} */
@@ -14,41 +14,39 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 /* ---------- taşıma katmanları ---------- */
-/* Çevrimiçi taşıma: halka açık MQTT (WebSocket) aracıları üzerinden aktarma. NAT/telefon verisi/okul ağı fark etmez; kayıt veya anahtar gerekmez.
-   Oda sahibi ve misafir aynı anda birkaç aracıya bağlanır, ilk cevap veren seçilir. Misafir ayrılırsa (Last Will) oda sahibi otomatik haberdar olur. */
-var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
-function loadMqtt(){return new Promise(function(res,rej){if(window.mqtt)return res(window.mqtt);
-  var urls=['/lib/mqtt.min.js'],i=0;/* yalnızca kendi sunucumuzdan: dış CDN yedeği yok (tedarik zinciri riski, CSP de izin vermez) */
-  (function next(){if(i>=urls.length)return rej(new Error('mqtt'));var s=document.createElement('script');s.src=urls[i++];s.onload=function(){window.mqtt?res(window.mqtt):next()};s.onerror=next;document.head.appendChild(s)})()})}
-function mbase(gid,code){return'yaxest7/'+gid+'/'+code+'/'}
-function mconn(M,url,will,onUp){var done=false,c;
-  try{c=M.connect(url,{clientId:'yx_'+tok(),clean:true,connectTimeout:7000,reconnectPeriod:2500,keepalive:25,resubscribe:true,will:will||undefined})}catch(e){return null}
-  c.on('error',function(){});c.on('connect',function(){if(!done){done=true;onUp(c)}});return c}
+/* Çevrimiçi taşıma: kendi sunucumuzdaki oda aktarıcısı (dunya.yaxestgames.com/oda). Eskiden halka açık MQTT aracıları kullanılıyordu;
+   orada herkes tüm odaları ve hamleleri görebiliyor, başkası adına mesaj gönderebiliyordu. Artık oda listesi kimseye görünmez,
+   misafir kimliğini sunucu taşır, kimse başkası adına "hi", hamle ya da "hostbye" gönderemez.
+   Bağlantı koparsa (telefon ağı değişimi) 20 sn boyunca aynı gizli kimlikle yeniden bağlanılır. */
+var RELAY='wss://dunya.yaxestgames.com/oda',RGRACE=20000;
+function rk(){var s='';while(s.length<16)s+=Math.random().toString(36).slice(2);return s.slice(0,16)}
+function rsock(gid,code,r,k,h){var ws;try{ws=new WebSocket(RELAY+'?g='+encodeURIComponent(gid)+'&c='+encodeURIComponent(code)+'&r='+r+'&k='+k)}catch(e){return null}
+  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&typeof m==='object')h.msg(m)};ws.onerror=function(){};ws.onclose=function(){h.down(ws)};return ws}
+function rlink(){var o={ws:null,q:[],snd:function(m){var t=JSON.stringify(m);if(o.ws&&o.ws.readyState===1){try{o.ws.send(t)}catch(e){}}else if(o.q.length<200)o.q.push(t)},
+  flush:function(){while(o.q.length&&o.ws&&o.ws.readyState===1)try{o.ws.send(o.q.shift())}catch(e){break}}};return o}
 var Online={
-  host:function(gid,code,onconn){return loadMqtt().then(function(M){return new Promise(function(res,rej){
-    var base=mbase(gid,code),links={},clients=[],ok=false,fails=0;
-    function mk(c,id){return{send:function(o){try{c.publish(base+'g/'+id,JSON.stringify({t:'d',d:o}),{qos:1})}catch(e){}},close:function(){try{c.publish(base+'g/'+id,JSON.stringify({t:'bye'}))}catch(e){}},onmessage:null,onclose:null}}
-    BROKERS.forEach(function(u){var c=mconn(M,u,{topic:base+'hs',payload:JSON.stringify({t:'hostbye'}),qos:1},function(c){
-      c.subscribe(base+'h',{qos:1},function(err){if(err)return;if(!ok){ok=true;res({close:function(){clients.forEach(function(x){try{x.publish(base+'hs',JSON.stringify({t:'hostbye'}));setTimeout(function(){x.end(true)},200)}catch(e){}})}})}});
-      c.on('message',function(t,buf){if(t!==base+'h')return;var m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!m||!m.f)return;var l=links[m.f];
-        if(m.t==='hi'){if(!l){l=links[m.f]=mk(c,m.f);onconn(l)}c.publish(base+'g/'+m.f,JSON.stringify({t:'ok'}),{qos:1});return}
-        if(!l)return;if(m.t==='bye'){var q=l;delete links[m.f];q.onclose&&q.onclose()}else if(m.t==='d')l.onmessage&&l.onmessage(m.d)})});
-      if(c)clients.push(c);else fails++});
-    setTimeout(function(){if(!ok){clients.forEach(function(x){try{x.end(true)}catch(e){}});rej(new Error('mqtt'))}},9000)})})},
-  join:function(gid,code){return loadMqtt().then(function(M){return new Promise(function(res,rej){
-    var base=mbase(gid,code),g=tok(),clients=[],chosen=null,done=false,hiT=[];
-    function finish(c){if(done)return;done=true;chosen=c;hiT.forEach(clearInterval);clients.forEach(function(x){if(x!==c)try{x.end(true)}catch(e){}});clearTimeout(to);
-      var l={send:function(o){try{c.publish(base+'h',JSON.stringify({f:g,t:'d',d:o}),{qos:1})}catch(e){}},
-        close:function(){try{c.publish(base+'h',JSON.stringify({f:g,t:'bye'}),{qos:1})}catch(e){}setTimeout(function(){try{c.end(true)}catch(e){}},250)},onmessage:null,onclose:null};
-      c.on('message',function(t,buf){var m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!m)return;
-        if(t===base+'g/'+g&&m.t==='d')l.onmessage&&l.onmessage(m.d);else if((t===base+'g/'+g&&m.t==='bye')||(t===base+'hs'&&m.t==='hostbye'))l.onclose&&l.onclose()});
-      res(l)}
-    var to=setTimeout(function(){if(!done){done=true;hiT.forEach(clearInterval);clients.forEach(function(x){try{x.end(true)}catch(e){}});rej(new Error(clients.length?'timeout':'mqtt'))}},12000);
-    BROKERS.forEach(function(u){var c=mconn(M,u,{topic:base+'h',payload:JSON.stringify({f:g,t:'bye'}),qos:1},function(c){
-      c.subscribe([base+'g/'+g,base+'hs'],{qos:1},function(err){if(err||done)return;
-        c.on('message',function(t,buf){if(done)return;var m;try{m=JSON.parse(buf.toString())}catch(e){return}if(t===base+'g/'+g&&m&&m.t==='ok')finish(c)});
-        var send=function(){if(!done)try{c.publish(base+'h',JSON.stringify({f:g,t:'hi'}),{qos:1})}catch(e){}};send();hiT.push(setInterval(send,1500))})});
-      if(c)clients.push(c)})})})}
+  host:function(gid,code,onconn){return new Promise(function(res,rej){
+    var k=rk(),links={},ok=false,dead=false,lost=0,L=rlink();
+    function mk(id){return{send:function(o){L.snd({to:id,t:'d',d:o})},close:function(){L.snd({to:id,t:'bye'});delete links[id]},onmessage:null,onclose:null}}
+    var to=setTimeout(function(){if(!ok){dead=true;try{L.ws&&L.ws.close()}catch(e){}rej(new Error('mqtt'))}},9000);
+    function open(){if(dead)return;L.ws=rsock(gid,code,'h',k,{msg:function(m){
+        if(m.t==='up'){lost=0;L.flush();if(!ok){ok=true;clearTimeout(to);res({close:function(){dead=true;L.snd({t:'hostbye'});setTimeout(function(){try{L.ws.close()}catch(e){}},250)}})}return}
+        if(m.t==='busy'){dead=true;if(!ok){ok=true;clearTimeout(to);var e=new Error('busy');e.type='unavailable-id';rej(e)}return}
+        var l=links[m.f];if(m.t==='hi'){if(!l){l=links[m.f]=mk(m.f);onconn(l)}return}
+        if(!l)return;if(m.t==='bye'){delete links[m.f];l.onclose&&l.onclose()}else if(m.t==='d')l.onmessage&&l.onmessage(m.d)},
+      down:function(w){if(dead||w!==L.ws)return;if(ok){if(!lost)lost=Date.now();if(Date.now()-lost>RGRACE){dead=true;Object.keys(links).forEach(function(id){var l=links[id];delete links[id];l.onclose&&l.onclose()});return}}setTimeout(open,1500)}})}
+    open()})},
+  join:function(gid,code){return new Promise(function(res,rej){
+    var g=rk(),ok=false,dead=false,lost=0,L=rlink(),l;
+    function end(){if(dead)return;dead=true;try{L.ws.close()}catch(e){}l.onclose&&l.onclose()}
+    l={send:function(o){L.snd({t:'d',d:o})},close:function(){L.snd({t:'bye'});dead=true;setTimeout(function(){try{L.ws.close()}catch(e){}},250)},onmessage:null,onclose:null};
+    var to=setTimeout(function(){if(!ok){dead=true;try{L.ws&&L.ws.close()}catch(e){}rej(new Error(L.ws?'timeout':'mqtt'))}},12000);
+    function open(){if(dead)return;L.ws=rsock(gid,code,'g',g,{msg:function(m){
+        if(m.t==='ok'){lost=0;L.flush();if(!ok){ok=true;clearTimeout(to);res(l)}return}
+        if(m.t==='nohost'||m.t==='full'){if(!ok){dead=true;clearTimeout(to);rej(new Error(m.t==='full'?'full':'timeout'))}else end();return}
+        if(m.t==='d')l.onmessage&&l.onmessage(m.d);else if(m.t==='bye'||m.t==='hostbye')end()},
+      down:function(w){if(dead||w!==L.ws)return;if(ok){if(!lost)lost=Date.now();if(Date.now()-lost>RGRACE){end();return}}setTimeout(open,1500)}})}
+    open()})}
 };
 /* Aynı tarayıcıdaki sekmeler arası (test ve yerel oyun için) */
 var Local={
@@ -207,7 +205,7 @@ function start(cfg){
     net().join(gid,code).then(function(link){R.link=link;R.isHost=false;
       link.onclose=function(){if(R.phase!=='menu'){R.link=null;R.phase='menu';R.state=null;draw();showErr(T('Bağlantı koptu'))}};
       link.onmessage=guestMsg;link.send({t:'hello',name:me.name,ch:me.ch,tok:myTok,bal:coins()})},function(e){
-      showErr(e&&e.message==='mqtt'?T('Bağlantı servisi yüklenemedi. İnternetini kontrol et.'):T('Oda bulunamadı. Kodu kontrol et.'))})}
+      showErr(e&&e.message==='mqtt'?T('Bağlantı servisi yüklenemedi. İnternetini kontrol et.'):e&&e.message==='full'?T('Oda dolu.'):T('Oda bulunamadı. Kodu kontrol et.'))})}
   function guestMsg(m){if(!m||typeof m!=='object')return;
     if(m.t==='welcome'){R.seat=m.seat;R.code=m.code;R.phase=m.phase==='play'?'play':'lobby';draw()}
     else if(m.t==='lobby'){if(window.YX_APP&&m.stake>0){toast(T('Bu oda jeton ortaya koyuyor, uygulamada kullanılamaz'));setTimeout(leave,1200);return}R.players=m.players;R.phase='lobby';R.stake=m.stake||0;try{R.link&&R.link.send({t:'bal',b:coins()})}catch(e){}draw()}

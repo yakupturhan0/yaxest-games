@@ -35,7 +35,7 @@ function hand0(m){
   else if(m.t==='leave'){delete others[m.id]}
   else if(m.t==='p'){var o=others[m.id];if(o){if(Math.abs(m.x-o.x)+Math.abs(m.y-o.y)>500){o.dx=m.x;o.dy=m.y}o.x=m.x;o.y=m.y;o.f=m.f;o.h=m.h?1:0;if(m.lv)o.lv=m.lv;if(m.k)o.atkT=performance.now()}}
   else if(m.t==='snap'){if(G.mode==='world'&&isFinite(m.x)&&isFinite(m.y)&&!G.dead){G.px=m.x;G.py=m.y;lastX=m.x;lastY=m.y}}
-  else if(m.t==='c'){if(window.YSoc&&YSoc.blocked(m.k))return;var k=m.ch==='l'?'l':m.ch==='k'?'k':m.ch==='p'?'p':'w',cg=m.cg||(others[m.id]&&others[m.id].cg)||(m.id===me&&window.YSoc?YSoc.myClan():'')||'';bub(m.id,m.m);var mn=m.id!==me&&mentioned(m.m);msgs[k].push({n:m.n,m:m.m,me:m.id===me,cg:cg,t:Date.now(),mn:mn});if(msgs[k].length>50)msgs[k].shift();if(mn){D.say('🔔 '+m.n+' senden bahsetti: '+m.m,'sys');try{D.floatTxt(G.px,G.py-100,'🔔 '+m.n,'#ffd23f')}catch(e){}}saveH();
+  else if(m.t==='c'){if(window.YSoc&&YSoc.blocked(m.k))return;var k=m.ch==='l'?'l':m.ch==='k'?'k':m.ch==='p'?'p':'w',cg=m.cg||(others[m.id]&&others[m.id].cg)||(m.id===me&&window.YSoc?YSoc.myClan():'')||'';bub(m.id,m.m);var mn=m.id!==me&&mentioned(m.m);msgs[k].push({n:(m.ad?'🛡️ Yönetici · ':'')+m.n,m:m.m,me:m.id===me,cg:cg,t:Date.now(),mn:mn});if(msgs[k].length>50)msgs[k].shift();if(mn){D.say('🔔 '+m.n+' senden bahsetti: '+m.m,'sys');try{D.floatTxt(G.px,G.py-100,'🔔 '+m.n,'#ffd23f')}catch(e){}}saveH();
     D.say('('+CH[k][0]+') '+m.n+(cg&&k!=='k'?' ['+cg+']':'')+': '+m.m,'x');
     var pc=document.getElementById('p-chat'),nc=document.getElementById('ncl'),vis=pc&&pc.classList.contains('on')&&nc&&nc.dataset.k===k;if(!vis&&m.id!==me){unread[k]++;ub()}refresh()}
   else if(m.t==='rfc'||m.t==='rfr'){if(window.YDV&&YDV.net)try{YDV.net(m)}catch(e){}}

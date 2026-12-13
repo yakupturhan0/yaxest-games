@@ -31,6 +31,11 @@ async function verifyPl(tok) {
     return ok ? pl : null;
   } catch (e) { return null; }
 }
+/* Oyuncunun kendi kimliğiyle Firestore'daki ad kilidine bakar (nicks/<anahtar>.uid bu hesap mı). Yalnızca ad çakışmasında çağrılır. */
+async function nickOwned(tok, nick, uid) {
+  try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/nicks/' + encodeURIComponent(nickKey(nick)), { headers: { authorization: 'Bearer ' + tok } });
+    if (r.status !== 200) return false; const j = await r.json(); return !!(j.fields && j.fields.uid && j.fields.uid.stringValue === uid); } catch (e) { return false; }
+}
 async function verify(tok) { const pl = await verifyPl(tok); return pl ? pl.sub : null; }
 /* Yönetici yetkisi e-posta adresine değil Firebase hesap kimliğine (uid) bağlıdır: liste sunucu ortamındaki ADMIN_UIDS değişkenindedir
    (virgülle ayrılmış). Değişken boşsa kimse yönetici değildir (kapalı başarısızlık). E-postası doğrulanmamış hesap hiçbir zaman yönetici sayılmaz. */
@@ -60,7 +65,16 @@ const int = (v, lo, hi) => Math.floor(num(v, lo, hi));
 const rid = n => crypto.randomUUID().replace(/-/g, '').slice(0, n);
 const lvl = xp => Math.min(20, 1 + Math.floor(Math.sqrt(xp / 400)));
 const need = l => l >= 20 ? 0 : (l * l) * 400;
-const pub = a => ({ id: a.id, k: a.pk, n: a.nick, ap: a.ap, lv: a.lv, x: a.x, y: a.y, cg: a.cg || '', w: a.w || 0, l: a.l || 0 });
+/* Takma ad anahtarı: istemcideki nickKey ile aynı (Türkçe harfler sadeleşir), ayrıca harf/rakam dışı her şey atılır ve rakam taklitleri harfe çevrilir.
+   Ayrılmış adlar artık sunucuda da reddedilir (yalnızca yönetici hesabı kullanabilir). */
+const NKMAP = { 'ı': 'i', 'İ': 'i', 'ğ': 'g', 'Ğ': 'g', 'ü': 'u', 'Ü': 'u', 'ş': 's', 'Ş': 's', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c' };
+const nickKey = n => String(n || '').replace(/[ıİğĞüÜşŞöÖçÇ]/g, c => NKMAP[c]).toLowerCase().replace(/_/g, '');
+const RES_ICINDE = ['yaxest', 'yonetici', 'moderator', 'yetkili', 'kurucu'];
+const RES_BAS = ['admin', 'sistem', 'system', 'destek', 'support', 'resmi', 'official'];
+const RES_TAM = ['mod', 'gm', 'owner', 'sahip', 'yakup', 'yakupturhan'];
+const reserved = n => { if (/\u{1F6E1}/u.test(String(n))) return true; const k = nickKey(n).normalize('NFKD').replace(/[^a-z0-9]/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+  return RES_ICINDE.some(w => k.includes(w)) || RES_BAS.some(w => k.startsWith(w)) || RES_TAM.includes(k); };
+const pub = a => ({ id: a.id, k: a.pk, n: a.nick, ad: a.adm ? 1 : 0, ap: a.ap, lv: a.lv, x: a.x, y: a.y, cg: a.cg || '', w: a.w || 0, l: a.l || 0 });
 const cleanOffer = (g, it) => {
   const o = { g: int(g, 0, 200000), it: {} }; let n = 0;
   if (it && typeof it === 'object') for (const k of Object.keys(it)) { if (n >= 6) break; if (!/^[mrwze]:[\w:]{1,24}$/.test(k) || !validItem(k)) continue; const q = int(it[k], 0, 99999); if (q > 0) { o.it[k] = (k[0] === 'w' || k[0] === 'z') ? 1 : q; n++; } }
@@ -258,8 +272,10 @@ export class World {
     const k = 'tv:' + pk, v = await this.g(k, 0); if (v && now - v < 864e5) return true;
     tok = String(tok || ''); if (!tok || tok.length > 4096) return false;
     let j; try { const f = new FormData(); f.append('secret', this.env.TS_SECRET); f.append('response', tok); if (ip) f.append('remoteip', ip);
-      j = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })).json(); } catch (e) { return true; }
-    const hostOk = !j.hostname || /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
+      j = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })).json(); }
+    /* Cloudflare'e ulaşılamazsa artık herkes geçmiyor: yalnızca daha önce doğrulanmış hesap geçer, yeni hesap kapıda kalır */
+    catch (e) { return !!v; }
+    const hostOk = typeof j.hostname === 'string' && /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
     if (j && j.success && hostOk) { await this.state.storage.put(k, now); return true; }
     return false;
   }
@@ -275,11 +291,15 @@ export class World {
     if (!(await this.insan(pk, m.ts, prev.ip, now))) { this.snd(ws, { t: 'err', m: 'bot' }); try { ws.close(1008, 'bot'); } catch (e) {} return; }
     const mtv = await this.g('mt:' + pk, 0);
     for (const o of this.all()) { if (o !== ws && this.A(o).pk === pk) { this.snd(o, { t: 'dup' }); this.bc({ t: 'leave', id: this.A(o).id }, o); try { o.serializeAttachment({}); o.close(1000, 'dup'); } catch (e) {} } }
-    const nick = clean(m.nick, 16) || 'Oyuncu';
+    let nick = clean(m.nick, 16) || 'Oyuncu', nkWhy = '';
+    /* ad hesaba kilitlidir: nk: kaydı başka hesabınsa ad kullanılamaz (Firestore'daki ad kilidi bu hesabınsa kayıt ona geçer) */
+    if (!isAdm && reserved(nick)) nkWhy = 'Bu ad ayrılmış';
+    else if (nick !== 'Oyuncu') { const cur = await this.g('nk:' + nick.toLocaleLowerCase('tr'), null); if (cur && cur !== pk && !(await nickOwned(m.tok, nick, uid))) nkWhy = 'Bu ad başka bir hesaba ait'; }
+    if (nkWhy) { this.snd(ws, { t: 'sys', m: nkWhy + ' (“' + nick + '”). Diğer oyuncular seni şimdilik “Oyuncu ' + pk.slice(-4) + '” olarak görüyor. Adını Hesap sayfasından değiştirebilirsin.' }); nick = 'Oyuncu ' + pk.slice(-4); }
     let ap = ''; try { ap = JSON.stringify(m.ap) || ''; } catch (e) {} if (ap.length > 500) ap = '';
     const p = await this.prof(pk); p.n = nick; let cg = '';
     if (p.cl) { const C = await this.g('c:' + p.cl, null); if (C && C.mem[pk]) { cg = p.cl; C.mem[pk].n = nick; await this.s('c:' + p.cl, C); } else p.cl = null; }
-    await this.saveP(pk, p); await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
+    await this.saveP(pk, p); if (!nkWhy && nick !== 'Oyuncu') await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
     const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? JSON.parse(ap) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
     ws.serializeAttachment(a);
     const roster = this.all().map(w => this.A(w)).filter(x => x.id && x.id !== a.id).map(pub);
@@ -384,7 +404,7 @@ export class World {
     if (bad(txt)) return this.err(ws, 'Mesajın uygunsuz bulundu.');
     const ch = ['l', 'w', 'k', 'p'].includes(m.ch) ? m.ch : 'w';
     this.setA(ws, x => { x.ct = now; });
-    const o = { t: 'c', id: a.id, k: a.pk, n: a.nick, m: txt, ch, cg: a.cg || '' };
+    const o = { t: 'c', id: a.id, k: a.pk, n: a.nick, m: txt, ch, cg: a.cg || '', ad: a.adm ? 1 : 0 };
     if (ch === 'k') {
       if (!a.cg) return this.err(ws, 'Bir klanda değilsin.');
       const C = await this.g('c:' + a.cg, null); if (C) { C.msgs.push({ n: a.nick, m: txt, t: now }); C.msgs = C.msgs.slice(-40); await this.s('c:' + a.cg, C); }
@@ -1009,6 +1029,88 @@ export class World {
   }
   webSocketError(ws) { return this.webSocketClose(ws); }
 }
+/* ---- Masa oyunu odaları (Tavla, Okey, Pişti, Satranç): halka açık MQTT aracıları yerine kendi aktarıcımız.
+   Her oda (oyun + oda kodu) ayrı bir Durable Object. Kimse oda listesini göremez; oda kodunu bilen girer.
+   Kimlik sunucuda tutulur: oda sahibi (h) yalnızca bir bağlantıdır ve oda sahibi anahtarıyla (hk) yeniden bağlanabilir;
+   misafir mesajları sunucunun bildiği misafir kimliğiyle oda sahibine iletilir, kimse başkası adına "hi", hamle ya da "hostbye" gönderemez.
+   Bağlantı kopunca 25 sn beklenir (telefon ağı değişimi), dönülmezse karşı tarafa ayrıldı bildirilir. ---- */
+const ODA_GRACE = 25e3, ODA_MAX_G = 8, ODA_MSG = 16384;
+const odaId = x => typeof x === 'string' && /^[A-Za-z0-9_-]{8,24}$/.test(x);
+export class Oda {
+  constructor(state, env) { this.state = state; this.env = env; }
+  A(ws) { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }
+  sock(tag) { return this.state.getWebSockets(tag).filter(w => !this.A(w).gone); }
+  snd(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
+  drop(ws, why) { try { ws.serializeAttachment({ ...this.A(ws), gone: 1 }); ws.close(1000, why || 'bye'); } catch (e) {} }
+  async fetch(req) {
+    const u = new URL(req.url), r = u.searchParams.get('r'), id = u.searchParams.get('k'), st = this.state.storage, now = Date.now();
+    if (req.headers.get('upgrade') !== 'websocket' || !odaId(id) || (r !== 'h' && r !== 'g')) return new Response('bad', { status: 400 });
+    const [c, s] = Object.values(new WebSocketPair());
+    const hk = await st.get('hk');
+    if (r === 'h') {
+      if (hk && hk !== id && (this.sock('h').length || (await st.get('hd')))) { this.state.acceptWebSocket(s, ['x']); this.snd(s, { t: 'busy' }); this.drop(s, 'busy'); return new Response(null, { status: 101, webSocket: c }); }
+      for (const w of this.sock('h')) this.drop(w, 'yeni');
+      await st.put('hk', id); await st.delete('hd');
+      this.state.acceptWebSocket(s, ['h']); s.serializeAttachment({ r: 'h' }); this.snd(s, { t: 'up' });
+      if (hk !== id) { for (const w of this.sock('g')) { this.snd(w, { t: 'hostbye' }); this.drop(w, 'host'); } await st.delete('gd'); }
+      else for (const w of this.sock('g')) this.snd(s, { t: 'hi', f: this.A(w).id }); /* geri dönen oda sahibi, yokken gelen misafirleri de öğrensin */
+      return new Response(null, { status: 101, webSocket: c });
+    }
+    const hd = await st.get('hd');
+    if (!hk || (!this.sock('h').length && !hd) || id === hk) { this.state.acceptWebSocket(s, ['x']); this.snd(s, { t: 'nohost' }); this.drop(s, 'nohost'); return new Response(null, { status: 101, webSocket: c }); }
+    const old = this.state.getWebSockets('g:' + id).filter(w => !this.A(w).gone), gd = (await st.get('gd')) || {};
+    if (!old.length && !gd[id] && this.sock('g').length >= ODA_MAX_G) { this.state.acceptWebSocket(s, ['x']); this.snd(s, { t: 'full' }); this.drop(s, 'full'); return new Response(null, { status: 101, webSocket: c }); }
+    for (const w of old) this.drop(w, 'yeni');
+    const back = !!gd[id] || old.length > 0; if (gd[id]) { delete gd[id]; await st.put('gd', gd); }
+    this.state.acceptWebSocket(s, ['g', 'g:' + id]); s.serializeAttachment({ r: 'g', id });
+    this.snd(s, { t: 'ok' });
+    if (!back) for (const h of this.sock('h')) this.snd(h, { t: 'hi', f: id });
+    return new Response(null, { status: 101, webSocket: c });
+  }
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > ODA_MSG) return;
+    const a = this.A(ws), now = Date.now(); if (!a.r || a.gone) return;
+    /* bağlantı başına saniyede en çok 25 mesaj */
+    const w0 = a.w0 && now - a.w0 < 1000 ? a.w0 : now, wn = w0 === a.w0 ? (a.wn || 0) + 1 : 1; if (wn > 25) return; ws.serializeAttachment({ ...a, w0, wn });
+    let m; try { m = JSON.parse(msg); } catch (e) { return; } if (!m || typeof m !== 'object') return;
+    if (a.r === 'h') {
+      if (m.t === 'hostbye') { await this.close(); return; }
+      if (!odaId(m.to)) return;
+      for (const g of this.state.getWebSockets('g:' + m.to).filter(w => !this.A(w).gone)) {
+        if (m.t === 'd') this.snd(g, { t: 'd', d: m.d });
+        else if (m.t === 'bye') { this.snd(g, { t: 'bye' }); this.drop(g, 'kick'); }
+      }
+      return;
+    }
+    if (m.t !== 'd' && m.t !== 'bye') return;
+    for (const h of this.sock('h')) this.snd(h, m.t === 'd' ? { f: a.id, t: 'd', d: m.d } : { f: a.id, t: 'bye' });
+    if (m.t === 'bye') this.drop(ws, 'bye');
+  }
+  async close() {
+    for (const w of this.state.getWebSockets()) { if (this.A(w).r === 'g') this.snd(w, { t: 'hostbye' }); this.drop(w, 'host'); }
+    await this.state.storage.deleteAll();
+  }
+  async webSocketClose(ws) {
+    const a = this.A(ws), st = this.state.storage, now = Date.now(); if (a.gone || !a.r) return;
+    try { ws.serializeAttachment({ ...a, gone: 1 }); } catch (e) {}
+    if (a.r === 'h') { if (!this.sock('h').length) { await st.put('hd', now); await this.arm(now + ODA_GRACE); } return; }
+    if (this.state.getWebSockets('g:' + a.id).some(w => !this.A(w).gone)) return;
+    const gd = (await st.get('gd')) || {}; gd[a.id] = now; await st.put('gd', gd); await this.arm(now + ODA_GRACE);
+  }
+  webSocketError(ws) { return this.webSocketClose(ws); }
+  async arm(t) { const st = this.state.storage, cur = await st.getAlarm(); if (!cur || cur > t || cur < Date.now()) await st.setAlarm(t); }
+  async alarm() {
+    const st = this.state.storage, now = Date.now(), hd = await st.get('hd');
+    if (hd && now - hd >= ODA_GRACE - 50 && !this.sock('h').length) { await this.close(); return; }
+    const gd = (await st.get('gd')) || {}; let next = 0;
+    for (const id of Object.keys(gd)) {
+      if (now - gd[id] >= ODA_GRACE - 50) { delete gd[id]; for (const h of this.sock('h')) this.snd(h, { f: id, t: 'bye' }); }
+      else next = next ? Math.min(next, gd[id] + ODA_GRACE) : gd[id] + ODA_GRACE;
+    }
+    await st.put('gd', gd); if (hd && !this.sock('h').length) next = next ? Math.min(next, hd + ODA_GRACE) : hd + ODA_GRACE;
+    if (next) await st.setAlarm(next);
+  }
+}
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -1074,6 +1176,15 @@ export default {
       if (r.live) { r.sent = await live(r.live); delete r.live; }
       if (b.op === 'find') { const on = (await who()).filter(x => x.pk === r.pk)[0]; r.on = on || null; }
       return new Response(JSON.stringify(r), { headers: H });
+    }
+    if (u.pathname === '/oda') { /* masa oyunu odası: oyun adı + oda kodu bir Durable Object'e gider; yalnızca kendi sitemizden, IP başına dakikada 30 bağlantı */
+      const org = req.headers.get('origin') || '', okO = /^https:\/\/(www\.)?yaxestgames\.com$/.test(org) || /^http:\/\/localhost(:\d+)?$/.test(org);
+      const g = u.searchParams.get('g') || '', c = String(u.searchParams.get('c') || '').toUpperCase();
+      if (!okO || !env.ODA || !/^[a-z]{2,16}$/.test(g) || !/^[A-Z0-9]{4,8}$/.test(c)) return new Response('bad', { status: 400 });
+      const ip = (req.headers.get('cf-connecting-ip') || '').slice(0, 45), dk = Math.floor(Date.now() / 60e3);
+      globalThis.__odaIp = globalThis.__odaIp && globalThis.__odaIp.d === dk ? globalThis.__odaIp : { d: dk, m: new Map() }; const n = (globalThis.__odaIp.m.get(ip) || 0) + 1; globalThis.__odaIp.m.set(ip, n);
+      if (n > 30) return new Response('slow', { status: 429 });
+      return env.ODA.get(env.ODA.idFromName(g + '/' + c)).fetch(req);
     }
     if (u.pathname === '/ws') { const w = Math.floor(+u.searchParams.get('w')) || 1; if (w < 1 || w > WORLDS) return new Response('bad world', { status: 400 }); const rq = new Request(req); rq.headers.set('x-world', String(w)); return env.WORLD.get(env.WORLD.idFromName('dunya-' + w)).fetch(rq); }
     return new Response('Yaxest Diyarı sunucusu çalışıyor.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
