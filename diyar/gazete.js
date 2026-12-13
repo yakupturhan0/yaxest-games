@@ -3,8 +3,9 @@
    Yeni haber eklemek: HABER dizisinin EN BAŞINA bir satır ekle ve SAYI'yı 1 artır. */
 (function(){
 'use strict';
-var SAYI=35;
+var SAYI=36;
 var HABER=[
+ {d:'13 Aralık',k:'Manşet',h:'Kasabada sokaklar genişledi',s:'Evler arasına nefes alacak yer açıldı: kasaba surları bir kez daha geri çekildi, dükkânlar ve konutlar birbirinden uzaklaştı, meydan ferahladı. Dünya da aynı oranda büyüdü; ormanlar, dağlar, karakollar ve önemli yerler eski düzenlerini koruyarak biraz daha uzağa taşındı.'},
  {d:'13 Aralık',k:'Kasaba',h:'Terzi kanatları yeniden dikti',s:'Melek kanatları artık tüy tüy, sırtın ardında açılıyor; pelerinle de takılabiliyor. Göz rengini seçen maceracılar aynada gerçekten o rengi görüyor. Maske yüzü sarıyor, göz bandının kayışı da inceldi.'},
  {d:'12 Aralık',k:'Manşet',h:'Kasaba surları genişledi, Diyar büyüdü',s:'Taş ustaları surları geri çekti: kasaba artık iki halka evle çevrili, konut mahallesi ve meydan daha ferah, Balıkçı Göleti de güney kapısının hemen dışında. Haritanın kenarları da uzadı; uzak diyarlara yürümek daha uzun sürüyor. Canavarlar seyreldi ve bir kamp boşaldığında yeniden dolması artık daha uzun sürüyor.'},
  {d:'12 Aralık',k:'Manşet',h:'Terzinin kostümleri yeni bedenlere oturdu',s:'Maceracılar artık kendi saçlarıyla dolaşıyor; miğferini çıkaran şövalyenin saçı rüzgârda, büyücünün şapkası istenirse çantada. Terzinin dolabındaki taçlar, haleler, melek ve şeytan kanatları, cadı şapkaları, atkılar ve kolyeler de yeni bedenlere tam oturuyor; görünüm ekranının Kostüm bölümünden giyilip altınla satın alınabiliyor.'},
@@ -49,7 +50,7 @@ var HABER=[
 var KEY='yd-gz-seen',OX=-120,OY=6;
 function seenN(){try{return +localStorage.getItem(KEY)||0}catch(e){return 0}}
 function unread(){return seenN()<SAYI}
-function pos(Y){var TS=Y.TS||64;return{x:Y.CX*TS+OX,y:Y.CY*TS+OY}}
+function pos(Y){var TS=Y.TS||64,w=Y.WF||1;return{x:Y.CX*TS+OX*w,y:Y.CY*TS+OY*w}}
 function near(G,Y){if(!G||G.mode!=='world')return null;var p=pos(Y);return Math.hypot(p.x-G.px,p.y-G.py)<78?{t:'gz'}:null}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function drawBoard(c,x,y,t,plate){var ol='#1b1530';c.save();c.lineJoin='round';

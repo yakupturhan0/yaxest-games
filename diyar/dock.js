@@ -7,7 +7,7 @@ function D(){return window.__yd}
 function tp(kind){var d=D(),G=d&&d.G,P=d&&d.P,Y=d&&d.Y;if(!G||!P||G.mode!=='world'||G.paused||G.dead>0)return;
   var now=Date.now();if(now<cd)return d.say('⏳ Işınlanma '+Math.ceil((cd-now)/1000)+' sn sonra hazır.','sys');
   if(G.t-G.lastHurt<6)return d.say('Savaşırken ışınlanamazsın.','sys');
-  var x,y;if(kind==='home'){var h=G.houses.filter(function(o){return o.mine})[0];if(!h)return d.say('🏠 Evin yok. Emlakçı kasabanın güneyinde, arsa alıp ev kurabilirsin.','sys');x=h.x;y=h.y+78}else{x=Y.CX*Y.TS;y=Y.CY*Y.TS+70}
+  var x,y;if(kind==='home'){var h=G.houses.filter(function(o){return o.mine})[0];if(!h)return d.say('🏠 Evin yok. Emlakçı kasabanın güneyinde, arsa alıp ev kurabilirsin.','sys');x=h.x;y=h.y+78}else{x=Y.CX*Y.TS;y=Y.CY*Y.TS+70*(Y.WF||1)}
   d.floatTxt(G.px,G.py-50,'✨','#ffd23f');G.px=x;G.py=y;G.gather=null;cd=now+45000;d.floatTxt(G.px,G.py-50,kind==='home'?'🏠 Eve vardın':'🏘 Kasabadasın','#7dff9b')}
 function openHist(){var m=window.YNet&&YNet.curCh?{w:1,l:2,k:3,p:4}[YNet.curCh()]:1;if(D())D().openChat(m||1)}
 function init(){var b=$('dkb'),p=$('dkp');if(!b||!p)return;

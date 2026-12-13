@@ -101,7 +101,7 @@ function overlay(ctx,camX,camY,t,W,H){
   /* saat başı ışık gösterisi */
   var G=D&&D.G;if(G&&G.mode==='world'){var d=new Date(),hr=d.getHours();
     if(d.getMinutes()===0&&d.getSeconds()<2&&lastHour!==hr){lastHour=hr;showT=55;if(D.banner)D.banner('🎆 Saat başı ışık gösterisi!','Kasaba meydanına bak')}
-    if(showT>0){showT-=dt;if(Math.random()<dt*.9&&D.inTownF&&D.inTownF())launch(1,Y.CX*Y.TS+(Math.random()-.5)*300,Y.CY*Y.TS-40)}}
+    if(showT>0){showT-=dt;if(Math.random()<dt*.9&&D.inTownF&&D.inTownF())launch(1,Y.CX*Y.TS+(Math.random()-.5)*300*(Y.WF||1),Y.CY*Y.TS-40)}}
   fwDraw(ctx,camX,camY,dt)}
 function draw(ctx,camX,camY,t,dg,W,H){if(!on()||dg)return;if(!D||!D.G||D.G.mode!=='world'){return}try{overlay(ctx,camX,camY,t,W,H)}catch(e){}}
 /* ---------- kasaba süsleri ---------- */
@@ -148,14 +148,16 @@ function master(c,x,y,t,plate){var look={skin:'#f0c08a',cloth:'#c0392b',cloth2:'
 function garland(c,x1,y1,x2,y2,t,k){var n=7,sag=16;c.strokeStyle='#2e3a2e';c.lineWidth=1.6;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+sag*2,x2,y2);c.stroke();
   var cols=['#ff5b6e','#ffd23f','#6bd6ff','#9bff8a'];for(var i=1;i<n;i++){var u=i/n,bx=(1-u)*(1-u)*x1+2*u*(1-u)*((x1+x2)/2)+u*u*x2,by=(1-u)*(1-u)*y1+2*u*(1-u)*((y1+y2)/2+sag*2)+u*u*y2,on2=Math.sin(t*4+i*1.3+k)>-.3;c.fillStyle=on2?cols[(i+k)%4]:'rgba(70,70,90,.9)';c.beginPath();c.arc(bx,by+2,2.3,0,6.3);c.fill();if(on2){c.save();c.globalCompositeOperation='lighter';glow(c,bx,by+2,9,'255,255,255',.18+.25*night());c.restore()}}}
 var POSTS=[[-85,-70],[85,-70],[-110,40],[110,50],[-60,115],[60,125],[0,-120],[0,170]];
-function collect(ents,ctx,Yv,t,plate){if(!on()||!D||!D.G||D.G.mode!=='world')return;var cx=Yv.CX*Yv.TS,cy=Yv.CY*Yv.TS,G=D.G;if(Math.hypot(G.px-cx,G.py-cy)>1500)return;
-  POSTS.forEach(function(p,i){ents.push({y:cy+p[1],f:function(){lantern(ctx,cx+p[0],cy+p[1],t,i)}})});
-  for(var i=0;i<POSTS.length;i++){var a=POSTS[i],b=POSTS[(i+1)%POSTS.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])>230)continue;(function(a,b,i){ents.push({y:Math.max(cy+a[1],cy+b[1])-30,f:function(){garland(ctx,cx+a[0],cy+a[1]-46,cx+b[0],cy+b[1]-46,t,i)}})})(a,b,i)}
-  var tx=cx+170,ty=cy+30;ents.push({y:ty,f:function(){tree(ctx,tx,ty,t)}});
-  [[-40,150],[205,125],[-215,-150]].forEach(function(s,i){ents.push({y:cy+s[1],f:function(){snowman(ctx,cx+s[0],cy+s[1],t,i)}})});
-  ents.push({y:cy+8,f:function(){fire(ctx,cx+235,cy+8,t)}});
+function collect(ents,ctx,Yv,t,plate){if(!on()||!D||!D.G||D.G.mode!=='world')return;var cx=Yv.CX*Yv.TS,cy=Yv.CY*Yv.TS,G=D.G,w=Yv.WF||1;if(Math.hypot(G.px-cx,G.py-cy)>1500*w)return;
+  /* şenlik süsleri kasabayla birlikte WF oranında açılır; fener zinciri aynı fenerleri bağlar */
+  var PS=POSTS.map(function(p){return[p[0]*w,p[1]*w]});
+  PS.forEach(function(p,i){ents.push({y:cy+p[1],f:function(){lantern(ctx,cx+p[0],cy+p[1],t,i)}})});
+  for(var i=0;i<POSTS.length;i++){var a=PS[i],b=PS[(i+1)%PS.length];if(Math.hypot(POSTS[i][0]-POSTS[(i+1)%POSTS.length][0],POSTS[i][1]-POSTS[(i+1)%POSTS.length][1])>230)continue;(function(a,b,i){ents.push({y:Math.max(cy+a[1],cy+b[1])-30,f:function(){garland(ctx,cx+a[0],cy+a[1]-46,cx+b[0],cy+b[1]-46,t,i)}})})(a,b,i)}
+  var tx=cx+170*w,ty=cy+30*w;ents.push({y:ty,f:function(){tree(ctx,tx,ty,t)}});
+  [[-40,150],[205,125],[-215,-150]].forEach(function(s,i){ents.push({y:cy+s[1]*w,f:function(){snowman(ctx,cx+s[0]*w,cy+s[1]*w,t,i)}})});
+  ents.push({y:cy+8*w,f:function(){fire(ctx,cx+235*w,cy+8*w,t)}});
   var mx=pos(Yv);ents.push({y:mx.y,f:function(){master(ctx,mx.x,mx.y,t,plate)}})}
-function pos(Yv){return{x:Yv.CX*Yv.TS+130,y:Yv.CY*Yv.TS+90}}
+function pos(Yv){var w=Yv.WF||1;return{x:Yv.CX*Yv.TS+130*w,y:Yv.CY*Yv.TS+90*w}}
 function near(G,Yv){if(!on()||!G||G.mode!=='world')return null;var p=pos(Yv);return Math.hypot(p.x-G.px,p.y-G.py)<84?{t:'sn'}:null}
 function init(api){D=api;Y=api.Y;SH=[];if(on()){var s=S();var dk=dayKey();if(s&&bannerDay!==dk){bannerDay=dk;setTimeout(function(){try{if(D&&D.banner)D.banner('❄ Kış Şenliği başladı!','Kasaba meydanında Şenlik Ustası\'nı bul');D.say('❄ Kış Şenliği: günlük görevler, özel kostümler ve ışık gösterisi için kasaba meydanındaki Şenlik Ustası\'na uğra.','sys')}catch(e){}},2500)}}}
 window.YSN={init:init,on:on,near:near,collect:collect,draw:draw,html:html,bind:bind,prog:prog,kill:kill,gain:gain,title:function(){return'❄ Kış Şenliği'},launch:launch,dbg:{S:S,QS:QS,SHOP:SHOP}};

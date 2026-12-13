@@ -36,7 +36,7 @@ function place(){var G=D.G;if(!G)return;G.npcs=G.npcs.filter(function(o){return 
   var h=hm();if(!h)return;var p=plotPos(plotOf(h.pl)),l=L();G.houses.push({x:p.x,y:p.y,c:l.col,w:l.w,mine:1,hid:1})}
 function safe(G){var h=hm();if(!h||!G)return false;var p=plotPos(plotOf(h.pl));return Math.hypot(G.px-p.x,G.py-p.y)<170}
 function init(api){D=api;Y=D.Y;P=D.P;clearInterval(tk);var G=D.G,cx=Y.CX*Y.TS,cy=Y.CY*Y.TS;
-  if(!G.npcs.some(function(o){return o.id==='realty'}))G.npcs.push({id:'realty',n:'Emlakçı',ic:'🏘',x:cx-110,y:cy+290});
+  if(!G.npcs.some(function(o){return o.id==='realty'}))G.npcs.push({id:'realty',n:'Emlakçı',ic:'🏘',x:cx-110*(Y.WF||1),y:cy+290*(Y.WF||1)});
   ensure();place();simulate(true);tk=setInterval(function(){if(D.G&&hm())simulate(false)},30000)}
 
 /* ---------- mağaza simülasyonu: gezgin müşteriler ---------- */

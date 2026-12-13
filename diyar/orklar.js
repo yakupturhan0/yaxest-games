@@ -19,7 +19,7 @@ function rnow(){return window.YRT?YRT.now():Date.now()}
 function bid(n){return Math.floor((n||rnow())/BLOCK)}
 function hsh(a,b){var x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)}
 /* kamp yeri: bu blok için mevcut canavar kamplarından biri (yürünebilir olduğu kesin), kasabadan 26-75 karo uzakta */
-function pick(id){if(!G.camps||!G.camps.length)return null;var cx=Y.CX*TS,cy=Y.CY*TS,L=G.camps.filter(function(c){var d=Math.hypot(c.x-cx,c.y-cy)/TS;var ag=window.YAK&&YAK.gate&&YAK.gate();return d>26&&d<75&&c.z!==3&&c.z!==4&&!c.antik&&!(ag&&Math.hypot(c.x-ag.x,c.y-ag.y)<TS*12)});if(!L.length)return null;
+function pick(id){if(!G.camps||!G.camps.length)return null;var cx=Y.CX*TS,cy=Y.CY*TS,L=G.camps.filter(function(c){var d=Math.hypot(c.x-cx,c.y-cy)/TS/(Y.WF||1);var ag=window.YAK&&YAK.gate&&YAK.gate();return d>26&&d<75&&c.z!==3&&c.z!==4&&!c.antik&&!(ag&&Math.hypot(c.x-ag.x,c.y-ag.y)<TS*12)});if(!L.length)return null;
   L.sort(function(a,b){return(a.x-b.x)||(a.y-b.y)});var c=L[Math.floor(hsh(id,7)*L.length)];return{x:c.x,y:c.y,camp:c,lv:c.lv}}
 function plv(){return Math.max(3,Math.min(99,P.lv|0))}
 function St(){var o=P.or;if(!o||typeof o!=='object')o=P.or={};o.n=o.n|0;var dk=window.YRT?YRT.day():new Date().toDateString();if(o.d!==dk){o.d=dk;o.dn=0}return o}

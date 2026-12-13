@@ -102,7 +102,7 @@ function bagChests(el){if(!el||!X)return;var cb=X.cb||{},tot=0;TIERS.forEach(fun
 
 /* ====================== define haritası ====================== */
 function giveMap(ti){if(X.tm){var g=300*(ti+1);P.gold+=g;D.say('🗺️ Zaten bir define haritan var; yerine '+g+' altın aldın.','sys');return}
-  for(var k=0;k<200;k++){var a=Math.random()*6.28,d=26+Math.random()*(46+ti*4),tx=Math.floor(Y.CX+Math.cos(a)*d),ty=Math.floor(Y.CY+Math.sin(a)*d);
+  for(var k=0;k<200;k++){var a=Math.random()*6.28,d=(26+Math.random()*(46+ti*4))*(Y.WF||1),tx=Math.floor(Y.CX+Math.cos(a)*d),ty=Math.floor(Y.CY+Math.sin(a)*d);
     if(tx<6||ty<6||tx>=Y.MW-6||ty>=Y.MH-6)continue;var z=Y.zoneAt(tx,ty);if(z===3||z===4||Y.nodeAt(tx,ty))continue;X.tm={x:(tx+.5)*TS,y:(ty+.5)*TS,tier:Math.min(5,ti)};D.say('🗺️ Define haritası! Üstteki çipte sıcak/soğuk ipucu çıkar. Yerini bulunca ✋ ile kaz.','sys');return}
   P.gold+=500}
 function dig(){var tm=X.tm;if(!tm)return;X.tm=null;inc('dg');var ti=tm.tier,T=TIERS[Math.min(5,ti+1)],items=roll(Math.min(5,ti+1));items.forEach(function(it){it.f()});var g=Math.round(T.p*.35);P.gold+=g;
@@ -246,7 +246,7 @@ function draw(ctx,camX,camY,t,W,H){if(!X||!X.tm||!G||G.mode!=='world')return;var
   else{var a=Math.atan2(tm.y-G.py,tm.x-G.px),ax=gx+Math.cos(a)*90,ay=gy+Math.sin(a)*90;ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle='rgba(255,210,63,.9)';ctx.strokeStyle='#7a5a00';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function dayFish(){var L=FISH.filter(function(f){return f.lv<=6&&!f.night&&!f.storm&&!f.bottle&&f.v>=7});if(!L.length)return null;return L[Math.floor(Date.now()/864e5)%L.length]}
 /* iskele çizimi: göletin ortasına uzanan tahta iskele, direkler, fener ve tabelalar */
-function pier(c,t,camX,camY){live();if(!Y||!Y.POND||!G||G.mode!=='world')return;var cx=Y.CX,cy=Y.CY+23,x0=(cx-3)*TS,x1=(cx+4)*TS;if(x1<camX-60||x0>camX+innerWidth+60||(cy+2)*TS<camY-60||(cy-6)*TS>camY+innerHeight+60)return;
+function pier(c,t,camX,camY){live();if(!Y||!Y.POND||!G||G.mode!=='world')return;var cx=Y.CX,cy=Y.CY+23+(Y.PD||0),x0=(cx-3)*TS,x1=(cx+4)*TS;if(x1<camX-60||x0>camX+innerWidth+60||(cy+2)*TS<camY-60||(cy-6)*TS>camY+innerHeight+60)return;
   c.save();var tiles=[];for(var ty=cy-6;ty<=cy;ty++)for(var tx=cx-3;tx<=cx+3;tx++)if(Y.pier(tx,ty)&&Y.inPond(tx+.5,ty+.5,6.5))tiles.push([tx,ty]);
   tiles.forEach(function(q){var x=q[0]*TS,y=q[1]*TS;c.fillStyle='rgba(10,20,40,.35)';c.fillRect(x+3,y+TS-2,TS,7)});
   tiles.forEach(function(q){var x=q[0]*TS,y=q[1]*TS;for(var k=0;k<4;k++){c.fillStyle=k%2?'#a8794a':'#b98a55';c.fillRect(x,y+k*12,TS+1,12);c.fillStyle='rgba(60,35,15,.45)';c.fillRect(x,y+k*12+11,TS+1,1.5);c.fillStyle='rgba(60,35,15,.55)';c.fillRect(x+((q[0]+k)%3)*14+6,y+k*12+5,2,2)}});

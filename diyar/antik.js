@@ -33,7 +33,7 @@ function reg(){if(!Y||!Y.DUNGEONS||Y.DUNGEONS[ID])return;
     elite('Kubbe Muhafızı','golem',{t:'wraith',c:4}),mob('Çekirdek Salonu','skel',8,{t:'djinn',c:3}),boss('Kızıl Çekirdek','guardian',['summon','nova','charge','enrage'],{t:'wraith',c:3})];
   Y.DUNGEONS[ID]={n:'Kayıp Kent Esthar',ic:'🏛',lv:12,party:2,rk:0,th:'crystal',secret:1,desc:'Gizli antik kent. 7 aşama ve Çekirdek Muhafızı Ilvan. En az 2 gerçek oyunculuk parti, günde 1 fetih, yüksek ganimet.',stages:st,waves:st,reward:{gold:2500,xp:3000,crystal:10,core:1,mp:120}}}
 /* ---- kapı yeri: sabit, kasabadan 42–70 karo uzakta bir kamp yeri (yürünebilir olduğu kesin); ork kampı bu yeri seçmez ---- */
-function place(){if(gate||!G.camps||!G.camps.length)return;var cx=Y.CX*TS,cy=Y.CY*TS,L=G.camps.filter(function(c){var d=Math.hypot(c.x-cx,c.y-cy)/TS;return d>42&&d<70&&c.z!==3&&c.z!==4});if(!L.length)return;
+function place(){if(gate||!G.camps||!G.camps.length)return;var cx=Y.CX*TS,cy=Y.CY*TS,L=G.camps.filter(function(c){var d=Math.hypot(c.x-cx,c.y-cy)/TS/(Y.WF||1);return d>42&&d<70&&c.z!==3&&c.z!==4});if(!L.length)return;
   L.sort(function(a,b){return(a.x-b.x)||(a.y-b.y)});var c=L[Math.floor(L.length*.618)%L.length];gate={x:c.x,y:c.y,camp:c};c.antik=1}
 function hush(){if(!gate||!G.spawns)return;G.spawns.forEach(function(s){if(Math.hypot(s.x-gate.x,s.y-gate.y)<TS*6){if(s.m){var j=G.mons.indexOf(s.m);if(j>=0)G.mons.splice(j,1);s.m=null}s.rt=Math.max(s.rt||0,60)}})}
 function dirTxt(){var a=Math.atan2(gate.y-G.py,gate.x-G.px),i=Math.round(((a+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8;return['doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı','kuzey','kuzeydoğu'][i]}

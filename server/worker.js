@@ -5,7 +5,7 @@
 import { DEGER } from './degerler.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 400 * 48, MAX_SPEED = 900;
+const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 520 * 48, MAX_SPEED = 900;
 const BAD = ['amk','aq','orospu','piç','sik','yarrak','ibne','göt','oç','mal','salak','gerizekal','fuck','shit','bitch','nigg'];
 const TTL = { pt: 60e3, tr: 60e3, du: 60e3 }, WEEK = 7 * 864e5;
 /* Ortak veri (profil, klan, takma ad, DM, sıralama) merkezsizdir: her anahtar, adının özetine göre 5 dünyadan birinde tutulur

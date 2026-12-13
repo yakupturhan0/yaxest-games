@@ -42,7 +42,7 @@ function fxOn(k){var g=G();return g&&g.pfx&&g.pfx[k]&&g.pfx[k]>(g.t||0)}
 function tick(dt){var g=G(),p=P();if(!g||!p)return;var t=g.t||0;
   if(fxOn('regen')){var s=D.S();g.hp=Math.min(s.maxhp,g.hp+s.maxhp*.05*dt)}
   if(fxOn('sta')){g.sta=100;g.exh=0}
-  if(g.pfx&&g.pfx.back){if(g.jx||g.jy||g.keys&&(g.keys.u||g.keys.d||g.keys.l||g.keys.r)){g.pfx.back=0;D.say('Dönüş bozuldu (hareket ettin)','sys')}else if(t>=g.pfx.back){g.pfx.back=0;if(g.mode==='world'){var Y=D.Y;g.px=Y.CX*Y.TS;g.py=(Y.CY+1.5)*Y.TS;(g.comp||[]).forEach(function(c){c.x=g.px;c.y=g.py});D.say('Kasabaya döndün','sys')}}}
+  if(g.pfx&&g.pfx.back){if(g.jx||g.jy||g.keys&&(g.keys.u||g.keys.d||g.keys.l||g.keys.r)){g.pfx.back=0;D.say('Dönüş bozuldu (hareket ettin)','sys')}else if(t>=g.pfx.back){g.pfx.back=0;if(g.mode==='world'){var Y=D.Y;g.px=Y.CX*Y.TS;g.py=(Y.CY+1.5*(Y.WF||1))*Y.TS;(g.comp||[]).forEach(function(c){c.x=g.px;c.y=g.py});D.say('Kasabaya döndün','sys')}}}
   /* düşük can uyarısı: iksir yuvası nabız atar */
   var s2=D.S(),low=g.hp<s2.maxhp*.3;if(EL&&EL._low!==low){EL._low=low;EL.classList.toggle('low',low)}
   if(t-(tick._d||0)>.5){tick._d=t;fxDraw();draw()}}
