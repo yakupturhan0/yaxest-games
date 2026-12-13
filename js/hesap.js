@@ -67,6 +67,8 @@ function draw() {
       '</b></div><div class="msg" id="msg" role="status"></div>' +
       '<div class="row"><button class="btn" id="sy" type="button">' +
       esc(T("Şimdi eşitle")) +
+      '</button><button class="btn alt" id="pwc" type="button">' +
+      esc(T("Şifremi değiştir")) +
       '</button><button class="btn alt" id="so" type="button">' +
       esc(T("Çıkış yap")) +
       "</button></div></section>" +
@@ -94,6 +96,18 @@ function draw() {
           say(T("Her şey güncel"), true);
           $("last").textContent = when(A.state().last);
         }
+      } catch (e) {
+        fail(e);
+      }
+      busy = false;
+    };
+    /* şifre değiştirme: Firebase e-postana güvenli bir bağlantı yollar; yeni şifre Google'ın sayfasında belirlenir, bu siteye hiç gelmez */
+    $("pwc").onclick = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await A.reset(s.email);
+        say(T("Şifre değiştirme bağlantısı e-postana gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et."), true);
       } catch (e) {
         fail(e);
       }

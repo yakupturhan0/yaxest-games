@@ -1,5 +1,7 @@
 /* Çeviri sözlüğü: Türkçe anahtar -> [en,de,es,fr,pt,ru,it]. {0},{1} yer tutucudur. */
 window.YAXEST_DICT={
+"Şifremi değiştir": ["Change password", "Passwort ändern", "Cambiar contraseña", "Changer le mot de passe", "Alterar senha", "Сменить пароль", "Cambia password"],
+"Şifre değiştirme bağlantısı e-postana gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.": ["A password change link was sent to your email. Check your inbox (and spam folder).", "Ein Link zum Ändern des Passworts wurde an deine E-Mail gesendet. Prüfe deinen Posteingang (und Spam).", "Te enviamos un enlace para cambiar la contraseña. Revisa tu bandeja de entrada (y spam).", "Un lien de changement de mot de passe a été envoyé à ton e-mail. Vérifie ta boîte (et les spams).", "Enviamos um link para alterar a senha ao seu e-mail. Verifique a caixa de entrada (e o spam).", "Ссылка для смены пароля отправлена на почту. Проверь входящие (и спам).", "Abbiamo inviato un link per cambiare la password alla tua email. Controlla la posta (e lo spam)."],
 "Rekor": [
 "Best",
 "Rekord",
