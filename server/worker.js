@@ -32,8 +32,26 @@ async function verifyPl(tok) {
   } catch (e) { return null; }
 }
 async function verify(tok) { const pl = await verifyPl(tok); return pl ? pl.sub : null; }
-const ADMINS = ['yakupt196@gmail.com'];
-const isAdminPl = pl => !!pl && ADMINS.includes(String(pl.email || '').toLowerCase()) && (pl.email_verified === true || (pl.firebase && pl.firebase.sign_in_provider === 'password'));
+/* Yönetici yetkisi e-posta adresine değil Firebase hesap kimliğine (uid) bağlıdır: liste sunucu ortamındaki ADMIN_UIDS değişkenindedir
+   (virgülle ayrılmış). Değişken boşsa kimse yönetici değildir (kapalı başarısızlık). E-postası doğrulanmamış hesap hiçbir zaman yönetici sayılmaz. */
+const admUids = env => String((env && env.ADMIN_UIDS) || '').split(',').map(x => x.trim()).filter(x => /^[\w-]{6,128}$/.test(x));
+const isAdminPl = (pl, env) => !!pl && pl.email_verified === true && typeof pl.sub === 'string' && admUids(env).includes(pl.sub);
+/* İkinci adım: zamana bağlı tek kullanımlık kod (TOTP, RFC 6238: 30 sn, 6 hane, HMAC-SHA1). Gizli anahtar ADMIN_TOTP (base32) ortam sırrındadır.
+   Kod doğrulanınca 2 saatlik, hesaba bağlı, imzalı bir yönetici oturumu verilir; her /adm isteği hem Firebase kimliğini hem bu oturumu ister. */
+const ADM_SES = 2 * 36e5, A2F_MAX = 5, A2F_WIN = 15 * 60e3;
+const b32d = s => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = 0, v = 0; const out = []; for (const c of String(s || '').toUpperCase().replace(/[^A-Z2-7]/g, '')) { v = ((v << 5) | A.indexOf(c)) & 0xffff; bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); };
+async function hmacB(hash, key, msg) { const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', k, typeof msg === 'string' ? new TextEncoder().encode(msg) : msg)); }
+async function totpAt(key, ctr) { const m = new Uint8Array(8); let c = ctr; for (let i = 7; i >= 0; i--) { m[i] = c & 255; c = Math.floor(c / 256); } const h = await hmacB('SHA-1', key, m), o = h[19] & 15; return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0'); }
+/* eşleşen zaman adımını döndürür (saat kayması için ±1 adım), yoksa -1 */
+async function totpCheck(secret, code, now) { const key = b32d(secret); if (key.length < 10 || !/^\d{6}$/.test(code)) return -1; const t = Math.floor(now / 30e3); for (const d of [0, -1, 1]) if (await totpAt(key, t + d) === code) return t + d; return -1; }
+const hex = u => Array.from(u, x => x.toString(16).padStart(2, '0')).join('');
+const sesKey = env => hmacB('SHA-256', b32d(env.ADMIN_TOTP), 'yx-yonetici-oturum');
+async function sesMake(env, uid, now) { const p = btoa(JSON.stringify({ u: uid, e: now + ADM_SES })).replace(/=+$/, ''); return { as: p + '.' + hex(await hmacB('SHA-256', await sesKey(env), p)), exp: now + ADM_SES }; }
+async function sesOk(env, tok, uid, now) {
+  try { if (typeof tok !== 'string' || tok.length > 400) return false; const [p, sg] = tok.split('.'); if (!p || !sg) return false;
+    const want = hex(await hmacB('SHA-256', await sesKey(env), p)); if (want.length !== sg.length) return false; let d = 0; for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ sg.charCodeAt(i); if (d) return false;
+    const o = JSON.parse(atob(p)); return o.u === uid && +o.e > now; } catch (e) { return false; }
+}
 async function pkOf(uid) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('yx|' + uid))); let s = 'p'; for (let i = 0; i < 7; i++) s += h[i].toString(16).padStart(2, '0'); return s; }
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const bad = t => { const l = t.toLocaleLowerCase('tr'); return BAD.some(w => l.includes(w)); };
@@ -167,6 +185,7 @@ export class World {
     if (pn === '/who') return new Response(JSON.stringify(this.all().map(w => this.A(w)).filter(a => a.id).map(a => ({ w: this.me(), id: a.id, pk: a.pk, n: a.nick, lv: a.lv, x: Math.round(a.x), y: Math.round(a.y), cg: a.cg || '', ip: a.ip || '', mu: a.mu || 0 }))));
     if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
     if (pn === '/admop') return this.admop(await req.json());
+    if (pn === '/a2f') return this.a2f(await req.json());
     if (pn === '/count') return new Response(String(this.all().filter(w => this.A(w).id).length));
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Yaxest world', { status: 426 });
     /* Bağlantı seli koruması: kimliği doğrulanmamış soketler 10 sn içinde 'hi' göndermezse kapatılır;
@@ -248,7 +267,7 @@ export class World {
     const prev = this.A(ws); if (prev.id) return;
     if ((prev.hn || 0) >= 3) { try { ws.close(1008, 'many'); } catch (e) {} return; }
     try { ws.serializeAttachment({ ...prev, hn: (prev.hn || 0) + 1 }); } catch (e) {}
-    const vpl = await verifyPl(m.tok), uid = vpl ? vpl.sub : null, isAdm = isAdminPl(vpl);
+    const vpl = await verifyPl(m.tok), uid = vpl ? vpl.sub : null, isAdm = isAdminPl(vpl, this.env);
     if (!uid) { this.snd(ws, { t: 'err', m: 'auth' }); ws.close(1008, 'auth'); return; }
     const pk = await pkOf(uid);
     const bn = await this.g('ban:' + pk, null);
@@ -508,7 +527,7 @@ export class World {
   async dh(ws, a, now, m) {
     const d = a.du; if (!d) return; const ow = this.byId(d.o); if (!ow) return this.endDuel(ws, null);
     const b = this.A(ow); if (!b.du || b.du.o !== a.id) return;
-    /* Kurucunun Gazabı: yalnızca sunucuda doğrulanmış kurucu hesabı (ADMINS), 8 sn bekleme, 1100 px menzil, tek vuruş */
+    /* Kurucunun Gazabı: yalnızca sunucuda doğrulanmış kurucu hesabı (ADMIN_UIDS), 8 sn bekleme, 1100 px menzil, tek vuruş */
     const sp = !!(m && m.sp && a.adm);
     if (sp) { if (now - (d.spT || 0) < 8000) return; if (Math.hypot(a.x - b.x, a.y - b.y) > 1100) return this.err(ws, 'Rakip menzil dışında.'); }
     else { if (now - d.ct < 450) return; if (Math.hypot(a.x - b.x, a.y - b.y) > 240) return this.err(ws, 'Rakip menzil dışında.'); }
@@ -645,6 +664,16 @@ export class World {
   async resolvePk(q) {
     q = clean(q, 20); if (!q) return null; if (/^p[0-9a-f]{14}$/.test(q)) return q;
     return await this.g('nk:' + q.toLocaleLowerCase('tr'), null);
+  }
+  /* yönetici ikinci adımı: yalnızca dunya-1'de, hesap başına 15 dakikada 5 yanlış denemeden sonra kilit; aynı kod iki kez kullanılamaz */
+  async a2f(b) {
+    const st = this.state.storage, now = Date.now(), u = String(b.u || '').slice(0, 128), fk = 'a2f:f:' + u, ck = 'a2f:c:' + u;
+    const F = ((await st.get(fk)) || []).filter(t => now - t < A2F_WIN);
+    if (F.length >= A2F_MAX) return this.js({ err: 'Çok fazla yanlış kod. ' + Math.ceil((A2F_WIN - (now - F[0])) / 60e3) + ' dakika sonra tekrar dene.' });
+    const c = await totpCheck(this.env.ADMIN_TOTP, String(b.c || ''), now), last = (await st.get(ck)) || 0;
+    if (c < 0 || c <= last) { F.push(now); await st.put(fk, F); await this.alog({ by: 'yönetici ' + u.slice(0, 6), op: '⚠ yanlış doğrulama kodu', d: F.length + '/' + A2F_MAX }); return this.js({ err: c >= 0 ? 'Bu kod az önce kullanıldı, bir sonrakini bekle.' : 'Kod yanlış.' }); }
+    await st.put(ck, c); await st.delete(fk); await this.alog({ by: 'yönetici ' + u.slice(0, 6), op: 'yönetici girişi' });
+    return this.js({ ok: 1 });
   }
   async admop(b) {
     const now = Date.now(), by = clean(b.by, 40), op = b.op;
@@ -1015,8 +1044,13 @@ export default {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
       if (req.method !== 'POST') return new Response('{"err":"POST"}', { status: 405, headers: H });
       let b; try { b = await req.json(); } catch (e) { return new Response('{"err":"json"}', { status: 400, headers: H }); }
-      const pl = await verifyPl(b && b.tok); if (!isAdminPl(pl)) return new Response('{"err":"yetki yok"}', { status: 403, headers: H });
-      const D = i => env.WORLD.get(env.WORLD.idFromName('dunya-' + i));
+      const pl = await verifyPl(b && b.tok); if (!isAdminPl(pl, env)) return new Response('{"err":"yetki yok"}', { status: 403, headers: H });
+      const D = i => env.WORLD.get(env.WORLD.idFromName('dunya-' + i)), now = Date.now();
+      if (b32d(env.ADMIN_TOTP).length < 10) return new Response('{"err":"İki adımlı doğrulama sunucuda ayarlanmamış (ADMIN_TOTP).","e2":"ayar"}', { status: 403, headers: H });
+      if (b.op === 'giris') { const r = await (await D(1).fetch('https://w/a2f', { method: 'POST', body: JSON.stringify({ u: pl.sub, c: String(b.kod || '').replace(/\s/g, '').slice(0, 6) }) })).json();
+        if (!r.ok) return new Response(JSON.stringify({ err: r.err || 'Kod yanlış.', e2: 'kod' }), { status: 401, headers: H });
+        return new Response(JSON.stringify(await sesMake(env, pl.sub, now)), { headers: H }); }
+      if (!(await sesOk(env, b.as, pl.sub, now))) return new Response('{"err":"Doğrulama kodu gerekli.","e2":"kod"}', { status: 401, headers: H });
       const live = async l => { let n = 0; for (let i = 1; i <= WORLDS; i++) { try { n += +(await (await D(i).fetch('https://w/live', { method: 'POST', body: JSON.stringify(l) })).text()) || 0; } catch (e) {} } return n; };
       const who = async () => { const out = []; for (let i = 1; i <= WORLDS; i++) { try { out.push(...await (await D(i).fetch('https://w/who')).json()); } catch (e) {} } return out; };
       if (b.op === 'online') return new Response(JSON.stringify({ list: await who() }), { headers: H });
@@ -1036,7 +1070,7 @@ export default {
         const gunler = days.map(d => { const c = Object.keys(ilk).filter(id => ilk[id] === d); return { d, b: c.length, s3: c.filter(id => set[3].has(id)).length, c: c.filter(id => set.c.has(id)).length, k: c.filter(id => set.k.has(id)).length, kGun: Object.keys(o[d].k || {}).length }; });
         const say = f => gunler.filter(f).reduce((a, g) => ({ b: a.b + g.b, s3: a.s3 + g.s3, c: a.c + g.c, k: a.k + g.k }), { b: 0, s3: 0, c: 0, k: 0 });
         return new Response(JSON.stringify({ today, gunler, h7: say(g => g.d > today - 7), h30: say(g => g.d > today - 30) }), { headers: H }); }
-      const r = await (await D(1).fetch('https://w/admop', { method: 'POST', body: JSON.stringify({ ...b, tok: undefined, by: pl.email }) })).json();
+      const r = await (await D(1).fetch('https://w/admop', { method: 'POST', body: JSON.stringify({ ...b, tok: undefined, as: undefined, by: 'yönetici ' + pl.sub.slice(0, 6) }) })).json();
       if (r.live) { r.sent = await live(r.live); delete r.live; }
       if (b.op === 'find') { const on = (await who()).filter(x => x.pk === r.pk)[0]; r.on = on || null; }
       return new Response(JSON.stringify(r), { headers: H });

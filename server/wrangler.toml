@@ -20,3 +20,8 @@ new_sqlite_classes = ["World"]
 [[routes]]
 pattern = "dunya.yaxestgames.com"
 custom_domain = true
+
+# Yönetici paneli için iki sır gerekir (depoya yazılmaz, Cloudflare'de saklanır):
+#   wrangler secret put ADMIN_UIDS   → yönetici hesaplarının Firebase uid'leri, virgülle ayrılmış
+#   wrangler secret put ADMIN_TOTP   → node tools/yonetici-2fa.mjs çıktısındaki gizli anahtar
+# İkisi de yoksa yönetim paneli ve oyun içi kurucu yetkisi kapalı kalır.

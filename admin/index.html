@@ -9,6 +9,7 @@
 <nav class="yt" id="yt" aria-label="Yönetim bölümleri"><button type="button" data-s="oyuncu">Oyuncular</button><button type="button" data-s="hediye">Hediye</button><button type="button" data-s="duyuru">Duyuru</button><button type="button" data-s="guvenlik">Güvenlik</button><button type="button" data-s="olcum">Ölçüm</button><button type="button" data-s="rapor">Raporlar</button><button type="button" data-s="gunluk">Günlük</button></nav>
 <main>
 <section class="card giris" id="login" hidden><h2>Giriş</h2><div class="row"><input id="em" type="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password"><button id="go" type="button">Giriş yap</button></div><p class="er" id="le" role="alert"></p></section>
+<section class="card giris" id="a2f" hidden><h2>Doğrulama kodu</h2><p class="mute">Doğrulayıcı uygulamandaki 6 haneli kodu gir. Oturum 2 saat açık kalır.</p><div class="row"><input id="a2k" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456" aria-label="Doğrulama kodu" autocomplete="one-time-code"><button id="a2g" type="button">Doğrula</button></div><p class="er" id="a2e" role="alert"></p></section>
 <div class="sek iki" data-s="oyuncu">
 <section class="card" id="srv" hidden>
  <div class="bas"><h2>Çevrimiçi oyuncular</h2><button id="srvr" class="alt" type="button">Yenile</button></div>
@@ -63,7 +64,11 @@
 </main>
 <script src="../account-config.js"></script><script src="../account.js"></script><script src="../diyar/sim.js"></script><script src="../diyar/look.js"></script><script src="../diyar/runes.js"></script>
 <script>
-var $=function(i){return document.getElementById(i)},A=window.YXAcct,Y=window.YD,ADMIN=['yakupt196@gmail.com'];
+var $=function(i){return document.getElementById(i)},A=window.YXAcct,Y=window.YD;
+/* Yönetici olup olmadığına sayfa değil sunucu karar verir: hesap kimliği (uid) sunucunun listesinde olmalı ve doğrulama kodu girilmiş olmalı.
+   Sunucunun verdiği 2 saatlik oturum yalnızca bu sekmenin belleğinde (sessionStorage) durur, sekme kapanınca silinir. */
+var ASK='yx_yon_oturum';function ses(){try{var o=JSON.parse(sessionStorage.getItem(ASK)||'null'),s=A.state();return o&&s&&o.u===s.uid&&o.exp>Date.now()+6e4?o:null}catch(e){return null}}function sesSet(o){try{if(o)sessionStorage.setItem(ASK,JSON.stringify(o));else sessionStorage.removeItem(ASK)}catch(e){}}
+var NOADM='';
 var KEYS=[['gold','Diyar altını (oyun içi para)','🪙'],['jeton','Site jetonu (mağaza parası)','🎟️'],['gem','Diyar elması (premium para)','💎']].concat(Object.keys(Y.MATS).map(function(k){return[k,Y.MATS[k].n,Y.MATS[k].ic]}));
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 $('items').innerHTML=KEYS.map(function(k){return'<label class="it"><span>'+esc(k[1])+'</span><input type="number" min="0" max="1000000" data-k="'+k[0]+'" placeholder="0" inputmode="numeric"></label>'}).join('');
@@ -73,11 +78,16 @@ document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){c
 (function(){var o='';Object.keys(YL.CAT).forEach(function(sl){YL.CAT[sl].forEach(function(x){if(x.p>0)o+='<option value="cos.'+sl+'.'+x.id+'">'+esc(x.n)+' ('+sl+', '+x.p+' altın)</option>'})});$('cosel').insertAdjacentHTML('beforeend',o)})();
 (function(){var P={pitik:['Pıtık',0],miyav:['Miyav',0],baykus:['Bilge Baykuş',1],robo:['Mini Robo',1],cemile:['Cemile',2],peri:['Ateş Perisi',2],hayalet:['Hayalet Boo',2],ejder:['Mini Ejder',3],altin:['Altın Kaplumbağa',4]},R=['Sıradan','Seçkin','Nadir','Epik','Efsanevi'],o='';Object.keys(P).forEach(function(k){o+='<option value="pet.'+k+'">'+P[k][0]+' ('+R[P[k][1]]+')</option>'});$('petsel').insertAdjacentHTML('beforeend',o)})();
 function clr(){document.querySelectorAll('[data-k]').forEach(function(e){e.value=''});$('cosel').value='';$('petsel').value=''}$('clr').onclick=clr;
-function isAdm(){var s=A.state();return s&&ADMIN.indexOf((s.email||'').toLowerCase())>=0}
-function view(){var s=A.state();$('login').hidden=!!s;$('panel').hidden=$('hist').hidden=$('srv').hidden=$('pl').hidden=$('an').hidden=$('bl').hidden=$('sq').hidden=$('bg').hidden=$('om').hidden=$('mh').hidden=$('lg').hidden=!(s&&isAdm());
-  $('who').innerHTML=s?(isAdm()?'<b>'+esc(s.email)+'</b> <button class="alt" id="so" type="button">Çıkış</button>':'<span class="er">'+esc(s.email)+' yönetici değil. Bu sayfa yalnızca yönetici hesabıyla çalışır.</span> <button class="alt" id="so" type="button">Çıkış</button>'):'Yönetici hesabıyla giriş yap.';
-  if($('so'))$('so').onclick=function(){A.signOut();view()};if(s&&isAdm()){hist();startSrv()}}
-$('go').onclick=function(){$('le').textContent='';A.signIn($('em').value.trim(),$('pw').value).then(view).catch(function(e){$('le').textContent=e.msg||'Giriş başarısız'})};
+function isAdm(){return!!ses()}
+function view(){var s=A.state();$('login').hidden=!!s;$('a2f').hidden=!(s&&!isAdm()&&!NOADM);if(s&&!$('a2f').hidden)setTimeout(function(){$('a2k').focus()},0);$('panel').hidden=$('hist').hidden=$('srv').hidden=$('pl').hidden=$('an').hidden=$('bl').hidden=$('sq').hidden=$('bg').hidden=$('om').hidden=$('mh').hidden=$('lg').hidden=!(s&&isAdm());
+  $('who').innerHTML=s?(isAdm()?'<b>'+esc(s.email)+'</b> <button class="alt" id="so" type="button">Çıkış</button>':NOADM?'<span class="er">'+esc(NOADM)+'</span> <button class="alt" id="so" type="button">Çıkış</button>':esc(s.email)+' <button class="alt" id="so" type="button">Çıkış</button>'):'Yönetici hesabıyla giriş yap.';
+  if($('so'))$('so').onclick=function(){sesSet(null);NOADM='';A.signOut();view()};if(s&&isAdm()){hist();startSrv()}}
+$('go').onclick=function(){$('le').textContent='';sesSet(null);NOADM='';A.signIn($('em').value.trim(),$('pw').value).then(view).catch(function(e){$('le').textContent=e.msg||'Giriş başarısız'})};
+$('a2g').onclick=function(){var k=($('a2k').value||'').replace(/\s/g,'');$('a2e').textContent='';if(!/^\d{6}$/.test(k)){$('a2e').textContent='6 haneli kodu gir.';return}$('a2g').disabled=true;
+  A.token().then(function(s){return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'giris',tok:s.idToken,kod:k})}).then(function(r){return r.json().catch(function(){return{err:'Yanıt okunamadı'}}).then(function(j){
+    if(r.status===403){NOADM=j.e2==='ayar'?'İki adımlı doğrulama sunucuda henüz ayarlanmamış.':'Bu hesap yönetici değil.';return}if(!r.ok||!j.as)throw new Error(j.err||('HTTP '+r.status));sesSet({as:j.as,exp:j.exp,u:s.uid})})})})
+   .then(function(){$('a2k').value='';view()}).catch(function(e){$('a2e').textContent=e.message||'Doğrulanamadı'}).then(function(){$('a2g').disabled=false})};
+$('a2k').onkeydown=function(e){if(e.key==='Enter')$('a2g').click()};
 $('all').onchange=function(){$('to').disabled=$('all').checked};
 $('send').onclick=function(){var items={},n=0;document.querySelectorAll('[data-k]').forEach(function(e){var v=Math.floor(+e.value);if(v>0){items[e.dataset.k]=Math.min(v,1e6);n++}});
   if($('cosel').value){items[$('cosel').value]=1;n++}if($('petsel').value){items[$('petsel').value]=1;n++}var all=$('all').checked,nick=$('to').value.trim();if(!n){$('st').innerHTML='<span class="er">En az bir kalem gir.</span>';return}if(!all&&!nick){$('st').innerHTML='<span class="er">Oyuncu adı gir ya da “Herkese”yi seç.</span>';return}
@@ -95,7 +105,7 @@ function hist(){A.listGifts().then(function(l){if(!l.length){$('tb').textContent
   document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(!confirm('Bu hediye silinsin mi? Oyuncu henüz almadıysa artık alamaz.'))return;A.delGift(b.dataset.d).then(hist)}})}).catch(function(e){$('tb').innerHTML='<span class="er">Liste okunamadı'+(e.detail?': '+esc(e.detail):' (kural eklenmemiş olabilir)')+'</span>'})}
 /* ===== Sunucu yönetimi (Worker /adm) ===== */
 var API='https://dunya.yaxestgames.com/adm',WN=['Gün Doğumu','Kızıl Vadi','Kurt Geçidi','Zirve','Yıldız Ovası'],cur=null;
-window.__admGive=function(o){return api(o)};function api(o){return A.token().then(function(s){o.tok=s.idToken;return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().catch(function(){return{err:'Yanıt okunamadı'}}).then(function(j){if(!r.ok||j.err)throw new Error(j.err||('HTTP '+r.status));return j})})})}
+window.__admGive=function(o){return api(o)};function api(o){return A.token().then(function(s){var v=ses();o.tok=s.idToken;o.as=v&&v.as;return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().catch(function(){return{err:'Yanıt okunamadı'}}).then(function(j){if(r.status===401&&j.e2==='kod'){sesSet(null);view()}if(!r.ok||j.err)throw new Error(j.err||('HTTP '+r.status));return j})})})}
 function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' sa önce':Math.round(m/1440)+' gün önce'}
 function fdt(t){return t?new Date(t).toLocaleString('tr-TR'):'kalıcı'}
 var WL=[],T={};
