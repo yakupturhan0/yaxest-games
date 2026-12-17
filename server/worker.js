@@ -3,7 +3,7 @@
    Giriş: Firebase ID token imzası (Google JWKS) sunucuda doğrulanır. Oyuncunun herkese açık kimliği uid değil, uid'den türeyen kısa "pk"dır.
    Sosyal katman: arkadaş, DM, parti, takas, düello, klan, emote, dünya çanı. Kalıcı veri DO depolamasında (SQLite). */
 import { DEGER } from './degerler.js';
-import { pakTemizle } from './kurucu.js';
+import { pakTemizle, pakTemizleHam } from './kurucu.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 520 * 48, MAX_SPEED = 900;
@@ -879,7 +879,7 @@ export class World {
     if (!a.pk) return;
     if (now - (a.evt || 0) < 300) return m.t === 'evq' ? undefined : this.snd(ws, { t: 'evr', ok: 0, a: ({ evs: 'sleep', evj: 'join', evl: 'leave', evy: 'sync' })[m.t] || m.t, e: 'Çok hızlı, tekrar dene.' }); this.setA(ws, x => { x.evt = now; });
     const map = { evq: 'q', evc: 'claim', evr: 'release', evy: 'sync', evi: 'invite', evu: 'uninvite', evj: 'join', evl: 'leave', evs: 'sleep' };
-    const b = { a: map[m.t], pk: a.pk, sn: bad(clean(a.nick, 16)) ? 'Oyuncu' : clean(a.nick, 16), id: m.id, lv: m.lv, ap: m.ap, d: m.d, sl: m.sl, hb: m.hb, in: m.in, x: m.x, y: m.y, on: m.on, op: 'ev', k: 'evx' };
+    const b = { a: map[m.t], pk: a.pk, sn: bad(clean(a.nick, 16)) ? 'Oyuncu' : clean(a.nick, 16), id: m.id, lv: m.lv, ap: pakTemizleHam(m.ap, a.adm), d: m.d, sl: m.sl, hb: m.hb, in: m.in, x: m.x, y: m.y, on: m.on, op: 'ev', k: 'evx' };
     if (b.a === 'invite' || b.a === 'uninvite') { b.ipk = String(m.pk || ''); if (m.n) { const t = await this.g('nk:' + clean(m.n, 16).toLocaleLowerCase('tr'), null); if (t) b.ipk = t; } }
     let r; try { const w = shardOf('evx'); r = w === this.me() ? await this.evApply(b) : await (await this.kv(w, b)).json(); } catch (e) { return this.snd(ws, { t: 'evr', ok: 0, a: b.a, e: 'Emlak kaydına şu an ulaşılamıyor.' }); }
     r.t = 'evr'; r.me = a.pk; this.snd(ws, r);
