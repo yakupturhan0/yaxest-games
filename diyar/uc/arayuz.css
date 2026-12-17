@@ -227,3 +227,4 @@ html body.yui:not(#_a#_b#_c).menude #hud{visibility:hidden!important}html body.y
 body.uc #atm,body.uc #grade,body.uc #vig{display:none!important}body.uc .pan,body.uc .scr>.card,body.uc #lobby .live{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 #yayar .ac .on img{width:100%;height:100%;object-fit:cover;display:block}
+html body.yui.ypc #ybar #acts #bi.ab:has(.spt)::after{content:none}html body.yui.ypc #ybar #acts #bi.ab .spt{position:static;transform:none;font:inherit;color:inherit;text-shadow:none;top:auto;left:auto}

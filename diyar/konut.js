@@ -56,7 +56,14 @@ function hand(m){
   inv0=cur;
   if(room)roomRefresh()}
 /* ---- dünyada: tabelalar, evler ---- */
-function near(G0,Yv){if(!G0||G0.mode!=='world')return null;var l=PL(),best=null,bd=99999;for(var i=0;i<l.length;i++){var p=YH.plotPos(l[i]),d=Math.hypot(p.x-G0.px,p.y+40-G0.py);if(d<92&&d<bd){bd=d;best=l[i].id}}return best?{t:'kn',id:best}:null}
+/* yakınlık: 2B'de kapı evin altında (y+40). 3B'de ev kasaba merkezine döner, kapı o yöndedir;
+   güney sıradaki evlerde kapı yukarı baktığı için eski ölçüyle ✋ hiç çıkmıyordu. İkisinden yakın olanı sayılır. */
+function doorPt(pl,p){var Yv=D&&D.Y;if(!Yv)return null;var T=Yv.TS,cx=Yv.CX*T,cy=Yv.CY*T,ux=cx-p.x,uy=cy-p.y,L=Math.hypot(ux,uy)||1,e=entry(pl.id),lv=e?Math.max(1,Math.min(5,e.lv|0)):1,s=[0,74,84,96,104,118][lv]/80,o=(e?1.9*s/2:0)*T+34;return{x:p.x+ux/L*o,y:p.y+uy/L*o}}
+function near(G0,Yv){if(!G0||G0.mode!=='world')return null;var l=PL(),best=null,bd=99999,u3=!!(window.Y3D&&Y3D.on);for(var i=0;i<l.length;i++){var p=YH.plotPos(l[i]),d=Math.hypot(p.x-G0.px,p.y+40-G0.py);if(u3){var q=doorPt(l[i],p);if(q)d=Math.min(d,Math.hypot(q.x-G0.px,q.y-G0.py))}if(d<92&&d<bd){bd=d;best=l[i].id}}return best?{t:'kn',id:best}:null}
+/* ✋ düğmesinin altındaki yazı: kendi evinse 'Eve gir', davetliysen 'Ziyaret et', değilse tabela */
+function etiket(id){var h=hm(),e=entry(id);if(h&&h.pl===id)return'Eve gir';if(e&&e.iv)return'Ziyaret et';return e?'Ev':'Satılık'}
+/* kendi evinin kapısında ✋/R: tabela penceresi açmadan içeri girer (Depo ve mağaza Menü → Evim'de) */
+function useDoor(id){var h=hm();if(h&&h.pl===id&&!room){enter(id,false);return}openSign(id)}
 function sign(ctx,x,y,txt,sub,red,t){var w=Math.max(70,ctx.measureText(txt).width+18);
   ctx.fillStyle='#5a3a22';ctx.fillRect(x-w/2+6,y,4,18);ctx.fillRect(x+w/2-10,y,4,18);
   ctx.fillStyle=red?'#c0392b':'#8a5a30';ctx.strokeStyle='#2a1810';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-14,w,sub?30:22,5):ctx.rect(x-w/2,y-14,w,sub?30:22);ctx.fill();ctx.stroke();
@@ -263,5 +270,5 @@ var cpL=null,cpT=0;function carp(x,y){if(!window.YH||!D||!D.Y)return false;var n
 /* 3B için arsa listesi: konum, sahip, seviye, fiyat */
 function plots3(){if(!window.YH)return[];var h=hm();return PL().map(function(pl,i){var e=entry(pl.id);return{id:pl.id,n:pl.n,p:YH.plotPos(pl),e:e?{lv:e.lv||1,n:e.n||'',u:e.u||'',oi:!!e.oi}:null,ben:!!(h&&h.pl===pl.id),fiyat:YH.price?YH.price(i):0}})}
 window.YKN={carp:carp,plots3:plots3,init:function(api){D=api;Y=D.Y;P=D.P;G=D.G;clearInterval(TICK);var go=function(){if(!online())return;ensureClaim();send({t:'evq'});if(hm())syncMine()};setTimeout(go,9000);TICK=setInterval(function(){if(!room)go()},45000)},
- rt:rtHand,_enter:enter,near:near,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
+ rt:rtHand,_enter:enter,near:near,etiket:etiket,kapi:useDoor,collect:collect,open:openSign,hand:hand,claim:claim,release:release,owner:function(id){var e=entry(id);return e&&e.u!==myPk()&&!(hm()&&hm().pl===id)?e:null},online:online,syncMine:syncMine,dbg:function(){return{R:R,room:room}}};
 })();

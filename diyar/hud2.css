@@ -35,3 +35,6 @@
   #b4{right:196px;bottom:0;width:56px;height:56px}#bz{right:200px;bottom:68px;width:56px;height:56px}
 }
 body.lowfx #atm,body.lowfx #grade{display:none!important}
+/* ✋ düğmesi ev kapısındayken: altında ne yapacağı yazar (Eve gir / Ziyaret et) */
+#bi .spt{position:absolute;left:50%;top:-17px;transform:translateX(-50%);white-space:nowrap;font:800 12px 'Chakra Petch',sans-serif;color:#7dff9b;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+#bi[data-k^=door] .yi{width:66%;height:66%}
