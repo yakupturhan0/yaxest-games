@@ -1,6 +1,7 @@
 /* Yaxest Diyarı 3D · dünya: arazi, dokular, bitki örtüsü, su, kasaba, zindan odası */
 import * as T from '../../lib/three-oyun.min.js';
-const V = '?v=20261211u';
+import { STIL, kontur, toon, CATI } from './stil.js?v=20261217a';
+const V = '?v=20261217a';
 export const SAAT = { value: 0 };
 const Y = () => window.YD;
 const kis = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = kis((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -61,10 +62,10 @@ export async function araziMalzeme() {
       if(a.x>.03)c+=a.x*kt(0.,1.);if(a.y>.03)c+=a.y*kt(1.,0.9);if(a.z>.03)c+=a.z*kt(2.,0.72);
       if(b.x>.03)c+=b.x*kt(3.,1.06);if(b.y>.03)c+=b.y*kt(4.,0.8);if(b.z>.03)c+=b.z*kt(5.,0.7);
       if(e.x>.03)c+=e.x*kt(6.,0.6);if(e.y>.03)c+=e.y*kt(7.,0.6);if(e.z>.03)c+=e.z*kt(8.,0.6);
-      c/=max(sm,.01);c*=.72+nn*.56;
+      c/=max(sm,.01);c*=.86+nn*.28;
       diffuseColor.rgb*=c;`).replace('#include <emissivemap_fragment>', 'if(vw2.y>.05){float kor=smoothstep(.1,.5,diffuseColor.r-diffuseColor.b);totalEmissiveRadiance+=vec3(1.,.32,.05)*kor*vw2.y*1.1;}');
   };
-  return m;
+  return toon(m);
 }
 const PB = 32;
 export class Arazi {
@@ -112,41 +113,42 @@ export function kesik(m, ad) { const on = m.onBeforeCompile, ck = m.customProgra
 {float dz=vViewPosition.z,hz=-uHv.z;vec2 q=-vViewPosition.xy/dz-uHv.xy/hz;q.x*=.85;float k=dz<hz-.9?1.-smoothstep(.075,.16,length(q)):0.;if(uHv.z<=0.)k=max(k,1.-smoothstep(1.6,3.4,dz));float di=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(k*.9>di)discard;}`); }; m.customProgramCacheKey = () => 'kesik' + (ad || '') + ck; return m; }
 /* malzemeler */
 const MAL = {};
-export function mal(ad) { if (MAL[ad]) return MAL[ad]; let m; if (ad === 'duz') m = new T.MeshLambertMaterial({ vertexColors: true }); else if (ad === 'isik') m = new T.MeshBasicMaterial({ vertexColors: true, fog: true }); else if (ad === 'pencere') m = new T.MeshLambertMaterial({ color: 0x2c3a4c, emissive: 0xffb257, emissiveIntensity: 0 }); else m = new T.MeshLambertMaterial({ map: doku(ad), vertexColors: true }); if (ad === 'duz') m.side = T.DoubleSide; if (ad !== 'isik') kesik(m); return MAL[ad] = m; }
+export function mal(ad) { if (MAL[ad]) return MAL[ad]; let m; if (ad === 'duz') m = new T.MeshLambertMaterial({ vertexColors: true }); else if (ad === 'isik') m = new T.MeshBasicMaterial({ vertexColors: true, fog: true }); else if (ad === 'pencere') m = new T.MeshLambertMaterial({ color: 0x2c3a4c, emissive: 0xffb257, emissiveIntensity: 0 }); else m = new T.MeshLambertMaterial({ map: doku(ad), vertexColors: true }); if (ad === 'duz') m.side = T.DoubleSide; if (ad !== 'isik') { kesik(m); toon(m); } return MAL[ad] = m; }
 /* aynı malzemedeki yüzlerce parçayı tek çizime indir */
 export class Yigin {
   constructor() { this.k = {}; this.x = 0; this.y = 0; this.z = 0; this.a = 0; }
   yer(x, y, z, a = 0) { this.x = x; this.y = y; this.z = z; this.a = a; return this; }
   ekle(ad, g, p = [0, 0, 0], r = [0, 0, 0], hex = '#ffffff', s = 1) { if (g.index) g = g.toNonIndexed(); yerlestir(g, p, r, s); yerlestir(g, [this.x, this.y, this.z], [0, this.a, 0]); renk(g, hex, .06); (this.k[ad] = this.k[ad] || []).push(g); return this; }
-  bitir(sahne, golge = true) { const G = new T.Group(); const B = {}; /* büyük yapılar dörde bölünür: kameranın görmediği çeyrek çizilmez */ for (const ad in this.k) { const l = this.k[ad]; if (l.length < 60) { B[ad] = l; continue; } for (const g of l) { g.computeBoundingBox(); const b = g.boundingBox, q = ad + '|' + (b.min.x + b.max.x > 0 ? 1 : 0) + (b.min.z + b.max.z > 0 ? 1 : 0); (B[q] = B[q] || []).push(g); } } for (const an in B) { const ad = an.split('|')[0], m = new T.Mesh(birles(B[an]), mal(ad)); m.castShadow = golge && ad !== 'isik'; m.receiveShadow = ad !== 'isik'; G.add(m); } sahne.add(G); return G; }
+  bitir(sahne, golge = true) { const G = new T.Group(); const B = {}; /* büyük yapılar dörde bölünür: kameranın görmediği çeyrek çizilmez */ for (const ad in this.k) { const l = this.k[ad]; if (l.length < 60) { B[ad] = l; continue; } for (const g of l) { g.computeBoundingBox(); const b = g.boundingBox, q = ad + '|' + (b.min.x + b.max.x > 0 ? 1 : 0) + (b.min.z + b.max.z > 0 ? 1 : 0); (B[q] = B[q] || []).push(g); } } for (const an in B) { const ad = an.split('|')[0], m = new T.Mesh(birles(B[an]), mal(ad)); m.castShadow = golge && ad !== 'isik'; m.receiveShadow = ad !== 'isik'; G.add(m); if (ad !== 'isik' && ad !== 'pencere') kontur(m, HV, SAAT); } sahne.add(G); return G; }
 }
 
 /* ---------- ağaç, kaya, maden ---------- */
 const ruzgar = (m, guc) => { m.onBeforeCompile = s => { s.uniforms.uT = SAAT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
   vec3 iw=instanceMatrix[3].xyz;float rz=sin(uT*1.7+iw.x*.6+iw.z*.4+position.y*.8)*${guc}*max(position.y,0.);transformed.x+=rz;transformed.z+=rz*.6+sin(uT*3.1+position.x*3.+iw.x)*${guc * .3};
-  #endif`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'ruzgar' + guc; return guc < .1 ? kesik(m) : m; };
+  #endif`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'ruzgar' + guc; m.userData.guc = guc; return guc < .1 ? kesik(m) : m; };
 function yapraklar(n, R, boy, oy, ic) { const l = []; for (let i = 0; i < n; i++) { const t = Math.acos(1 - 2 * (i + .5) / n), f = i * 2.39996, nx = Math.sin(t) * Math.cos(f), ny = Math.cos(t), nz = Math.sin(t) * Math.sin(f), k = ic + (1 - ic) * H(i, 3, 5); const g = new T.PlaneGeometry(boy, boy); yerlestir(g, [nx * R * k, oy + ny * R * .78 * k, nz * R * k], [Math.asin(-ny) * .8 + (H(i, 1, 2) - .5), Math.atan2(nx, nz), H(i, 7, 1) * 6.28]); const a = g.attributes.normal, p = g.attributes.position; for (let q = 0; q < 4; q++) { const v = new T.Vector3(p.getX(q), (p.getY(q) - oy) * 1.1 + .35 * R, p.getZ(q)).normalize(); a.setXYZ(q, v.x, v.y, v.z); } renk(g, '#ffffff'); const c = g.attributes.color, sh = .62 + .42 * (ny * .5 + .5); for (let q = 0; q < 4; q++) c.setXYZ(q, sh, sh, sh); l.push(g); } return l; }
 const govde = (r1, r2, h, n = 7) => { const g = new T.CylinderGeometry(r1, r2, h, n, 3); g.translate(0, h / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / h; p.setX(i, p.getX(i) * (1 + Math.max(0, .25 - y) * 2) + Math.sin(y * 3) * .06); p.setZ(i, p.getZ(i) * (1 + Math.max(0, .25 - y) * 2)); } g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 2, u.getY(i) * 1.5); return g; };
 const dal = (g, p, r, s) => yerlestir(g, p, r, s);
 export class Bitki {
   constructor(sahne, kal) {
     this.s = sahne; this.kal = kal; this.on = new Map(); this.x = 1e9; this.z = 1e9; this.R = kal > 2 ? 84 : kal > 1 ? 46 : 32; this.imza = '';
-    const yp = ad => ruzgar(new T.MeshLambertMaterial({ map: doku(ad), alphaTest: .45, side: T.DoubleSide, vertexColors: true }), .035), KB = kesik(new T.MeshLambertMaterial({ map: doku('kabuk') })), YP = yp('yaprak'), IG = yp('igne'), KY = kesik(new T.MeshLambertMaterial({ map: doku('kaya', 1), vertexColors: true }));
-    const rnkY = (m, hex) => { const q = m.clone(); q.color.set(hex); q.onBeforeCompile = m.onBeforeCompile; const ck = m.customProgramCacheKey(); q.customProgramCacheKey = () => ck; return q; };
+    const yp = hex => toon(ruzgar(new T.MeshLambertMaterial({ color: hex, vertexColors: true }), .035)), KB = toon(kesik(new T.MeshLambertMaterial({ map: doku('kabuk') }))), YP = yp('#7cc25a'), IG = yp('#3f9a6a'), KY = toon(kesik(new T.MeshLambertMaterial({ map: doku('kaya', 1), vertexColors: true })));
+    const rnkY = (m, hex) => { const q = m.clone(); q.color.set(hex); q.onBeforeCompile = m.onBeforeCompile; const ck = m.customProgramCacheKey(); q.customProgramCacheKey = () => ck; q.userData.guc = m.userData.guc; return q; };
+    /* masal ağacı: yumuşak top kümeleri; alttan üste açılan renk sahte gölge verir */
+    const top = (r, p, t) => { const g = bozuk(new T.IcosahedronGeometry(r, 2), .22, t); g.translate(...p); return g; }, golgele = (g, y0, y1) => { renk(g, '#ffffff'); const P = g.attributes.position, C = g.attributes.color; for (let i = 0; i < P.count; i++) { const k = .72 + .34 * sm(y0, y1, P.getY(i)); C.setXYZ(i, k, k, k); } return g; };
     const mes = birles([govde(.11, .19, 1.75), dal(govde(.05, .09, .9, 5), [.02, 1.25, 0], [0, 0, -.75]), dal(govde(.05, .09, .8, 5), [0, 1.2, 0], [.8, 1, .3])]);
-    const tac = birles([...yapraklar(20, .92, 1.25, 2.35, .55), ...yapraklar(7, .55, 1.0, 1.95, .6).map(g => g.translate(.62, 0, 0)), ...yapraklar(7, .5, 1, 2.0, .6).map(g => g.translate(-.45, 0, .5))]);
-    const cam = []; for (let k = 0; k < 5; k++) { const n = 8 - k, R = .95 - k * .17; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + k * .6, g = new T.PlaneGeometry(R * 1.35, R * 1.2); yerlestir(g, [0, 0, R * .5], [-1.15, 0, 0]); yerlestir(g, [0, .95 + k * .52, 0], [0, a, 0]); const nn = g.attributes.normal, p = g.attributes.position; for (let q = 0; q < 4; q++) { const v = new T.Vector3(p.getX(q), .5, p.getZ(q)).normalize(); nn.setXYZ(q, v.x, v.y, v.z); } const sh = .62 + k * .1; renk(g, new T.Color(sh, sh, sh)); cam.push(g); } }
-    const camU = new T.PlaneGeometry(.8, 1); yerlestir(camU, [0, 3.5, 0]); cam.push(camU, yerlestir(camU.clone(), [0, 0, 0], [0, 1.57, 0]));
+    const tac = golgele(birles([top(.95, [0, 2.45, 0], 1), top(.62, [.68, 2.0, .12], 2), top(.58, [-.55, 2.05, .42], 3), top(.55, [-.1, 2.1, -.66], 4), top(.5, [.2, 3.05, .18], 5)]), 1.4, 3.4);
+    const cam = [0, 1, 2].map(k => { const g = bozuk(new T.ConeGeometry(.98 - k * .24, 1.25 - k * .15, 9, 2), .12, k + 7); g.translate(0, 1.55 + k * .68, 0); return golgele(g, 1, 3.8); });
     const kuru = birles([govde(.09, .17, 1.9), dal(govde(.03, .07, 1, 5), [.03, 1.3, 0], [0, 0, -.9]), dal(govde(.03, .07, .9, 5), [0, 1.5, 0], [.9, .4, .2]), dal(govde(.03, .06, .8, 5), [0, 1.1, 0], [-.7, 0, .7])]);
     const kak = birles([new T.CapsuleGeometry(.22, 1.3, 4, 9).translate(0, .85, 0), dal(new T.CapsuleGeometry(.13, .5, 3, 7), [.42, 1.1, 0]), dal(new T.CapsuleGeometry(.11, .3, 3, 7), [.28, .85, 0], [0, 0, 1.57]), dal(new T.CapsuleGeometry(.12, .4, 3, 7), [-.4, 1.35, 0]), dal(new T.CapsuleGeometry(.1, .3, 3, 7), [-.26, 1.12, 0], [0, 0, 1.57])]);
     const tas = (t, s) => { const g = bozuk(new T.IcosahedronGeometry(.5, 2), .75, t); yerlestir(g, [0, .22 * s, 0], [0, t, 0], [s * 1.15, s * .85, s]); return g; };
     const kaya = birles([tas(1, 1), yerlestir(tas(2, .55), [.52, -.02, .2]), yerlestir(tas(3, .4), [-.45, -.02, .35])]);
     const kris = hex => birles([[0, .5, 0, 0, 0, 1], [.24, .42, .1, .3, -.5, .75], [-.22, .4, .12, .35, .55, .7], [.04, .4, -.24, -.5, .1, .65], [.1, .34, .3, .7, 0, .5]].map(q => renk(yerlestir(new T.OctahedronGeometry(.17, 0), [q[0], q[1], q[2]], [q[3], 0, q[4]], [q[5] * .85, q[5] * 2.1, q[5] * .85]), hex, .5)));
     const KM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: .25, emissive: 0xffffff, emissiveIntensity: .12 }); KM.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*.55;'); };
-    const cali = birles([...yapraklar(9, .36, .7, .34, .6)]);
-    const K = this.K = {}; const ek = (ad, ...p) => { K[ad] = p.map(([g, m, gol]) => { const q = new T.InstancedMesh(g, m, kal > 2 ? 4000 : kal > 1 ? 900 : 500); q.count = 0; q.castShadow = gol !== 0; q.receiveShadow = true; q.frustumCulled = false; sahne.add(q); return q; }); };
-    ek('agac', [mes, KB], [tac, YP]); ek('agac2', [mes, KB], [tac, rnkY(YP, '#d8c06a')]); ek('cam', [govde(.1, .16, 1.6), KB], [birles(cam), IG]); ek('camkar', [govde(.1, .16, 1.6), KB], [birles(cam), rnkY(IG, '#dfeefc')]); ek('kuru', [kuru, KB]); ek('kaktus', [kak, new T.MeshLambertMaterial({ color: 0x5f8f4a })]); ek('yasli', [mes, KB], [tac, rnkY(YP, '#ff9d5c')]);
+    const cali = golgele(birles([top(.42, [0, .3, 0], 8), top(.3, [.34, .22, .1], 9), top(.28, [-.3, .2, .16], 10)]), 0, .7);
+    const K = this.K = {}; const ek = (ad, ...p) => { K[ad] = p.map(([g, m, gol]) => { const q = new T.InstancedMesh(g, m, kal > 2 ? 4000 : kal > 1 ? 900 : 500); q.count = 0; q.castShadow = gol !== 0; q.receiveShadow = true; q.frustumCulled = false; sahne.add(q); if (!m.alphaTest && m.isMeshLambertMaterial) kontur(q, HV, SAAT, m.userData.guc); return q; }); };
+    ek('agac', [mes, KB], [tac, YP]); ek('agac2', [mes, KB], [tac, rnkY(YP, '#d8c06a')]); ek('cam', [govde(.1, .16, 1.6), KB], [birles(cam), IG]); ek('camkar', [govde(.1, .16, 1.6), KB], [birles(cam), rnkY(IG, '#dfeefc')]); ek('kuru', [kuru, KB]); ek('kaktus', [kak, toon(new T.MeshLambertMaterial({ color: 0x6fb85a }))]); ek('yasli', [mes, KB], [tac, rnkY(YP, '#ff9d5c')]);
     ek('kaya', [kaya, KY]); ek('cali', [cali, YP]);
     for (const k in Y().NODE) if (!['tree', 'oldtree', 'rock'].includes(k)) ek('m_' + k, [kaya, KY], [kris(Y().NODE[k].sp || '#ffffff'), KM]);
     /* çimen */
@@ -185,7 +187,7 @@ export class Bitki {
 /* ---------- kasaba ---------- */
 const TA = '#b98a5c';
 function ev(Z, o) { /* yarı ahşap ev: sıva duvar, ahşap kiriş, kiremit çatı */
-  const s = (o.w || 80) / 80, w = 2.3 * s, d = 1.9 * s, h = 1.35 * s, rk = new T.Color(o.c || '#a8553a').lerp(new T.Color('#ffffff'), .62), cK = '#' + rk.getHexString();
+  const s = (o.w || 80) / 80, w = 2.3 * s, d = 1.9 * s, h = 1.35 * s, rk = new T.Color(o.c || '#a8553a').lerp(new T.Color('#ffffff'), .16), cK = '#' + rk.getHexString();
   Z.ekle('kaya', kutu(w + .16, .34, d + .16, .5), [0, .17, 0]); Z.ekle('siva', kutu(w, h, d, .45), [0, .3 + h / 2, 0], [0, 0, 0], o.wall && o.wall[0] === '#' ? o.wall : '#fff4e2');
   for (const x of [-1, 1]) for (const z of [-1, 1]) Z.ekle('tahta', kutu(.13, h + .04, .13, .6), [x * w / 2, .3 + h / 2, z * d / 2], [0, 0, 0], TA);
   for (const z of [-1, 1]) { Z.ekle('tahta', kutu(w + .1, .12, .1, .6), [0, .3 + h, z * d / 2], [0, 0, 0], TA); Z.ekle('tahta', kutu(w, .09, .08, .6), [0, .3 + h * .52, z * d / 2], [0, 0, 0], TA); Z.ekle('tahta', kutu(.09, h, .08, .6), [w * .24, .3 + h / 2, z * d / 2], [0, 0, .5], TA); }
@@ -224,7 +226,7 @@ export function kasaba(sahne, G) {
   /* meydan: taş halka + heykel kaidesi */
   Z.yer(0, 0, 0); const hal = new T.RingGeometry(3.1 * (Y().WF || 1), 3.5 * (Y().WF || 1), 64); Z.ekle('kaya', hal, [0, .025, 0], [-Math.PI / 2, 0, 0], '#e0d8c8');
   const WF = Y().WF || 1; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39; fener(Z, Math.cos(a) * 6.4 * WF, Math.sin(a) * 6.4 * WF); fener(Z, Math.cos(a) * 14.6 * KS, Math.sin(a) * 14.6 * KS); }
-  for (const o of G.houses) { if (o.hid) continue; const x = o.x / 48 - Y().CX, z = o.y / 48 - Y().CY; Z.yer(x, 0, z, Math.atan2(-x, -z)); ev(Z, o); }
+  for (const o of G.houses) { if (o.hid) continue; const x = o.x / 48 - Y().CX, z = o.y / 48 - Y().CY; Z.yer(x, 0, z, Math.atan2(-x, -z)); ev(Z, Object.assign({}, o, { c: CATI[Math.floor(H(o.x | 0, o.y | 0, 61) * CATI.length)] })); }
   /* istasyonlar */
   const P = {}; G.npcs.forEach(o => P[o.id] = [o.x / 48 - Y().CX, o.y / 48 - Y().CY]);
   const at = (id, dx, dz) => { const p = P[id]; if (!p) return false; Z.yer(p[0] + dx, 0, p[1] + dz); return true; };
