@@ -449,8 +449,8 @@ export function tasarimKur(T) {
         ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: '#1b1b24', p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.05, .55, 1.1] }, { k: 'upperarmr', g: G.halka(.2, .012, A, 20), c: '#ffd23f', p: [-.36, 1.27, 0], r: [0, A / 2, .4] },
           { k: 'lowerarmr', g: G.halka(.135, .022, A * 2, 20), c: '#ffd23f', p: [-.78, 1.18, 0], r: [0, A / 2, 0] }),
         /* yıldırım aurası: omuzların ve sırtın çevresinde süzülen şimşekler */
-        ...halkaDiz(6, (i, a) => ({ k: 'chest', g: G.levha(simsek, .02, .006), c: i % 2 ? '#9fe0ff' : '#e8f8ff', p: [Math.sin(a) * .62, 1.2 + (i % 3) * .2, Math.cos(a) * .5 - .08], r: [0, a, (i % 2 ? .35 : -.3)], s: [.9 - (i % 3) * .12, .9 - (i % 3) * .12, 1], parla: 1 })),
-        ...halkaDiz(10, (i, a) => ({ k: 'chest', g: G.kristal(.03), c: '#c8f0ff', p: [Math.sin(a) * .5, 1.0 + ((i * 7) % 5) * .14, Math.cos(a) * .42 - .08], parla: 1 })),
+        ...halkaDiz(8, (i, a) => Math.cos(a) > .2 ? null : ({ k: 'chest', g: G.levha(simsek, .02, .006), c: i % 2 ? '#9fe0ff' : '#e8f8ff', p: [Math.sin(a) * .7, 1.25 + (i % 3) * .2, Math.cos(a) * .55 - .1], r: [0, a, (i % 2 ? .35 : -.3)], s: [.95 - (i % 3) * .12, .95 - (i % 3) * .12, 1], parla: 1 })),
+        ...halkaDiz(12, (i, a) => Math.cos(a) > .3 ? null : ({ k: 'chest', g: G.kristal(.03), c: '#c8f0ff', p: [Math.sin(a) * .62, 1.0 + ((i * 7) % 5) * .16, Math.cos(a) * .48 - .1], parla: 1 })),
       ];
     } },
   };
