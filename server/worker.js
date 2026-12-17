@@ -3,6 +3,7 @@
    Giriş: Firebase ID token imzası (Google JWKS) sunucuda doğrulanır. Oyuncunun herkese açık kimliği uid değil, uid'den türeyen kısa "pk"dır.
    Sosyal katman: arkadaş, DM, parti, takas, düello, klan, emote, dünya çanı. Kalıcı veri DO depolamasında (SQLite). */
 import { DEGER } from './degerler.js';
+import { pakTemizle } from './kurucu.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 520 * 48, MAX_SPEED = 900;
@@ -312,7 +313,7 @@ export class World {
     const p = await this.prof(pk); p.n = nick; let cg = '';
     if (p.cl) { const C = await this.g('c:' + p.cl, null); if (C && C.mem[pk]) { cg = p.cl; C.mem[pk].n = nick; await this.s('c:' + p.cl, C); } else p.cl = null; }
     await this.saveP(pk, p); if (!nkWhy && nick !== 'Oyuncu') await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
-    const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? JSON.parse(ap) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
+    const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? pakTemizle(JSON.parse(ap), isAdm) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
     ws.serializeAttachment(a);
     const roster = this.all().map(w => this.A(w)).filter(x => x.id && x.id !== a.id).map(pub);
     this.snd(ws, { t: 'hi', id: a.id, k: pk, roster });
@@ -403,7 +404,7 @@ export class World {
     if (jump) a.jt = now;
     else if (d / (dt / 1000) > MAX_SPEED && d > 120) { this.snd(ws, { t: 'snap', x: a.x, y: a.y }); return; }
     a.x = x; a.y = y; a.pt = now; a.lv = num(m.lv, 1, 150) || a.lv; a.h = m.h ? 1 : 0; /* h: oyuncu evin içinde, dünyada çizilmez */
-    if (m.ap) { try { const s = JSON.stringify(m.ap); if (s.length <= 500) a.ap = JSON.parse(s); } catch (e) {} }
+    if (m.ap) { try { const s = JSON.stringify(m.ap); if (s.length <= 500) a.ap = pakTemizle(JSON.parse(s), a.adm); } catch (e) {} }
     ws.serializeAttachment(a);
     this.bcNear({ t: 'p', id: a.id, x: Math.round(x), y: Math.round(y), f: m.f ? 1 : 0, k: m.k ? 1 : undefined, lv: a.lv, h: a.h || undefined }, a, ws);
     if (a.du && now - a.du.t0 > 180e3) { const ow = this.byId(a.du.o); await this.endDuel(null, null, ws, ow); }

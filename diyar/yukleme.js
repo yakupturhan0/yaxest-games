@@ -11,7 +11,7 @@
 (function () {
 'use strict';
 if (window.Y3B) return;
-var UC = 'uc/uc.js?v=20261217ko', GEC_MS = 45000;
+var UC = 'uc/uc.js?v=20261217kr', GEC_MS = 45000;
 function acik() { try { return localStorage.getItem('yd-3d') !== '0'; } catch (e) { return true; } }
 function webgl() { try { var c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; var l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; } }
 var B = { beklenen: acik() && webgl(), basladi: false, modul: false, bitti: false, basarili: false, gec: false, oran: 0, acilista: false };

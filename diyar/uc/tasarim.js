@@ -427,6 +427,32 @@ export function tasarimKur(T) {
       { k: 'chest', g: G.levha([[0, .1], [.08, 0], [0, -.1], [-.08, 0]], .02, .008), c: '#e5b04a', p: [0, 1.17, .35] }, { k: 'chest', g: G.kristal(.05), c: '#ff2a4a', p: [0, 1.17, .37], s: [.9, 1.3, .5], parla: 1 },
       { k: 'hips', g: G.boru([[0, 0, 0], [0, -.12, -.25], [.1, -.28, -.5], [.26, -.38, -.68], [.42, -.42, -.8]], .1, .02, 10, 18), c: '#6a1424', p: [0, .62, -.3] }, { k: 'hips', g: G.levha([[0, 0], [.08, .06], [.14, 0], [.08, -.06]], .02, .006), c: '#e5b04a', p: [.47, .2, -1.13], r: [0, -.6, 0] },
       { k: 'hips', g: G.halka(.36, .035, A * 2, 30), c: '#2a1418', p: [0, .62, 0], r: [A / 2, 0, 0] }] },
+    /* KURUCU: yalnız kurucu hesabına açık (ozel). Uzun koyu palto, beyaz gömlek önü, yüksek yaka, altın yıldırım rozeti ve omuzlarda süzülen mavi şimşekler.
+       Sunucu (server/worker.js) kurucu olmayan hesabın görünümünden bu paketi siler. */
+    kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .12, .3], sac: '#241711', y: () => {
+      const simsek = [[0, .22], [.08, .22], [.035, .05], [.1, .05], [-.05, -.22], [-.005, -.02], [-.065, -.02]];
+      return [
+        /* palto eteği: önü açık, dizlere iner */
+        { k: 'hips', g: G.sil(.375, .47, .62, 30, true, .32, A * 2 - .64), c: '#1b1b24', p: [0, .36, -.01], iki: 1, lo: .62, hi: 1.05 },
+        { k: 'hips', g: G.halka(.47, .016, A * 2 - .64, 30), c: '#ffd23f', p: [0, .06, -.01], r: [A / 2, 0, A / 2 + .32] },
+        { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: '#121218', p: [0, .66, 0], r: [A / 2, 0, 0] },
+        { k: 'hips', g: G.kutu(.1, .08, .03), c: '#ffd23f', p: [0, .66, .4], parla: 2 },
+        /* gövde: beyaz gömlek önü, iki düğme, palto yakaları */
+        { k: 'chest', g: G.levha([[-.1, .22], [.1, .22], [.07, -.26], [-.07, -.26]], .02, .006), c: '#f4f1ea', p: [0, 1.06, .355], r: [-.05, 0, 0] },
+        ...[0, 1].map(j => ({ k: 'chest', g: G.top(.025, 10), c: '#121218', p: [0, 1.06 - j * .13, .38] })),
+        ...cift({ k: 'chest', g: G.levha([[0, .28], [.1, .24], [.16, -.28], [.06, -.3]], .025, .008), c: '#1b1b24', p: [-.12, 1.08, .34], r: [-.05, -.18, -.05] }),
+        /* yüksek yaka (ensede) */
+        { k: 'chest', g: G.sil(.2, .27, .2, 24, true, A * .3, A * 1.4), c: '#1b1b24', p: [0, 1.48, -.02], iki: 1, lo: .7, hi: 1.1 },
+        /* altın yıldırım rozeti */
+        { k: 'chest', g: G.levha(simsek.map(q => [q[0] * .45, q[1] * .45]), .02, .006), c: '#ffd23f', p: [.2, 1.22, .35], parla: 1 },
+        /* omuzlar: palto vatkası, altın şerit */
+        ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: '#1b1b24', p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.05, .55, 1.1] }, { k: 'upperarmr', g: G.halka(.2, .012, A, 20), c: '#ffd23f', p: [-.36, 1.27, 0], r: [0, A / 2, .4] },
+          { k: 'lowerarmr', g: G.halka(.135, .022, A * 2, 20), c: '#ffd23f', p: [-.78, 1.18, 0], r: [0, A / 2, 0] }),
+        /* yıldırım aurası: omuzların ve sırtın çevresinde süzülen şimşekler */
+        ...halkaDiz(6, (i, a) => ({ k: 'chest', g: G.levha(simsek, .02, .006), c: i % 2 ? '#9fe0ff' : '#e8f8ff', p: [Math.sin(a) * .62, 1.2 + (i % 3) * .2, Math.cos(a) * .5 - .08], r: [0, a, (i % 2 ? .35 : -.3)], s: [.9 - (i % 3) * .12, .9 - (i % 3) * .12, 1], parla: 1 })),
+        ...halkaDiz(10, (i, a) => ({ k: 'chest', g: G.kristal(.03), c: '#c8f0ff', p: [Math.sin(a) * .5, 1.0 + ((i * 7) % 5) * .14, Math.cos(a) * .42 - .08], parla: 1 })),
+      ];
+    } },
   };
   function paket(id) { const p = PAK[id]; return p ? { pak: p, parcalar: p.y() } : null; }
 
