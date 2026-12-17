@@ -1,7 +1,7 @@
 /* Yaxest Diyarı 3D · dünya: arazi, dokular, bitki örtüsü, su, kasaba, zindan odası */
 import * as T from '../../lib/three-oyun.min.js';
-import { STIL, kontur, toon, CATI } from './stil.js?v=20261217a';
-const V = '?v=20261217a';
+import { STIL, kontur, toon, CATI } from './stil.js?v=20261217b';
+const V = '?v=20261217b';
 export const SAAT = { value: 0 };
 const Y = () => window.YD;
 const kis = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = kis((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -11,7 +11,7 @@ export { H, kis, mix, sm, vn };
 
 /* ---------- dokular ---------- */
 const yol = new URL('./doku/', import.meta.url).href, yuk = new T.TextureLoader(), D = {};
-export function doku(ad, tekrar = 1) { const k = ad + tekrar; if (D[k]) return D[k]; const t = yuk.load(yol + ad + '.webp' + V); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(tekrar, tekrar); t.colorSpace = ad === 'su' ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = 4; return D[k] = t; }
+export function doku(ad, tekrar = 1) { const k = ad + tekrar; if (D[k]) return D[k]; const t = yuk.load(yol + ad + '.webp' + V); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(tekrar, tekrar); t.colorSpace = ad === 'su' ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = 8; return D[k] = t; }
 const KAT = ['cimen', 'orman', 'kaya', 'kaldirim', 'toprak', 'kum', 'kar', 'lav', 'camur'];
 async function katDoku() {
   const N = 512, d = new Uint8Array(N * N * 4 * KAT.length), c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });

@@ -5,6 +5,8 @@
 import * as T from '../../lib/three-oyun.min.js';
 
 export const STIL = { kontur: true, kalinlik: .0021, murekkep: new T.Color('#3a2418') };
+/* kontur kalınlığı: ekranda sabit piksel (uc.js her karede günceller; telefonda incelip kaybolmasın) */
+export const KAL = { value: .0021 };
 export const KAFA = 1.3; /* kafa kemiği ölçeği çarpanı (eski .74 değerlerinin üstüne) */
 export const NEUTRAL = 7; /* THREE.NeutralToneMapping (pakette sabit adı dışa açık değil) */
 
@@ -59,7 +61,7 @@ const KM = {};
 function konturMal(HV, SAAT, guc) {
   const k = guc || 0; if (KM[k]) return KM[k];
   return KM[k] = new T.ShaderMaterial({
-    uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uRenk: { value: STIL.murekkep }, uK: { value: STIL.kalinlik }, uT: { value: 0 } }]), fog: true, side: T.BackSide,
+    uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uRenk: { value: STIL.murekkep }, uK: KAL, uT: { value: 0 } }]), fog: true, side: T.BackSide,
     vertexShader: `uniform float uK; uniform float uT; uniform vec3 uHv; varying vec3 vVP;
 #include <common>
 #include <fog_pars_vertex>
@@ -83,7 +85,7 @@ void main() {
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`,
-    onBeforeCompile: s => { s.uniforms.uHv = HV; s.uniforms.uT = SAAT; }
+    onBeforeCompile: s => { s.uniforms.uHv = HV; s.uniforms.uT = SAAT; s.uniforms.uK = KAL; }
   });
 }
 /* m: Mesh ya da InstancedMesh. HV ve SAAT dunya.js'ten gelir (döngüsel içe aktarmayı önlemek için parametre) */
