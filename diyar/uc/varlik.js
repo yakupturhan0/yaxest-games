@@ -113,7 +113,8 @@ function gorunusUygula(k, g0, o) {
     else { const z = TS.zirh(o.sinif || 'savasci', g.zr); if (z) { par.push(...z.parcalar); if (!g.kiy) { const q = z.pal.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; } }
       for (const sl of ['sapka', 'yuzA', 'boyun', 'sirt']) { const id = g[sl]; if (id === 'none' || (sl === 'sapka' && g.kask) || !TS.ESYA[id]) continue; par.push(...TS.esya(id)); } }
     par.push(...TS.yuz(g, pakSac || sac0, I.ten[g.ten])); k.U.uKasG.value = g.kas ? 1 : 0; k.U.uAgzG.value = g.agiz ? 1 : 0;
-    if (par.length) { const ms = TS.tak(k.ic, par); (k.ekler = k.ekler || []).push(...ms); } }
+    /* parçalar .74 kafa için tasarlandı: takarken kafa kemiği o ölçüde tutulur, sonra büyük kafa (KAFA) parçaları da aynı oranda büyütür; böylece şapka, yüz eşyası ve yüz ayrıntısı kafaya oturur */
+    if (par.length) { let hb = null; k.ic.traverse(b => { if (b.isBone && b.name === 'head') hb = b; }); const hs = hb && hb.scale.clone(); if (hb) hb.scale.setScalar(o.kafa || .74); const ms = TS.tak(k.ic, par); if (hb) hb.scale.copy(hs); (k.ekler = k.ekler || []).push(...ms); } }
   /* boy ve beden oranları (+ oyuncunun seçtiği boy ve kilo) */
   const by = I.boy, kc = kad ? [.93, .97, .93] : [1, 1, 1], BY = [.9, .95, 1, 1.05, 1.1][g.boyA], BX = [.95, .975, 1, 1.025, 1.05][g.boyA], KL = [.9, .95, 1, 1.07, 1.14][g.kilo]; k.ic.scale.set(k.ic.scale.x * by[0] * kc[0] * BX * KL, k.ic.scale.y * by[1] * kc[1] * BY, k.ic.scale.z * by[2] * kc[2] * BX * KL);
   let kafa = null, kalca = null, gogus = null; k.ic.traverse(b => { if (!b.isBone) return; if (b.name === 'head') kafa = b; if (b.name === 'hips') kalca = b; if (b.name === 'chest') gogus = b; });
