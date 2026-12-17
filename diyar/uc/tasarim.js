@@ -430,9 +430,11 @@ export function tasarimKur(T) {
     /* KURUCU: yalnız kurucu hesabına açık (ozel). Uzun koyu palto, beyaz gömlek önü, yüksek yaka, altın yıldırım rozeti ve omuzlarda süzülen mavi şimşekler.
        Sunucu (server/worker.js) kurucu olmayan hesabın görünümünden bu paketi siler. */
     kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .1, .22], sac: '#2a1a12', y: () => {
-      /* Kurucunun kendisi: hacimli koyu kıvırcık saç, ince bıyık ve keçi sakal, siyah uzun yün palto + beyaz balıkçı yaka kazak, yakada küçük altın yıldırım iğnesi */
-      const SAC = '#2a1a12', SAC2 = '#3b2618', PAL = '#18171c', PAL2 = '#232129', KAZ = '#f1ece2';
+      /* Kurucunun kendisi: hacimli koyu kıvırcık saç, ince bıyık ve keçi sakal; parlak siyah deri uzun ceket, kalkık yaka,
+         siyah balıkçı yaka, altın zincir ucunda parlayan yıldırım ve altın çerçeveli koyu güneş gözlüğü */
+      const SAC = '#2a1a12', SAC2 = '#3b2618', DER = '#1d1b22', DER2 = '#2b2833', KAZ = '#121116', ALT = '#ffd23f', GUM = '#cfd3da';
       const simsek = [[0, .22], [.08, .22], [.035, .05], [.1, .05], [-.05, -.22], [-.005, -.02], [-.065, -.02]];
+      const yil = (k) => simsek.map(q => [q[0] * k, q[1] * k]);
       /* kıvırcıklar: başın üstünü ve arkasını saran yarım küre üzerinde fibonacci dağılımı; alın önünde gözlere inmez */
       const bukle = [], n = 74;
       for (let i = 0; i < n; i++) {
@@ -442,6 +444,9 @@ export function tasarimKur(T) {
         const k = .085 + ((i * 37) % 7) * .008;
         bukle.push({ g: G.top(k, 9), c: i % 3 ? SAC : SAC2, p: [px * 1.08, py, pz * 1.06], s: [1, .9, 1], lo: .62, hi: 1.12 });
       }
+      /* gözlük camı: yuvarlatılmış yamuk */
+      const cam = [[-.085, .045], [.085, .045], [.08, -.02], [.05, -.05], [-.05, -.05], [-.08, -.02]];
+      const zincir = [[-.15, 1.34, .36], [-.12, 1.3, .375], [-.06, 1.22, .405], [0, 1.2, .41], [.06, 1.22, .405], [.12, 1.3, .375], [.15, 1.34, .36]];
       return [
         /* saç: koyu kubbe + kıvırcık yığını + alnına düşen birkaç bukle + favoriler */
         { g: G.kubbe(.53, .5, 28), c: SAC, p: [0, 1.85, -.03], s: [1.04, .9, 1.08], lo: .6, hi: 1 },
@@ -453,21 +458,31 @@ export function tasarimKur(T) {
         { g: G.boru([[-.08, 1.492, .355], [-.04, 1.503, .372], [0, 1.506, .377], [.04, 1.503, .372], [.08, 1.492, .355]], .011, .008, 8), c: SAC, p: [0, 0, 0] },
         { g: G.kutu(.03, .035, .016), c: SAC, p: [0, 1.428, .368], bk: 1.9 },
         { g: G.top(.05, 10), c: SAC, p: [0, 1.372, .345], s: [1.25, 1.05, .6] },
-        /* palto eteği: önü açık, dizlerin altına iner */
-        { k: 'hips', g: G.sil(.375, .49, .7, 30, true, .36, A * 2 - .72), c: PAL, p: [0, .32, -.01], iki: 1, lo: .6, hi: 1.02 },
-        { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: PAL2, p: [0, .66, 0], r: [A / 2, 0, 0] },
-        /* beyaz balıkçı yaka kazak: göğüs önü ve boynu saran yüksek yaka */
-        { k: 'chest', g: G.levha([[-.1, .28], [.1, .28], [.08, -.3], [-.08, -.3]], .02, .006), c: KAZ, p: [0, 1.05, .378], r: [-.05, 0, 0], lo: .8, hi: 1.08 },
-        ...[0, 1, 2, 3, 4].map(j => ({ k: 'chest', g: G.kutu(.008, .5, .01), c: '#d9d2c4', p: [-.06 + j * .03, 1.03, .394], r: [-.05, 0, 0] })),
-        { k: 'chest', g: G.sil(.25, .3, .22, 24), c: KAZ, p: [0, 1.47, 0], lo: .78, hi: 1.08 },
-        { k: 'chest', g: G.halka(.255, .035, A * 2, 24), c: KAZ, p: [0, 1.58, 0], r: [A / 2, 0, 0], lo: .8, hi: 1.08 },
-        /* geniş palto yakaları */
-        ...cift({ k: 'chest', g: G.levha([[0, .3], [-.12, .26], [-.18, .1], [-.12, .08], [-.16, -.3], [-.04, -.32]], .03, .01), c: PAL2, p: [-.1, 1.07, .385], r: [-.05, -.2, -.04] }),
-        /* yakada küçük altın yıldırım iğnesi (kurucu dokunuşu) */
-        { k: 'chest', g: G.levha(simsek.map(q => [q[0] * .32, q[1] * .32]), .018, .005), c: '#ffd23f', p: [.21, 1.2, .43], r: [0, -.2, 0], parla: 2 },
-        /* omuzlar: yün paltonun düşük vatkası ve kol ağızları */
-        ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: PAL, p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.08, .55, 1.12] },
-          { k: 'lowerarmr', g: G.sil(.15, .14, .14, 18, true), c: PAL2, p: [-.8, 1.18, 0], r: [0, 0, A / 2], iki: 1 }),
+        /* güneş gözlüğü: altın çerçeve, koyu parlak cam, köprü ve saplar */
+        ...cift({ g: G.levha(cam.map(q => [q[0] * 1.14, q[1] * 1.18]), .012, .004), c: ALT, p: [-.135, 1.615, .392], r: [0, -.12, 0] },
+          { g: G.levha(cam, .014, .004), c: '#0b0b10', p: [-.135, 1.615, .402], r: [0, -.12, 0], lo: .7, hi: 1.6 },
+          { g: G.kutu(.012, .012, .2), c: ALT, p: [-.335, 1.635, .26], r: [0, -.1, 0] }),
+        { g: G.boru([[-.045, 1.645, .405], [0, 1.655, .41], [.045, 1.645, .405]], .008, .008, 6), c: ALT, p: [0, 0, 0] },
+        /* uzun deri ceket eteği: önü açık, dizlerin altına iner; kenarında ince altın biye */
+        { k: 'hips', g: G.sil(.375, .49, .7, 30, true, .36, A * 2 - .72), c: DER, p: [0, .32, -.01], iki: 1, lo: .45, hi: 1.3 },
+        { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: DER2, p: [0, .66, 0], r: [A / 2, 0, 0], lo: .5, hi: 1.25 },
+        { k: 'hips', g: G.halka(.49, .012, A * 2 - .72, 30), c: ALT, p: [0, -.03, -.01], r: [A / 2, 0, .36 - A / 2] },
+        /* siyah balıkçı yaka */
+        { k: 'chest', g: G.levha([[-.1, .28], [.1, .28], [.08, -.3], [-.08, -.3]], .02, .006), c: KAZ, p: [0, 1.05, .378], r: [-.05, 0, 0] },
+        { k: 'chest', g: G.sil(.25, .3, .22, 24), c: KAZ, p: [0, 1.47, 0] },
+        { k: 'chest', g: G.halka(.255, .035, A * 2, 24), c: KAZ, p: [0, 1.58, 0], r: [A / 2, 0, 0] },
+        /* altın zincir ve ucunda parlayan yıldırım (kurucu dokunuşu) */
+        { k: 'chest', g: G.boru(zincir, .011, .011, 6, 20), c: ALT, p: [0, 0, 0] },
+        { k: 'chest', g: G.levha(yil(.36), .02, .005), c: ALT, p: [0, 1.11, .425], parla: 2 },
+        /* kalkık deri yaka: boynun arkasını ve yanlarını sarar, önü açık */
+        { k: 'chest', g: G.sil(.36, .29, .28, 28, true, .95, A * 2 - 1.9), c: DER2, p: [0, 1.55, -.02], iki: 1, lo: .5, hi: 1.3 },
+        /* geniş deri yakalar */
+        ...cift({ k: 'chest', g: G.levha([[0, .3], [-.12, .26], [-.18, .1], [-.12, .08], [-.16, -.3], [-.04, -.32]], .03, .01), c: DER2, p: [-.1, 1.07, .385], r: [-.05, -.2, -.04], lo: .5, hi: 1.3 }),
+        /* omuzlar: deri vatka, üstünde iki gümüş perçin; kol ağızları */
+        ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: DER, p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.08, .55, 1.12], lo: .45, hi: 1.3 },
+          { k: 'upperarmr', g: G.top(.022, 8), c: GUM, p: [-.4, 1.34, .1] },
+          { k: 'upperarmr', g: G.top(.022, 8), c: GUM, p: [-.4, 1.34, -.1] },
+          { k: 'lowerarmr', g: G.sil(.15, .14, .14, 18, true), c: DER2, p: [-.8, 1.18, 0], r: [0, 0, A / 2], iki: 1, lo: .5, hi: 1.25 }),
       ];
     } },
   };
