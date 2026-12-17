@@ -86,5 +86,5 @@ function html(){var top=HABER[0],rest=HABER.slice(1),F='';
   rest.forEach(function(n){h+='<div style="padding:8px 0;border-bottom:1px solid rgba(43,35,24,.25)"><div style="font-size:.64rem;font-weight:700;letter-spacing:.12em;color:#8a3b2a" class="gk">'+esc(n.k==='Manşet'?'Geçen sayıdan':n.k).toUpperCase()+'</div><div style="font-size:.95rem;font-weight:800;line-height:1.2;margin:1px 0 2px">'+esc(n.h)+'</div><div style="font-size:.78rem;line-height:1.35;opacity:.85">'+esc(n.s)+'</div></div>'});
   return h+'</div><div style="text-align:center;font-size:.7rem;font-style:italic;opacity:.7;margin-top:8px">Haber panosu her güncellemede yenilenir.</div></div>'}
 function seen(){try{localStorage.setItem(KEY,String(SAYI))}catch(e){}}
-window.YGZ={haber:function(){return HABER.slice()},sayi:SAYI,near:near,collect:collect,html:html,seen:seen,unread:unread,title:function(){return'📜 Diyar Gazetesi'}};
+window.YGZ={haber:function(){return HABER.slice()},sayi:SAYI,near:near,pos:pos,collect:collect,html:html,seen:seen,unread:unread,title:function(){return'📜 Diyar Gazetesi'}};
 })();

@@ -1,6 +1,6 @@
 /* Yaxest Diyarı 3D · varlıklar: insan karakterler (KayKit, CC0) ve canavarlar (bu dosyada modellenir) */
-import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261217b';
-import { tasarimKur } from './tasarim.js?v=20261217kr';
+import { T, SAAT, yerlestir, renk, birles, bozuk, H } from './dunya.js?v=20261217bl';
+import { tasarimKur } from './tasarim.js?v=20261217bl';
 import { toon, KAFA } from './stil.js?v=20261217b';
 /* zırh setleri, kostüm paketleri, kostüm eşyaları, yüz ayrıntıları ve özel petler (uc/tasarim.js); görünüm düzenleyici de okur */
 export const TS = tasarimKur(T); try { window.YTAS = TS; } catch (e) {}
