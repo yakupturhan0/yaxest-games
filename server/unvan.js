@@ -14,7 +14,7 @@ export const BASARIM = {
   yolcu: ['Uzun Yolcu', 2], ayisigi: ['Ay Işığı', 2], objektif: ['Objektif Ustası', 2], bekci: ['Bekçi Avcısı', 2], dev: ['Dev Avcısı', 2],
   gozde: ['Tüccarın Gözdesi', 2], kanfirtina: ['Kan Fırtınası', 3], patron: ['Patron Avcısı', 3], kazici: ['Derin Kazıcı', 3], kasif: ['Diyar Kâşifi', 3],
   kizillord: ['Kızıl Ay Lordu', 3], kulucka: ['Kuluçka Ustası', 3], hazine: ['Hazine Lordu', 3], bekcikabus: ['Bekçi Kâbusu', 3], bela: ['Diyarın Belası', 4],
-  titan: ['Titan Katili', 4], kanliay: ['Kanlı Ayın Efendisi', 4], yoldaskral: ['Yoldaşlar Kralı', 4], yaritanri: ['Yarı Tanrı', 4], milyoner: ['Milyoner', 4],
+  titan: ['Titan Katili', 4], kanliay: ['Kanlı Ayın Efendisi', 4], yoldaskral: ['Yoldaşlar Kralı', 4], yaritanri: ['Diyarın Kahramanı', 4], milyoner: ['Milyoner', 4],
 };
 const NK = { 'ı': 'i', 'İ': 'i', 'ğ': 'g', 'Ğ': 'g', 'ü': 'u', 'Ü': 'u', 'ş': 's', 'Ş': 's', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c' };
 const sade = s => String(s || '').replace(/[ıİğĞüÜşŞöÖçÇ]/g, c => NK[c]).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');

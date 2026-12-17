@@ -84,7 +84,7 @@ var ACH=[
  {id:'titan',n:'Titan Katili',d:'50 patron yen.',t:'Titan Katili',f:function(c){return c.b>=50}},
  {id:'kanliay',n:'Kanlı Ayın Efendisi',d:'20 Kızıl Ay olayını tamamla.',t:'Kanlı Ayın Efendisi',f:function(c){return c.r>=20}},
  {id:'yoldaskral',n:'Yoldaşlar Kralı',d:'10 farklı yoldaşa sahip ol.',t:'Yoldaşlar Kralı',f:function(c,x){return Object.keys(x.pt).length>=10}},
- {id:'yaritanri',n:'Yarı Tanrı',d:'Seviye 100\'e ulaş.',t:'Yarı Tanrı',f:function(){return P.lv>=100}},
+ {id:'yaritanri',n:'Diyarın Kahramanı',d:'Seviye 100\'e ulaş.',t:'Diyarın Kahramanı',f:function(){return P.lv>=100}},
  {id:'milyoner',n:'Milyoner',d:'1.000.000 altına ulaş.',t:'Milyoner',f:function(){return P.gold>=1000000}}
 ];
 
