@@ -429,9 +429,9 @@ export function tasarimKur(T) {
       { k: 'hips', g: G.halka(.36, .035, A * 2, 30), c: '#2a1418', p: [0, .62, 0], r: [A / 2, 0, 0] }] },
     /* KURUCU: yalnız kurucu hesabına açık (ozel). Uzun koyu palto, beyaz gömlek önü, yüksek yaka, altın yıldırım rozeti ve omuzlarda süzülen mavi şimşekler.
        Sunucu (server/worker.js) kurucu olmayan hesabın görünümünden bu paketi siler. */
-    kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .1, .22], sac: '#2a1a12', y: () => {
+    kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .1, .22], sac: '#2a1a12', goz: '#8f7a3a', y: (gozluk) => {
       /* Kurucunun kendisi: hacimli koyu kıvırcık saç, ince bıyık ve keçi sakal; parlak siyah deri uzun ceket, kalkık yaka,
-         siyah balıkçı yaka, altın zincir ucunda parlayan yıldırım ve altın çerçeveli koyu güneş gözlüğü */
+         siyah balıkçı yaka, altın zincir ucunda parlayan yıldırım; ela gözler; gözlüklü sürümde altın çerçeveli koyu güneş gözlüğü */
       const SAC = '#2a1a12', SAC2 = '#3b2618', DER = '#1d1b22', DER2 = '#2b2833', KAZ = '#121116', ALT = '#ffd23f', GUM = '#cfd3da';
       const simsek = [[0, .22], [.08, .22], [.035, .05], [.1, .05], [-.05, -.22], [-.005, -.02], [-.065, -.02]];
       const yil = (k) => simsek.map(q => [q[0] * k, q[1] * k]);
@@ -458,11 +458,11 @@ export function tasarimKur(T) {
         { g: G.boru([[-.08, 1.492, .355], [-.04, 1.503, .372], [0, 1.506, .377], [.04, 1.503, .372], [.08, 1.492, .355]], .011, .008, 8), c: SAC, p: [0, 0, 0] },
         { g: G.kutu(.03, .035, .016), c: SAC, p: [0, 1.428, .368], bk: 1.9 },
         { g: G.top(.05, 10), c: SAC, p: [0, 1.372, .345], s: [1.25, 1.05, .6] },
-        /* güneş gözlüğü: altın çerçeve, koyu parlak cam, köprü ve saplar */
-        ...cift({ g: G.levha(cam.map(q => [q[0] * 1.14, q[1] * 1.18]), .012, .004), c: ALT, p: [-.135, 1.615, .392], r: [0, -.12, 0] },
+        /* güneş gözlüğü (gözlüklü sürümde): altın çerçeve, koyu parlak cam, köprü ve saplar */
+        ...(!gozluk ? [] : [...cift({ g: G.levha(cam.map(q => [q[0] * 1.14, q[1] * 1.18]), .012, .004), c: ALT, p: [-.135, 1.615, .392], r: [0, -.12, 0] },
           { g: G.levha(cam, .014, .004), c: '#0b0b10', p: [-.135, 1.615, .402], r: [0, -.12, 0], lo: .7, hi: 1.6 },
           { g: G.kutu(.012, .012, .2), c: ALT, p: [-.335, 1.635, .26], r: [0, -.1, 0] }),
-        { g: G.boru([[-.045, 1.645, .405], [0, 1.655, .41], [.045, 1.645, .405]], .008, .008, 6), c: ALT, p: [0, 0, 0] },
+        { g: G.boru([[-.045, 1.645, .405], [0, 1.655, .41], [.045, 1.645, .405]], .008, .008, 6), c: ALT, p: [0, 0, 0] }]),
         /* uzun deri ceket eteği: önü açık, dizlerin altına iner; kenarında ince altın biye */
         { k: 'hips', g: G.sil(.375, .49, .7, 30, true, .36, A * 2 - .72), c: DER, p: [0, .32, -.01], iki: 1, lo: .45, hi: 1.3 },
         { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: DER2, p: [0, .66, 0], r: [A / 2, 0, 0], lo: .5, hi: 1.25 },
@@ -485,6 +485,8 @@ export function tasarimKur(T) {
           { k: 'lowerarmr', g: G.sil(.15, .14, .14, 18, true), c: DER2, p: [-.8, 1.18, 0], r: [0, 0, A / 2], iki: 1, lo: .5, hi: 1.25 }),
       ];
     } },
+    /* aynı kurucu, altın çerçeveli güneş gözlüğüyle */
+    kurucug: { n: 'Yaxest · Kurucu (gözlüklü)', ozel: 'kurucu', kiy: [.66, .1, .22], sac: '#2a1a12', goz: '#8f7a3a', y: () => PAK.kurucu.y(true) },
   };
   function paket(id) { const p = PAK[id]; return p ? { pak: p, parcalar: p.y() } : null; }
 

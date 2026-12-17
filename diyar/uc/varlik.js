@@ -107,9 +107,9 @@ function gorunusUygula(k, g0, o) {
   k.U.uTen.value.set(I.ten[g.ten]); k.U.uTenA.value = 1; const ks = Y.KIY[g.kiy] || Y.KIY[0];
   k.U.uKiy.value.set(ks.h == null ? -1 : ks.h, ks.s || 1, ks.v || 1, ks.h === -1 && !ks.s && !ks.v ? 0 : 1); if (ks.h >= 0 || ks.s || ks.v) k.U.uT2.value = 0;
   /* 2.0 bedenler: sınıf zırhı / kostüm paketi, kostüm eşyaları ve yüz ayrıntıları (uc/tasarim.js). Kemik ölçekleri değişmeden takılır, ırkın kafa ve boy oranı sonra uygulanır */
-  const pak = k.yeni && g.pak !== 'none' ? TS.PAK[g.pak] : null; let pakSac = null;
+  const pak = k.yeni && g.pak !== 'none' ? TS.PAK[g.pak] : null; let pakSac = null, pakGoz = null;
   if (k.yeni) { const par = [], sac0 = Y.SACR[g.sacR];
-    if (pak) { par.push(...pak.y()); const q = pak.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; pakSac = pak.sac; }
+    if (pak) { par.push(...pak.y()); const q = pak.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; pakSac = pak.sac; pakGoz = pak.goz || null; }
     else { const z = TS.zirh(o.sinif || 'savasci', g.zr); if (z) { par.push(...z.parcalar); if (!g.kiy) { const q = z.pal.kiy; k.U.uKiy.value.set(q[0], q[1], q[2], 1); k.U.uT2.value = 0; } }
       for (const sl of ['sapka', 'yuzA', 'boyun', 'sirt']) { const id = g[sl]; if (id === 'none' || (sl === 'sapka' && g.kask) || !TS.ESYA[id]) continue; par.push(...TS.esya(id)); } }
     par.push(...TS.yuz(g, pakSac || sac0, I.ten[g.ten])); k.U.uKasG.value = g.kas ? 1 : 0; k.U.uAgzG.value = g.agiz ? 1 : 0;
@@ -121,7 +121,7 @@ function gorunusUygula(k, g0, o) {
   if (kafa) { kafa.scale.setScalar((I.kafa || .74) * KAFA * (kad ? .97 : 1)); if (KL !== 1) { kafa.scale.x /= Math.sqrt(KL); kafa.scale.z /= Math.sqrt(KL); } } if (gogus && kad) gogus.scale.set(.98, 1.04, 1);
   /* şapka/miğfer ve pelerin tercihi (kostüm paketi takılıyken miğfer çıkar, pelerin paketin tercihine uyar) */
   k.ic.traverse(x => { if (!x.isMesh || x.name === 'tasarim') return; const n = x.name || ''; if (/Helmet|Visor|Hat|Hood/.test(n) && (k.yeni || !x.isSkinnedMesh)) x.visible = !!g.kask && !pak; if (/Cape/.test(n)) x.visible = pak ? !!pak.pel : !!g.pel; });
-  if (!kafa) return; const ten = I.ten[g.ten], sac = pakSac || Y.SACR[g.sacR], goz = Y.GOZ[g.goz], R = KF.r, KY = KF.y;
+  if (!kafa) return; const ten = I.ten[g.ten], sac = pakSac || Y.SACR[g.sacR], goz = pakGoz || Y.GOZ[g.goz], R = KF.r, KY = KF.y;
   if (k.yeni) { /* 2.0 bedenlerin kendi saçı (ve sakal/bıyığı): rengi gölgelendiricide; at kuyruğu, topuz, örgü, mohikan üstüne eklenir; gözler (atlas 2,0) seçilen renkte */ k.U.uSac.value.set(sac); k.U.uSacA.value = 1; k.U.uGoz.value.set(goz); const R2 = KF.r, Y2 = KF.y;
     if (!g.kask && !pak && g.sac === 4) for (let i = 0; i < 6; i++) parca(k, kafa, new T.BoxGeometry(.09, .16, .17), sac, [0, Y2 + R2 * .95 - i * .03, R2 * .55 - i * .2], [-.35 + i * .2, 0, 0]);
     if (!g.kask && !pak && g.sac === 2) parca(k, kafa, new T.SphereGeometry(.21, 12, 9), sac, [0, Y2 + R2 * .95, -R2 * .5]);

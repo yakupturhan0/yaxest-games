@@ -6,6 +6,7 @@ import { pakTemizle } from '../kurucu.js';
 const g = p => 'insan.e.0.0.1.0.0.0.0.1.0.none.none.none.none.sinif.' + p + '.0.0.0.2.2';
 test('kurucu olmayan hesabın kurucu paketi sunucuda silinir', () => {
   assert.equal(pakTemizle({ cl: 'savasci', g: g('kurucu') }, 0).g, g('none'));
+  assert.equal(pakTemizle({ g: g('kurucug') }, 0).g, g('none'));
   assert.equal(pakTemizle({ g: g('ninja') }, 0).g, g('ninja'));
 });
 test('kurucu hesabında paket olduğu gibi kalır', () => {
