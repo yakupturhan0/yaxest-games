@@ -873,7 +873,7 @@ window.addEventListener('blur',keyReset);document.addEventListener('visibilitych
 /* ---------- açılış ---------- */
 function boot(){try{YA.dom(document.body)}catch(e){}if(!window.YXAcct||!YXAcct.conf()){show('s-gate');$('gerr').textContent='Hesap sistemi şu an hazır değil.';return}
   if(acct())toChar();else show('s-gate')}
-window.addEventListener('yx-acct',function(){if(!G&&!acct())show('s-gate')});
+window.addEventListener('yx-acct',function(){if(!G&&!acct()&&!(window.Y3B&&Y3B.acilista))show('s-gate')});
 /* misafir → hesap aç: oyundan çıkıp kayıt ekranına geç (kayıt kaydedilir) */
 function goGate(){if(G){if(window.YNet)try{YNet.leave()}catch(e){}clearInterval(giftT);cancelAnimationFrame(raf);raf=0;saveNow();G=null}if(window.YLB)try{YLB.close()}catch(e){}show('s-gate');gMode(1)}
 /* tıklayarak / dokunarak yürüme (ayarlardan kapatılabilir: yd-tik=0). Oyuncuya tıklamak profil açar (social.js), yürütmez.
@@ -888,6 +888,6 @@ function goGate(){if(G){if(window.YNet)try{YNet.leave()}catch(e){}clearInterval(
  document.addEventListener('pointermove',function(e){if(dn&&e.pointerType==='mouse'&&e.buttons===1)hedef(e,0)});
  addEventListener('pointerup',function(){dn=0});addEventListener('pointercancel',function(){dn=0})})();
 window.__yd={goGate:goGate,toChar:function(){toChar()},qProg:function(t,k,n){qProg(t,k,n)},respawn:respawn,die:die,stat:function(){return{camps:G.camps.length,spawns:G.spawns.length}},openAtlas:function(){if(!G||!P)return;openPan('p-npc');$('npt').innerHTML='🧭 Kaşif Defteri';$('npc').innerHTML=atlasHtml()},banner:banner,openChat:function(i){if(!G)return;chatTab=i||chatTab;drawChat();openPan('p-chat')},hurt:function(d){hurt(d)},dmgMon:function(m,d){dmgMon(m,d)},addFx:function(o){addFx(o)},get G(){return G},get P(){return P},get ctx(){return ctx},get VW(){return VW},get VH(){return VH},get dpr(){return dpr},say:say,floatTxt:floatTxt,saveNow:saveNow,openPan:openPan,closePan:closePan,giveXp:giveXp,mkMon:mkMon,moveE:moveE,inTownF:inTownF,S:S,NPCV:NPCV,DCOL:DCOL,pcPos:pcPos,enter:enter,cast:cast,attack:attack,interact:interact,openNpc:openNpc,enterDg:enterDg,dgStage:dgStage,dgDone:dgDone,dgReward:dgReward,exitDg:exitDg,killMon:killMon,die:die,respawn:respawn,drawSkills:drawSkills,drawBag:function(){drawBag()},drawMap:function(){drawMap()},abPts:function(){return abPts()},YR:window.YR,Y:Y,myInv:myInv,itName:itName,itIc:itIc,itVal:itVal,closePan:closePan};
-setTimeout(boot,60);
+if(window.Y3B&&Y3B.acilis)Y3B.acilis(boot);else setTimeout(boot,60);
 window.addEventListener('yl-img',function(){try{if(typeof drawNewPrev==='function'&&$('cnew')&&$('cnew').style.display!=='none')drawNewPrev();if(P)setAv();if($('s-wd').classList.contains('on'))drawWd();var pn=$('p-npc');if(pn&&pn.classList.contains('on')&&/Kahraman/.test($('npt').textContent))drawHeroShop()}catch(e){}});
 })();
