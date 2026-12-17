@@ -1,7 +1,7 @@
 /* Yaxest Diyarı: çok oyunculu istemci (varlık, konum, sohbet). Adres net-config.js'te; boşsa devre dışı. */
 (function(){
 'use strict';
-var D,G,P,Y,TS=48,ws=null,others={},me=null,msgs={w:[],l:[],k:[],p:[]},camX0=0,camY0=0,myPk='',lastSend=0,wasMv=false,lastX=0,lastY=0,retry=0,live=0,timer=0,beat=0,atkF=0;
+var D,G,P,Y,TS=48,ws=null,others={},me=null,msgs={w:[],l:[],k:[],p:[]},camX0=0,camY0=0,myPk='',lastSend=0,wasMv=false,lastX=0,lastY=0,retry=0,live=0,timer=0,beat=0,atkF=0,botR=0,botSus=0;
 var wn=0,WNAMES=['Gün Doğumu','Kızıl Vadi','Kurt Geçidi','Zirve','Yıldız Ovası'];
 function url(){var b=window.YD_NET||'';return b&&wn?b+(b.indexOf('?')<0?'?':'&')+'w='+wn:b}
 function wUrl(){return(window.YD_NET||'').replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws.*$/,'/worlds')}
@@ -15,7 +15,7 @@ function pickWorld(first){if(!G)return;if(window.YMS&&YMS.on()){if(!first)YMS.da
       h+='<button type="button" data-w="'+w.w+'" '+(full?'disabled':'')+' style="display:block;width:100%;margin:0;padding:7px 10px;border-radius:12px;border:1.5px solid '+(w.w===old?'#ffd23f':'rgba(255,255,255,.2)')+';background:#201a48;color:#fff;font:inherit;text-align:left;cursor:pointer;opacity:'+(full?.5:1)+'"><b>'+(WNAMES[w.w-1]||'Dünya '+w.w)+'</b> <small style="color:#b9b4d8">· Dünya '+w.w+(w.w===old?' · son girdiğin':'')+'</small><div style="height:6px;border-radius:3px;background:#0d0a24;margin:4px 0 2px"><i style="display:block;height:100%;width:'+p+'%;border-radius:3px;background:'+col+'"></i></div><small style="color:#b9b4d8">'+(w.n>=0&&w.known!==0?w.n+' / '+w.max+' oyuncu'+(full?' · DOLU':''):'Doluluk bilinmiyor')+'</small></button>'});
     h+='</div><button type="button" id="woff" style="margin-top:8px;width:100%;padding:9px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:#b9b4d8;font:inherit;cursor:pointer">Tek başıma oyna (çevrimdışı)</button></div>';el.innerHTML=h;
     el.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){choose(+b.dataset.w)}});el.querySelector('#woff').onclick=function(){wn=0;live=0;el.style.display='none';G.paused=false;D.say('🌐 Çevrimdışı oynuyorsun. /dunya yazarak istediğin an dünya seçebilirsin.','sys')}}
-  function choose(n){wn=n;try{localStorage.setItem('yx-world',n)}catch(e){}el.style.display='none';G.paused=false;live=1;retry=0;connect()}
+  function choose(n){wn=n;botR=0;try{localStorage.setItem('yx-world',n)}catch(e){}el.style.display='none';G.paused=false;live=1;retry=0;connect()}
   var fb=[1,2,3,4,5].map(function(i){return{w:i,n:0,max:150,known:0}});draw(fb);
   try{fetch(wUrl()).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)&&l.length&&el.style.display!=='none')draw(l)}).catch(function(){})}catch(e){}}
 function on(){return !!(ws&&ws.readyState===1&&me)}
@@ -24,13 +24,13 @@ function connect(){if(!live||ws||!G)return;
   YXAcct.token().then(function(s){/* bot doğrulaması (açıksa): her bağlanışta taze token */return(window.YBOT?YBOT.al('giris'):Promise.resolve('')).then(function(ts){return Object.assign({},s,{ts:ts})})}).then(function(s){if(!live||ws)return;var w;try{w=new WebSocket(url())}catch(e){return}ws=w;
     D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,ts:s.ts||'',nick:P.nick,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};
     w.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}hand(m)};
-    w.onclose=function(ev){if(!me&&retry<2)D.say('🌐 Bağlantı kapandı (kod '+(ev&&ev.code)+').','sys');ws=null;me=null;others={};if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*Math.pow(2,retry++)))}};
+    w.onclose=function(ev){if(window.YBOT&&YBOT.bagli)YBOT.bagli(false);if(!me&&retry<2&&!botSus)D.say('🌐 Bağlantı kapandı (kod '+(ev&&ev.code)+').','sys');botSus=0;ws=null;me=null;others={};if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*Math.pow(2,retry++)))}};
     w.onerror=function(){try{w.close()}catch(e){}}}).catch(function(e){if(retry<1)D.say('🌐 Çevrimiçi için hesabına giriş yapmalısın (Hesap menüsü). '+((e&&e.code)||''),'sys');if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,3000*Math.pow(2,retry++)))}})}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 /* lsq: sunucu defterinin bu istemcinin işlediği son hareket numarası; anlık görüntüyle geri gönderilir (sunucu eski görüntüyü ayırt eder) */
 function hand(m){hand0(m);if(m&&m.lsq){var Pq=(D&&D.P)||P;if(Pq&&+m.lsq>(Pq.lsq||0)){Pq.lsq=+m.lsq;try{D.saveNow()}catch(e){}}}}
 function hand0(m){
-  if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m)}
+  if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;botR=0;if(window.YBOT&&YBOT.bagli)YBOT.bagli(true);others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m)}
   else if(m.t==='join'){add(m.p);D.say('🌐 '+m.p.n+' diyara katıldı.','x')}
   else if(m.t==='leave'){delete others[m.id]}
   else if(m.t==='p'){var o=others[m.id];if(o){if(Math.abs(m.x-o.x)+Math.abs(m.y-o.y)>500){o.dx=m.x;o.dy=m.y}o.x=m.x;o.y=m.y;o.f=m.f;o.h=m.h?1:0;if(m.lv)o.lv=m.lv;if(m.k)o.atkT=performance.now()}}
@@ -48,7 +48,7 @@ function hand0(m){
   else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yakupt196@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
   else if(m.t==='snq'){/* sunucu bir devretmeden önce güncel envanter istiyor; istek varsa bir kez yeniden gönderilir */snT=0;try{sendSn()}catch(e){}if(m.re)setTimeout(function(){send(m.re)},1200)}
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
-  else if(m.t==='err'&&m.m==='bot'){live=0;var hk=window.YBOT&&YBOT.hata?YBOT.hata():'';D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.'+(hk?' (Hata: '+hk+')':''),'sys')}
+  else if(m.t==='err'&&m.m==='bot'){/* ilk ret: telefon 3B dünyayı kurarken kontrol yetişmemiş olabilir; bir kez kendiliğinden taze kontrolle yeniden dener */if(botR++<1){botSus=1;D.say('🛡️ Güvenlik kontrolü yeniden deneniyor…','sys');return}live=0;var hk=window.YBOT&&YBOT.hata?YBOT.hata():'';D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.'+(hk?' (Hata: '+hk+')':''),'sys')}
    else if(m.t==='err'){D.say(m.m==='hub'?'Merkez sunucuya ulaşılamadı, biraz sonra /dunya ile tekrar dene.':'Çevrimiçi giriş yapılamadı (hesabına yeniden giriş yap).','sys')}
   else if(m.t==='evr'){if(window.YKN)YKN.hand(m)}else if(m.t==='evm'){if(window.YKN&&YKN.rt)YKN.rt(m)}else if(m.t==='mkr'){if(window.YK&&YK.mkHand)YK.mkHand(m)}
   else if(m.t==='dgr'){if(window.YDG)try{YDG.hand(m)}catch(e){}}else if(window.YSoc){YSoc.hand(m)}}
