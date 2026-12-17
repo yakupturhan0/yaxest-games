@@ -164,8 +164,6 @@ function draw() {
         // Kayıtta koşulların kabulü zorunlu (App Store kural 1.2: oyuncu içeriği olan uygulamalar)
         '<label class="onay"><input id="hok" type="checkbox" required> <span><a href="../kosullar.html">' +
         esc(T("Kullanım Koşulları")) +
-        '</a> ve <a href="../gizlilik.html">' +
-        esc(T("Gizlilik")) +
         "</a>: " +
         esc(T("okudum, kabul ediyorum.")) +
         "</span></label>"
@@ -178,11 +176,15 @@ function draw() {
       : "") +
     '<p class="fine">' +
     (mode === "up"
-      ? esc(T("Hesap açarak")) +
+      ? esc(T("Kişisel verilerin")) +
+        ' <a href="../aydinlatma.html">' +
+        esc(T("KVKK Aydınlatma Metni")) +
+        "</a> " +
+        esc(T("ve")) +
         ' <a href="../gizlilik.html">' +
         esc(T("Gizlilik")) +
         "</a> " +
-        esc(T("sayfasını kabul edersin. Mevcut ilerlemen hesabına taşınır."))
+        esc(T("sayfasında anlatıldığı gibi işlenir. Mevcut ilerlemen hesabına taşınır."))
       : esc(T("Giriş yapınca bu cihazdaki ve hesabındaki ilerleme birleştirilir."))) +
     "</p></div></form></section>";
   const keep = () => {
@@ -233,7 +235,7 @@ function draw() {
       return;
     }
     if (mode === "up" && !$("hok").checked) {
-      say(T("Hesap açmak için Kullanım Koşulları ve Gizlilik politikasını kabul etmelisin."));
+      say(T("Hesap açmak için Kullanım Koşulları'nı kabul etmelisin."));
       return;
     }
     if (mode === "up" && $("pw2").value !== p) {

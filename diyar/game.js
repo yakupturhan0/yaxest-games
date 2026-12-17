@@ -26,7 +26,7 @@ function forgot(){var e=$('em').value.trim(),er=$('gerr');er.classList.remove('o
   function ok(){er.classList.add('ok');er.textContent='Bu e-postayla bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.'}
   $('gfp').disabled=true;er.textContent='Gönderiliyor…';YXAcct.reset(e).then(ok,function(x){if(x&&x.message==='EMAIL_NOT_FOUND')return ok();er.textContent=(x&&x.msg)||'Bir sorun oluştu'}).then(function(){$('gfp').disabled=false})}
 function gMode(up){gUp=up;$('gt1').classList.toggle('on',!up);$('gt2').classList.toggle('on',!!up);$('g2').hidden=!up;$('gin').textContent=up?'Hesap oluştur':'Giriş yap';$('pw').autocomplete=up?'new-password':'current-password';$('gerr').textContent='';$('gerr').classList.remove('ok');$('gfp').hidden=!!up}
-function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').textContent='';if(up&&!$('gok').checked){$('gerr').textContent='Hesap açmak için Kullanım Koşulları ve Gizlilik politikasını kabul etmelisin.';return}
+function gate(){var up=gUp,e=$('em').value.trim(),p=$('pw').value;$('gerr').textContent='';if(up&&!$('gok').checked){$('gerr').textContent='Hesap açmak için Kullanım Koşulları\'nı kabul etmelisin.';return}
   if(!e||!p){$('gerr').textContent='E-posta ve şifre gerekli';return}
   if(!/^\S+@\S+\.\S+$/.test(e)){$('gerr').textContent='Geçerli bir e-posta yaz';return}
   if(up&&p.length<6){$('gerr').textContent='Şifre en az 6 karakter olmalı';return}
