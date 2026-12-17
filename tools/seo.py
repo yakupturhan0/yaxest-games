@@ -52,7 +52,7 @@ for g in games:
 # --- ana sayfa
 names = ', '.join(g['n'].replace('Yaxest ', '') for g in games[:8])
 idx_title = 'Yaxest Games | Ücretsiz tarayıcı oyunları, indirmeden oyna'
-idx_desc = f'Yaxest Games: piksel RPG Yaxest Diyarı ve {len(games)} ücretsiz mini oyun. Arkadaşlarınla zindan fethet ya da {names} gibi hızlı oyunlarda rekor kır. Tarayıcıda hemen açılır, telefonda da çalışır.'
+idx_desc = f'Yaxest Games: çok oyunculu RPG Yaxest Diyarı ve {len(games)} ücretsiz mini oyun. Arkadaşlarınla zindan fethet ya da {names} gibi hızlı oyunlarda rekor kır. Tarayıcıda hemen açılır, telefonda da çalışır.'
 ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Yaxest Games", "alternateName": ["Yaxest", "Yaxest Studio"], "url": BASE,
        "inLanguage": "tr", "description": idx_desc},
       {"@context": "https://schema.org", "@type": "Organization", "name": "Yaxest Games", "url": BASE, "logo": BASE + "icon.svg",
@@ -70,7 +70,7 @@ s = s.replace("Örn: Zıpla'da çift zıplama olsun", "Örn: Yeni bir oyun ya da
 open(p, 'w', encoding='utf-8').write(s)
 
 # --- sitemap + robots
-urls = [BASE] + [f'{BASE}{g["id"]}/' for g in games if os.path.exists(f'{ROOT}/{g["id"]}/index.html')] + [BASE + 'oyunlar.html', BASE + 'magaza/', BASE + 'hesap/', BASE + 'gizlilik.html', BASE + 'kosullar.html'] + ([BASE + 'rehber/'] + [f'{BASE}rehber/{g["id"]}/' for g in games if os.path.exists(f'{ROOT}/rehber/{g["id"]}/index.html')] if os.path.exists(f'{ROOT}/rehber/index.html') else [])
+urls = [BASE] + [f'{BASE}{g["id"]}/' for g in games if os.path.exists(f'{ROOT}/{g["id"]}/index.html')] + [BASE + 'oyunlar.html', BASE + 'diyar/', BASE + 'magaza/', BASE + 'hizmet/', BASE + 'hesap/', BASE + 'hesap-sil/', BASE + 'gizlilik.html', BASE + 'kosullar.html'] + ([BASE + 'rehber/'] + [f'{BASE}rehber/{g["id"]}/' for g in games if os.path.exists(f'{ROOT}/rehber/{g["id"]}/index.html')] if os.path.exists(f'{ROOT}/rehber/index.html') else [])
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
     f'<url><loc>{u}</loc><changefreq>weekly</changefreq><priority>{"1.0" if u == BASE else "0.8"}</priority></url>\n' for u in urls) + '</urlset>\n'
 open(f'{ROOT}/sitemap.xml', 'w', encoding='utf-8').write(sm)

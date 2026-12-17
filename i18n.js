@@ -6,6 +6,9 @@ var NAMES={tr:'Türkçe',en:'English',de:'Deutsch',es:'Español',fr:'Français',
 var D=window.YAXEST_DICT||{},P=[],missing={};
 var lang=pick();
 function pick(){try{var s=localStorage.getItem('yx-lang');if(s&&LANGS.indexOf(s)>=0)return s}catch(e){}
+  /* Arama motoru botları ve otomatik tarayıcılar sayfanın asıl dilini (Türkçe) görsün.
+     Yoksa Googlebot (en-US) sayfayı yarı İngilizce yarı Türkçe dizine ekliyor. */
+  try{if(navigator.webdriver||/bot\b|bot\/|crawl|spider|slurp|mediapartners|lighthouse|chrome-lighthouse|bingpreview|facebookexternalhit|embedly|whatsapp|telegram|inspectiontool|google-extended/i.test(navigator.userAgent||''))return'tr'}catch(e){}
   var n=((navigator.language||'tr')+'').slice(0,2).toLowerCase();return LANGS.indexOf(n)>=0?n:'en'}
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 Object.keys(D).forEach(function(k){if(/\{\d\}/.test(k)){
