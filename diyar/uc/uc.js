@@ -22,12 +22,12 @@ async function kur() {
   dunyaG = new T.Group(); zinG = new T.Group(); zinG.visible = false; sahne.add(dunyaG, zinG);
   const cub = document.createElement('div'); cub.className = 'uc-yuk'; cub.innerHTML = '<b>3B dünya hazırlanıyor</b><i><u></u></i>'; if (D() && D().G) document.body.append(cub);
   try {
-    const [, am] = await Promise.all([yukle(v => { cub.querySelector('u').style.width = v * 100 + '%'; }), araziMalzeme()]);
+    const [, am] = await Promise.all([yukle(v => { cub.querySelector('u').style.width = v * 100 + '%'; window.Y3B && Y3B.ilerle(.15 + v * .7); }), araziMalzeme()]); window.Y3B && Y3B.ilerle(.88);
     arazi = new Arazi(dunyaG, am, kal > 2 ? 3 : kal > 1 ? 2 : 1); dunyaG.add(senG = senlik()); bitki = new Bitki(dunyaG, kal); su = suYap(dunyaG);
     if (kal > 1) { const hd = new T.Vector2(2, 2); void hd; kom = new T.EffectComposer(R); kom.renderTarget1.samples = kom.renderTarget2.samples = 4; kom.addPass(new T.RenderPass(sahne, kam)); bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .32, .6, 1.15); kom.addPass(bloom); kom.addPass(new T.OutputPass()); }
     parcaKur(); hazir = true; API.on = acikMi(); /* gölgelendiricileri baştan derle: oyunda ilk kez görünen nesnelerde takılma olmasın */ setTimeout(() => { try { if (R && sahne && kam) (R.compileAsync ? R.compileAsync(sahne, kam) : Promise.resolve(R.compile(sahne, kam))).catch(() => {}); } catch (e) {} }, 1500); document.body.classList.toggle('uc', API.on); try { const n = +localStorage.getItem('yd-3dk2') || 0; for (let i = 1; i < n && kal < 3; i++) kademe(i); } catch (e) { } dispatchEvent(new Event('resize')); if (window.YAY) { for (const k of ['coz', 'golge', 'kamU']) if (k in window.YAY.s) API.ayar(k); if (AY('fpp', 0)) setTimeout(() => D() && D().G && API.fppAyar(true), 1500); }
   } catch (e) { console.error('Y3D', e); cv.remove(); API.on = false; }
-  cub.remove();
+  cub.remove(); /* açılış sırası (yukleme.js): 3B hazır ya da vazgeçildi; bekleyen oyuna giriş şimdi başlar */ window.Y3B && Y3B.bitir(hazir);
 }
 
 /* ---------- parçacıklar ---------- */
@@ -223,7 +223,7 @@ function lekeTik() {
 /* ---------- ana çizim ---------- */
 let kare = 0, son = 0, WW = 0, HH = 0, sonAt = 0, sonCd = 0, sonHurt = 0, oldu = false, bk = null, flas = 0, flasC = '', fpsT = 0, fpsN = 0, mb = null;
 API.render = function (t, dpr) {
-  const G = D().G, P = D().P; if (!hazir || !G || !P) { if (G && !kur.b && acikMi() && gl()) kur(); return false; } if (!API.on) return false;
+  const G = D().G, P = D().P; if (!hazir || !G || !P) { if (G && !kur.b) API.hazirla(); return false; } if (!API.on) return false;
   const fl = AY('fpsL', 0), simdi = performance.now(); if (fl && simdi - son < 1000 / fl - 3) return true; const dt = Math.min(.05, (simdi - son) / 1000 || .016); son = simdi; kare++; SAAT.value += dt;
   if (innerWidth !== WW || innerHeight !== HH) { WW = innerWidth; HH = innerHeight; R.setPixelRatio(PR); R.setSize(WW, HH, false); kom && (kom.setPixelRatio(PR), kom.setSize(WW, HH), bloom.setSize(WW * PR / 2, HH * PR / 2)); kam.aspect = WW / HH; kam.fov = WW < HH ? 52 : 42; kam.updateProjectionMatrix(); }
   { const gec = simdi - mb; mb = simdi; if (gec < 250 && !document.hidden && !G.paused && !API.sabit && kal < 3) { fpsT += gec; fpsN++; } if (fpsT > 1500 && kare > 120) { const ort = fpsT / fpsN, hd = fl ? 1250 / fl : TEL ? 23 : 19.5; fpsT = fpsN = 0; const otuz = Math.abs(ort - 33.4) < .8 && Math.abs(ort - ortS) < .6; ortS = ort; if (ort <= hd || otuz) yavas = 0; else if (++yavas >= 2 && kdm < 5) { yavas = 0; kademe(++kdm); try { localStorage.setItem('yd-3dk2', kdm); } catch (e) { } } } }
@@ -267,7 +267,7 @@ function onizleCiz(dt) {
   }
 }
 /* oyun dışı ekranlar (lobi, karakter seçimi) için hazırlık ve döngü */
-API.hazirla = () => { if (!kur.b && acikMi() && gl()) kur(); };
+API.hazirla = () => { if (!kur.b && acikMi() && gl()) kur().catch(e => { console.error('Y3D', e); try { cv && cv.remove(); } catch (x) { } API.on = false; window.Y3B && Y3B.bitir(false); }); };
 let onSon = 0; (function dongu() { requestAnimationFrame(dongu); if (!hazir || !API.onizlemeler.size || document.hidden) return; const n = performance.now(); if (n - son < 120) return; if (n - onSon < 30) return; const dt = Math.min(.06, (n - onSon) / 1000); onSon = n; if (R.getSize(tmp2).x !== innerWidth) { R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight, false); WW = 0; } onizleCiz(dt); })();
 
 function kahraman(G, P, t, dt) {

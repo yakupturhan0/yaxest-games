@@ -40,6 +40,7 @@ npx http-server -p 3152 -c-1
 |---|---|
 | `diyar/index.html` | Giriş. Dosyalar `?v=20261212…` sürüm etiketiyle yüklenir. Bir dosyayı değiştirince etiketini artır, yoksa tarayıcı eskisini gösterir. |
 | `diyar/game.js` | Oyunun kuralları, kayıt, arayüz (2B katman) |
+| `diyar/yukleme.js` | Açılış sırası (`Y3B`): önce 2B çekirdek, sonra 3B motor (`uc/uc.js`, bu dosya ekler); oyuna giriş 3B hazır olana kadar bekler. `uc.js` sürüm etiketi burada. |
 | `diyar/uc/uc.js` | 3B çizim, kamera, kalite basamakları, FPS ayarı |
 | `diyar/uc/dunya.js` | Arazi, ağaç, çimen, kasaba geometrisi |
 | `diyar/uc/varlik.js` | İnsan karakterler ve canavarlar |

@@ -62,7 +62,7 @@ function ciz() {
 }
 function ac(a) {
   if (!window.YIRK) return false; kur(); a = a || {}; g = Y().gecerli(a.g || {}); kaydet = a.kaydet || null; sahip = a.sahip || null; al = a.al || null; altin = a.altin || null; fiyat = a.fiyat || null; pakSahip = a.pakSahip || null; pakFiyat = a.pakFiyat || null; pakAl = a.pakAl || null; cls = a.cls || 'savasci'; sec = 0;
-  o = { cls: cls, gor: Y().yaz(g), yaw: .35, oto: 0, arka: '#3a2148', kadraj: 4.2 }; if (window.Y3D) { try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); }
+  o = { cls: cls, gor: Y().yaz(g), yaw: .35, oto: 0, arka: '#3a2148', kadraj: 4.2 }; if (window.Y3D) { try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); } else if (window.Y3B) { /* 3B motoru henüz eklenmediyse gelince önizlemeyi bağla */ Y3B.modulde(function () { if (!el.classList.contains('on') || !o) return; try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); }); }
   el.querySelector('#yg3b').textContent = a.baslik || 'Görünümünü tasarla'; el.querySelectorAll('.alt button').forEach(function (b) { b.classList.remove('on'); }); el.querySelector('[data-a=yuz]').textContent = 'Yüze yaklaş';
   el.classList.add('on'); ciz(); return true;
 }

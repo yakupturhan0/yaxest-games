@@ -9,7 +9,8 @@ var SH={
  soldier:{src:'img/tr_soldier.png',A:{idle:[0,6,7],walk:[1,8,11],a1:[2,6,18],a2:[3,6,18],a3:[4,9,22],hurt:[5,4,12],death:[6,4,8]},atk:['a1','a2','a3']},
  orc:{src:'img/tr_orc.png',A:{idle:[0,6,7],walk:[1,8,10],a1:[2,6,16],a2:[3,6,16],hurt:[4,4,12],death:[5,4,8]},atk:['a1','a2']}};
 var IM={},ok={};
-Object.keys(SH).forEach(function(k){var i=new Image();i.onload=function(){ok[k]=1};i.src=SH[k].src;IM[k]=i});
+Object.keys(SH).forEach(function(k){var i=new Image();i.onload=function(){ok[k]=1};IM[k]=i});
+/* açılış sırası: sprite'lar yalnız 2B için; 3B açıksa 3B hazır olduktan sonra iner */(window.Y3B?Y3B.sonra:function(f){f()})(function(){Object.keys(SH).forEach(function(k){IM[k].src=SH[k].src})});
 var MONT={goblin:'orc',orkakinci:'orc',orkzorba:'orc',orkreis:'orc'},MVAR={orkzorba:'zorba',orkreis:'reis'};
 /* ork deri renkleri: Zorba koyu küf yeşili-gri, Reis kızıl savaş boyası */
 var OSK=[[125,152,75],[66,89,22],[93,119,45],[163,190,113],[184,208,138],[36,51,5]],
