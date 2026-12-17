@@ -5,7 +5,7 @@
 'use strict';
 if (window.YG3) return;
 var Y = function () { return window.YIRK; };
-var CSS = '#yg3{position:fixed;inset:0;z-index:100400;display:none;background:radial-gradient(120% 90% at 25% 40%,#4b2a5c,#1a1024 70%);color:#fff;font-family:"Mona Sans","Chakra Petch",sans-serif}#yg3.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px)}' +
+var CSS = '#yg3{position:fixed;inset:0;z-index:100400;display:none;background:radial-gradient(120% 90% at 25% 40%,#4b2a5c,#1a1024 70%);color:#fff;font-family:"Mona Sans","Chakra Petch",sans-serif}#yg3.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);grid-template-rows:minmax(0,1fr)}' +
  '#yg3 .sah{position:relative;min-height:0}#yg3 .sah canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#yg3 .ust{position:absolute;left:20px;top:16px;right:20px;display:flex;align-items:center;gap:10px}#yg3 h2{margin:0;font-size:clamp(1.3rem,3vw,2rem);font-weight:900;letter-spacing:.02em;flex:1}' +
  '#yg3 .alt{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#yg3 button{font:800 .9rem "Mona Sans","Chakra Petch",sans-serif;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}#yg3 button:hover{background:rgba(255,255,255,.18)}' +
  '#yg3 button.on{background:#ffd479;color:#1a1024}#yg3 .g3pan{background:rgba(12,8,20,.72);overflow:auto;padding:16px 16px 90px;min-height:0}#yg3 .sek{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#yg3 .sek button{flex:1 1 auto;min-height:36px;font-size:.82rem}' +
@@ -14,11 +14,17 @@ var CSS = '#yg3{position:fixed;inset:0;z-index:100400;display:none;background:ra
  '#yg3 .bit{position:fixed;right:0;bottom:0;width:min(100%,440px);display:flex;gap:8px;padding:12px 16px;background:linear-gradient(transparent,rgba(12,8,20,.95) 35%)}#yg3 .bit button{flex:1;min-height:48px;font-size:1rem}#yg3 .bit .kay{background:#ffd479;color:#1a1024}' +
  '#yg3 .ac{font-size:.8rem;color:#bfaed0;margin:4px 0 0;line-height:1.4}' +
  '#yg3 .den{background:rgba(255,212,121,.12);border:1px solid rgba(255,212,121,.45);border-radius:14px;padding:10px 12px;margin:0 0 12px}#yg3 .den h3{margin:0 0 6px;color:#ffd479}#yg3 .den .sat{display:flex;align-items:center;gap:8px;margin-top:6px}#yg3 .den .sat span{flex:1;font-size:.86rem;line-height:1.3}#yg3 .den .sat button{min-height:34px;padding:0 10px;font-size:.8rem}#yg3 .den .sat .al{background:#ffd479;color:#1a1024}#yg3 .kart.den2{box-shadow:inset 0 0 0 2px #ffd479}' +
- '@media (orientation:portrait),(max-width:760px){#yg3.on{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}#yg3 .bit{width:100%}}' +
- '@media (orientation:landscape) and (max-height:520px){#yg3.on{grid-template-columns:minmax(0,1fr) minmax(300px,48vw)}#yg3 .izg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#yg3 .kart{min-height:54px;padding:7px 9px}#yg3 .bit{width:48vw}}';
+ /* telefon: dikeyde sahne üstte, panel altta; yatayda yan yana ve tam yükseklik (eskiden genişliği 760'tan dar yatay telefonda iki kural birden uyup ekranın alt yarısı boş kalıyordu) */
+ '@media (orientation:portrait){#yg3.on{grid-template-columns:1fr;grid-template-rows:44vh minmax(0,1fr);grid-template-rows:44dvh minmax(0,1fr)}#yg3 .bit{width:100%}}' +
+ '@media (orientation:landscape) and (max-height:520px){#yg3.on{grid-template-columns:minmax(0,1fr) minmax(280px,48vw);grid-template-rows:minmax(0,1fr)}#yg3 .izg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}#yg3 .kart{min-height:50px;padding:6px 9px}#yg3 .bit{width:48vw;padding:8px 12px}#yg3 .bit button{min-height:40px}#yg3 .g3pan{padding:10px 12px 70px}#yg3 .sek{margin-bottom:6px}#yg3 .sek button{min-height:32px}#yg3 .ust{left:12px;top:8px}#yg3 h2{font-size:1.05rem}}' +
+ /* sahne düğmeleri küçük ekranda tek sıra, karakterin ayaklarının altında kalır */
+ '@media (orientation:portrait),(max-height:520px){#yg3 .alt{bottom:8px;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:0 8px}#yg3 .alt button{min-height:32px;padding:0 10px;font-size:.78rem;white-space:nowrap;flex:0 0 auto;background:rgba(12,8,20,.55)}}';
 var el = null, cv = null, o = null, g = null, g0 = null, sec = 0, kaydet = null, cls = 'savasci', sahip = null, al = null, altin = null, fiyat = null, pakSahip = null, pakFiyat = null, pakAl = null;
 var TS = function () { return window.YTAS; };
 var SEK = ['Irk', 'Beden', 'Saç', 'Yüz', 'Kıyafet', 'Kostüm', 'Ayrıntı'];
+/* telefonda sahne alçak: başlık ve düğmeler karakterin üstüne binmesin diye kamera biraz geri çekilir */
+function kad() { var h = window.innerHeight || 800, w = window.innerWidth || 1200; return (h <= 520 || h > w) ? 5.2 : 4.2; }
+try { window.addEventListener('resize', function () { if (o) o.kadraj = kad(); }); } catch (e) {}
 function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function kur() {
   if (el) return; var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -82,7 +88,7 @@ function ciz() {
 }
 function ac(a) {
   if (!window.YIRK) return false; kur(); a = a || {}; g = Y().gecerli(a.g || {}); g0 = Y().gecerli(g); kaydet = a.kaydet || null; sahip = a.sahip || null; al = a.al || null; altin = a.altin || null; fiyat = a.fiyat || null; pakSahip = a.pakSahip || null; pakFiyat = a.pakFiyat || null; pakAl = a.pakAl || null; cls = a.cls || 'savasci'; sec = 0;
-  o = { cls: cls, gor: Y().yaz(g), yaw: .35, oto: 0, arka: '#3a2148', kadraj: 4.2 }; if (window.Y3D) { try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); } else if (window.Y3B) { /* 3B motoru henüz eklenmediyse gelince önizlemeyi bağla */ Y3B.modulde(function () { if (!el.classList.contains('on') || !o) return; try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); }); }
+  o = { cls: cls, gor: Y().yaz(g), yaw: .35, oto: 0, arka: '#3a2148', kadraj: kad() }; if (window.Y3D) { try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); } else if (window.Y3B) { /* 3B motoru henüz eklenmediyse gelince önizlemeyi bağla */ Y3B.modulde(function () { if (!el.classList.contains('on') || !o) return; try { Y3D.hazirla && Y3D.hazirla(); } catch (e) {} Y3D.onizlemeler && Y3D.onizlemeler.set(cv, o); }); }
   el.querySelector('#yg3b').textContent = a.baslik || 'Görünümünü tasarla'; el.querySelectorAll('.alt button').forEach(function (b) { b.classList.remove('on'); }); el.querySelector('[data-a=yuz]').textContent = 'Yüze yaklaş';
   el.classList.add('on'); ciz(); return true;
 }
