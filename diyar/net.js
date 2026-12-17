@@ -22,7 +22,7 @@ function on(){return !!(ws&&ws.readyState===1&&me)}
 function init(api){D=api;G=D.G;P=D.P;Y=D.Y;TS=Y.TS;loadH();chUi();live=1;retry=0;if(window.YSoc)try{YSoc.init({D:D,Net:window.YNet})}catch(e){console.error(e)}if(window.YMS&&YMS.on()){live=0;D.say('🌐 Misafir olarak tek başına oynuyorsun. Arkadaşlarınla aynı dünyada oynamak için hesap aç (üstteki 💾 düğmesi).','sys');return}if(!(window.YD_NET)||!window.YXAcct||!YXAcct.token){D.say('🌐 Çevrimiçi kapalı: hesap modülü yok.','sys');return}pickWorld(true)}
 function connect(){if(!live||ws||!G)return;
   YXAcct.token().then(function(s){/* bot doğrulaması (açıksa): her bağlanışta taze token */return(window.YBOT?YBOT.al('giris'):Promise.resolve('')).then(function(ts){return Object.assign({},s,{ts:ts})})}).then(function(s){if(!live||ws)return;var w;try{w=new WebSocket(url())}catch(e){return}ws=w;
-    D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,ts:s.ts||'',nick:P.nick,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};
+    D.say('🌐 Sunucuya ulaşılıyor…','sys');w.onopen=function(){D.say('🌐 Bağlantı açıldı, giriş doğrulanıyor…','sys');send({t:'hi',tok:s.idToken,ts:s.ts||'',nick:P.nick,ti:window.YUN?YUN.ti():null,ap:apx(),lv:P.lv,x:Math.round(G.px),y:Math.round(G.py)})};
     w.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}hand(m)};
     w.onclose=function(ev){if(window.YBOT&&YBOT.bagli)YBOT.bagli(false);if(!me&&retry<2&&!botSus)D.say('🌐 Bağlantı kapandı (kod '+(ev&&ev.code)+').','sys');botSus=0;ws=null;me=null;others={};if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,2000*Math.pow(2,retry++)))}};
     w.onerror=function(){try{w.close()}catch(e){}}}).catch(function(e){if(retry<1)D.say('🌐 Çevrimiçi için hesabına giriş yapmalısın (Hesap menüsü). '+((e&&e.code)||''),'sys');if(live){clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,3000*Math.pow(2,retry++)))}})}
@@ -30,7 +30,8 @@ function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 /* lsq: sunucu defterinin bu istemcinin işlediği son hareket numarası; anlık görüntüyle geri gönderilir (sunucu eski görüntüyü ayırt eder) */
 function hand(m){hand0(m);if(m&&m.lsq){var Pq=(D&&D.P)||P;if(Pq&&+m.lsq>(Pq.lsq||0)){Pq.lsq=+m.lsq;try{D.saveNow()}catch(e){}}}}
 function hand0(m){
-  if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;botR=0;if(window.YBOT&&YBOT.bagli)YBOT.bagli(true);others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m)}
+  if(window.YUN&&(m.t==='ti'||m.t==='unv'||m.t==='nkc'||m.t==='nkn')){try{YUN.hand(m)}catch(e){console.error(e)}return}
+  if(m.t==='hi'){me=m.id;myPk=m.k||'';retry=0;botR=0;if(window.YBOT&&YBOT.bagli)YBOT.bagli(true);others={};(m.roster||[]).forEach(add);D.say('🌐 '+(WNAMES[wn-1]||'Dünya '+wn)+' dünyasına bağlandın ('+(1+Object.keys(others).length)+' oyuncu). Sohbet: Dünya/Yerel sekmesi.','sys');if(window.YSoc)YSoc.onHi(m);if(window.YUN)try{YUN.onHi(m)}catch(e){console.error(e)}}
   else if(m.t==='join'){add(m.p);D.say('🌐 '+m.p.n+' diyara katıldı.','x')}
   else if(m.t==='leave'){delete others[m.id]}
   else if(m.t==='p'){var o=others[m.id];if(o){if(Math.abs(m.x-o.x)+Math.abs(m.y-o.y)>500){o.dx=m.x;o.dy=m.y}o.x=m.x;o.y=m.y;o.f=m.f;o.h=m.h?1:0;if(m.lv)o.lv=m.lv;if(m.k)o.atkT=performance.now()}}
@@ -68,7 +69,7 @@ function applyAdm(q){if(!q||!q.id||!P)return;send({t:'aa',id:q.id});P.adm=P.adm|
 var snT=99;
 function sendSn(){var P=(D&&D.P)||P0();if(!P||!Y)return;var mats={};Object.keys(Y.MATS).forEach(function(k){if(P[k]>0)mats[k]=P[k]});send({t:'sn',d:{cls:P.cls,lv:P.lv,xp:P.xp,gold:P.gold,wt:P.wt,at:P.at,mats:mats,rn:P.rn||{},ow:P.ow||{},oz:P.oz||{},pe:P.pe||{},lsq:P.lsq||0}})}
 function P0(){return P}
-function add(p){if(!p||!p.id||p.id===me)return;others[p.id]={id:p.id,k:p.k,n:p.n,ap:p.ap,lv:p.lv||1,x:p.x,y:p.y,dx:p.x,dy:p.y,f:0,cg:p.cg||'',w:p.w||0,l:p.l||0}}
+function add(p){if(!p||!p.id||p.id===me)return;others[p.id]={id:p.id,k:p.k,n:p.n,ap:p.ap,lv:p.lv||1,x:p.x,y:p.y,dx:p.x,dy:p.y,f:0,cg:p.cg||'',w:p.w||0,l:p.l||0,un:p.un||null}}
 function tick(dt){if(!G)return;if(window.YSoc)try{YSoc.tick(dt)}catch(e){}beat+=dt;if(!on())return;snT+=dt;if(snT>(me?105:999)){snT=0;try{sendSn()}catch(e){}}lastSend+=dt;
   var wx=G.px,wy=G.py;if(G.mode!=='world'){if(!G.saveW)return;wx=G.saveW.x;wy=G.saveW.y}/* zindanda arena koordinatı sunucuya gitmez */
   if(!isFinite(wx)||!isFinite(wy))return;
@@ -99,7 +100,7 @@ function draw(ctx,camX,camY,t,W,H){if(!on()||G.mode!=='world')return;camX0=camX;
     try{if(wb)YA.weapon(ctx,oc,sx,sy-2,fa,0,t,0,vap.sk,vap.tc,mv,vap)}catch(e){}
     try{YL.hero(ctx,sx,sy+21,o.ap||YL.def(),t,mv,1)}catch(e){}
     try{if(vap&&!wb)YA.weapon(ctx,oc,sx,sy-2,fa,0,t,0,vap.sk,vap.tc,mv,vap)}catch(e){}}
-    try{var pl=window.YSoc?YSoc.plate(o):null;YA.plate(ctx,sx,sy+15+YL.topY(o.ap||YL.def()),pl?pl.t:o.n+' · Sv'+o.lv,pl?pl.c:'#8fd6ff')}catch(e){}
+    try{var pl=window.YSoc?YSoc.plate(o):null;YA.plate(ctx,sx,sy+15+YL.topY(o.ap||YL.def()),pl?pl.t:o.n+' · Sv'+o.lv,pl?pl.c:'#8fd6ff');if(o.un&&window.YUN)YUN.above(ctx,sx,sy+15+YL.topY(o.ap||YL.def())-9,o.un)}catch(e){}
     if(window.YSoc)try{YSoc.drawOther(ctx,o,sx,sy+15+YL.topY(o.ap||YL.def()))}catch(e){}
     try{bubble(ctx,id,sx,sy+15+YL.topY(o.ap||YL.def())-24)}catch(e){}}
   if(window.YSoc)try{YSoc.draw(ctx,camX,camY,t,W,H)}catch(e){}}
