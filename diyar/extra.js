@@ -289,7 +289,7 @@ function petHtml(){var h='<p class="sub">Yoldaşlar seninle gezer, bonus verir v
   if(X.act)h+='<div class="row"><button class="btn alt" data-pet type="button">❤ Yoldaşı sev</button><button class="btn alt" data-dis type="button">Yoldaşı gönder</button></div>';
   return h}
 function petBonus2(id,kind){var p=PETS[id];return Math.round(4+3*p.r+X.pt[id].lv*.8)}
-function achHtml(){var un=0,h='';ACH.forEach(function(a){if(X.ac[a.id])un++});
+function achHtml(){if(window.YUN)try{return YUN.panel()}catch(e){console.error(e)}var un=0,h='';ACH.forEach(function(a){if(X.ac[a.id])un++});
   h+='<p class="sub">Unvanlar: '+un+'/'+ACH.length+' · Seçili unvan karakterinin isminin üstünde görünür.</p>';
   if(X.tt)h+='<div class="row"><button class="btn alt" data-tt="" type="button">Unvanı kaldır ('+esc(X.tt)+')</button></div>';
   ACH.forEach(function(a){var ok=X.ac[a.id];h+='<div class="it" style="'+(ok?'':'opacity:.55')+'"><span style="font-size:1.4rem">'+(ok?'🏆':'🔒')+'</span><div class="t"><b>'+a.n+'</b><br><small>'+a.d+(ok?' · Unvan: '+a.t:'')+'</small></div>'+(ok?'<button class="btn '+(X.tt===a.t?'alt':'')+'" data-tt="'+esc(a.t)+'" type="button">'+(X.tt===a.t?'Seçili':'Seç')+'</button>':'')+'</div>'});
@@ -339,7 +339,7 @@ function bind(el){
   el.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){X.act=b.dataset.act;petPos={x:G.px-40,y:G.py+10};D.saveNow();render()}});
   el.querySelectorAll('[data-dis]').forEach(function(b){b.onclick=function(){X.act='';D.saveNow();render()}});
   el.querySelectorAll('[data-pet]').forEach(function(b){b.onclick=function(){if(!X.act)return;petQ={s:'❤ ❤ ❤',t:2.5};D.floatTxt(petPos.x,petPos.y-30,'❤','#ff5c8a')}});
-  el.querySelectorAll('[data-tt]').forEach(function(b){b.onclick=function(){X.tt=b.dataset.tt;D.saveNow();render()}});
+  el.querySelectorAll('[data-tt]').forEach(function(b){b.onclick=function(){X.tt=b.dataset.tt;D.saveNow();render()}});if(window.YUN)try{YUN.bind(el,render)}catch(e){}
   el.querySelectorAll('[data-comp]').forEach(function(b){b.onclick=function(){compass=!compass;render()}});
   el.querySelectorAll('[data-fin]').forEach(function(b){b.onclick=function(){if(X.fin||X.pg.length<9)return;X.fin=1;P.gold+=5000;if(!X.pt.altin)X.pt.altin={lv:1,xp:0};X.act='altin';D.say('🎁 Gizli hazine! +5000 altın ve Altın Kaplumbağa yoldaşın oldu!','sys');D.saveNow();render()}});
   el.querySelectorAll('[data-photo]').forEach(function(b){b.onclick=photo});
@@ -353,9 +353,9 @@ function photo(){D.closePan();setTimeout(function(){try{var cv=document.getEleme
 /* ---------- başarım kontrolü ---------- */
 var achT=0;
 function achCheck(){achT++;if(achT%60)return;ACH.forEach(function(a){if(X.ac[a.id])return;var ok=false;try{ok=a.f(X.c,X)}catch(e){}
-  if(ok){X.ac[a.id]=1;D.say('🏆 Başarım: '+a.n+' · Yeni unvan: '+a.t,'sys');D.floatTxt(G.px,G.py-90,'🏆 '+a.n,'#ffd23f');if(!X.tt)X.tt=a.t;D.saveNow()}})}
-function plate(ctx,x,y){if(!X||!X.tt)return;try{window.YA.plate(ctx,x,y,'« '+X.tt+' »','#ffd23f')}catch(e){}}
+  if(ok){X.ac[a.id]=1;D.say('🏆 Başarım: '+a.n+' · Yeni unvan: '+a.t,'sys');D.floatTxt(G.px,G.py-90,'🏆 '+a.n,'#ffd23f');if(window.YUN){try{YUN.achUnlocked(a.id)}catch(e){}}else if(!X.tt)X.tt=a.t;D.saveNow()}})}
+function plate(ctx,x,y){if(window.YUN){try{if(X)YUN.above(ctx,x,y+9,YUN.selfUn())}catch(e){}return}if(!X||!X.tt)return;try{window.YA.plate(ctx,x,y,'« '+X.tt+' »','#ffd23f')}catch(e){}}
 
 function givePet(id,take){if(!X||!PETS[id])return '';X.pt=X.pt||{};if(take){if(!X.pt[id])return '';delete X.pt[id];if(X.act===id)X.act='';return PETS[id].n}if(X.pt[id]){if(X.pt[id].lv<petMax(id))X.pt[id].lv++}else{X.pt[id]={lv:1,xp:0};if(!X.act)X.act=id}return PETS[id].n}
-window.YX2={givePet:givePet,drawPet:drawPet,pet:function(){return X&&X.act&&PETS[X.act]?X.act:''},init:init,tick:tick,draw:draw,kill:kill,gather:gather,died:died,near:near,interact:interact,plate:plate,PETS:PETS,dbg:{w3:function(){if(emo){emo.t-=1/60;if(emo.t<=0)emo=null}return{pet:X&&X.act&&PETS[X.act]?X.act:'',pp:petPos,pq:petQ&&petQ.s,emo:emo&&emo.e,tr:traderOn()&&traderPos(),gh:ghostOn()&&ghostPos(),coin:coin||[],pages:PAGES.filter(function(p){return X.pg.indexOf(p.i)<0})}},hourP:hourP,weatherNow:weatherNow,redMoonOn:redMoonOn,traderOn:traderOn,goldRainOn:goldRainOn,rm:function(){return rm},X:function(){return X},openPanel:openPanel,PAGES:function(){return PAGES}}};
+window.YX2={ACH:ACH,rerender:function(){render()},givePet:givePet,drawPet:drawPet,pet:function(){return X&&X.act&&PETS[X.act]?X.act:''},init:init,tick:tick,draw:draw,kill:kill,gather:gather,died:died,near:near,interact:interact,plate:plate,PETS:PETS,dbg:{w3:function(){if(emo){emo.t-=1/60;if(emo.t<=0)emo=null}return{pet:X&&X.act&&PETS[X.act]?X.act:'',pp:petPos,pq:petQ&&petQ.s,emo:emo&&emo.e,tr:traderOn()&&traderPos(),gh:ghostOn()&&ghostPos(),coin:coin||[],pages:PAGES.filter(function(p){return X.pg.indexOf(p.i)<0})}},hourP:hourP,weatherNow:weatherNow,redMoonOn:redMoonOn,traderOn:traderOn,goldRainOn:goldRainOn,rm:function(){return rm},X:function(){return X},openPanel:openPanel,PAGES:function(){return PAGES}}};
 })();

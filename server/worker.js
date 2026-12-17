@@ -4,6 +4,7 @@
    Sosyal katman: arkadaş, DM, parti, takas, düello, klan, emote, dünya çanı. Kalıcı veri DO depolamasında (SQLite). */
 import { DEGER } from './degerler.js';
 import { pakTemizle, pakTemizleHam } from './kurucu.js';
+import { unvanCoz, unvanPub, unvanMetni, adGecerli, adHakki, NADIR_MAX_VERILEN } from './unvan.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 520 * 48, MAX_SPEED = 900;
@@ -36,6 +37,11 @@ async function verifyPl(tok) {
 async function nickOwned(tok, nick, uid) {
   try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/nicks/' + encodeURIComponent(nickKey(nick)), { headers: { authorization: 'Bearer ' + tok } });
     if (r.status !== 200) return false; const j = await r.json(); return !!(j.fields && j.fields.uid && j.fields.uid.stringValue === uid); } catch (e) { return false; }
+}
+/* ad kilidinin sahibi: uid, '' (kilit yok) ya da null (ulaşılamadı) */
+async function nickOwner(tok, nick) {
+  try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/nicks/' + encodeURIComponent(nickKey(nick)), { headers: { authorization: 'Bearer ' + tok } });
+    if (r.status === 404) return ''; if (r.status !== 200) return null; const j = await r.json(); return (j.fields && j.fields.uid && j.fields.uid.stringValue) || ''; } catch (e) { return null; }
 }
 async function verify(tok) { const pl = await verifyPl(tok); return pl ? pl.sub : null; }
 /* Yönetici yetkisi e-posta adresine değil Firebase hesap kimliğine (uid) bağlıdır: liste sunucu ortamındaki ADMIN_UIDS değişkenindedir
@@ -81,7 +87,7 @@ const RES_BAS = ['admin', 'sistem', 'system', 'destek', 'support', 'resmi', 'off
 const RES_TAM = ['mod', 'gm', 'owner', 'sahip', 'yakup', 'yakupturhan'];
 const reserved = n => { if (/\u{1F6E1}/u.test(String(n))) return true; const k = nickKey(n).normalize('NFKD').replace(/[^a-z0-9]/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
   return RES_ICINDE.some(w => k.includes(w)) || RES_BAS.some(w => k.startsWith(w)) || RES_TAM.includes(k); };
-const pub = a => ({ id: a.id, k: a.pk, n: a.nick, ad: a.adm ? 1 : 0, ap: a.ap, lv: a.lv, x: a.x, y: a.y, cg: a.cg || '', w: a.w || 0, l: a.l || 0 });
+const pub = a => ({ id: a.id, k: a.pk, n: a.nick, ad: a.adm ? 1 : 0, ap: a.ap, lv: a.lv, x: a.x, y: a.y, cg: a.cg || '', w: a.w || 0, l: a.l || 0, un: a.un || undefined });
 const cleanOffer = (g, it) => {
   const o = { g: int(g, 0, 200000), it: {} }; let n = 0;
   if (it && typeof it === 'object') for (const k of Object.keys(it)) { if (n >= 6) break; if (!/^[mrwze]:[\w:]{1,24}$/.test(k) || !validItem(k)) continue; const q = int(it[k], 0, 99999); if (q > 0) { o.it[k] = (k[0] === 'w' || k[0] === 'z') ? 1 : q; n++; } }
@@ -204,7 +210,7 @@ export class World {
       return new Response(JSON.stringify({ duel, clans }));
     }
     if (pn === '/who') return new Response(JSON.stringify(this.all().map(w => this.A(w)).filter(a => a.id).map(a => ({ w: this.me(), id: a.id, pk: a.pk, n: a.nick, lv: a.lv, x: Math.round(a.x), y: Math.round(a.y), cg: a.cg || '', ip: a.ip || '', mu: a.mu || 0 }))));
-    if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
+    if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.ut) { const u = unvanCoz(a.ti, { adm: a.adm, ut: b.ut }), un = unvanPub(u); if (JSON.stringify(un) !== JSON.stringify(a.un || null)) { this.setA(w, x => { x.un = un; x.ti = u ? u.i : ''; }); this.bc({ t: 'ti', id: a.id, un }, w); this.snd(w, { t: 'ti', id: a.id, un, ti: u ? u.i : '' }); } } if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
     if (pn === '/admop') return this.admop(await req.json());
     if (pn === '/a2f') return this.a2f(await req.json());
     if (pn === '/count') return new Response(String(this.all().filter(w => this.A(w).id).length));
@@ -304,19 +310,27 @@ export class World {
     if (!(await this.insan(pk, m.ts, prev.ip, now))) { this.snd(ws, { t: 'err', m: 'bot' }); try { ws.close(1008, 'bot'); } catch (e) {} return; }
     const mtv = await this.g('mt:' + pk, 0);
     for (const o of this.all()) { if (o !== ws && this.A(o).pk === pk) { this.snd(o, { t: 'dup' }); this.bc({ t: 'leave', id: this.A(o).id }, o); try { o.serializeAttachment({}); o.close(1000, 'dup'); } catch (e) {} } }
-    let nick = clean(m.nick, 16) || 'Oyuncu', nkWhy = '';
+    let nick = clean(m.nick, 16) || 'Oyuncu', nkWhy = '', nkFix = 0;
+    const p = await this.prof(pk);
+    /* takma ad değişikliği yalnız 'nkc' ile (bir kez hak): sunucunun kaydettiği ad (p.nk) varsa istemcideki farklı ad yok sayılır */
+    if (p.nk && nick !== p.nk && adGecerli(p.nk) && (isAdm || !reserved(p.nk))) {
+      /* kayıtlı ad artık başka hesabın kilidindeyse (ad çakışması düzeltmesi) yeni ad ücretsiz kabul edilir */
+      const sh = await nickOwner(m.tok, p.nk); if (sh && sh !== uid) p.nk = ''; else { nick = p.nk; nkFix = 1; } }
     /* ad hesaba kilitlidir: nk: kaydı başka hesabınsa ad kullanılamaz (Firestore'daki ad kilidi bu hesabınsa kayıt ona geçer) */
-    if (!isAdm && reserved(nick)) nkWhy = 'Bu ad ayrılmış';
+    if (nkFix) {}
+    else if (!isAdm && reserved(nick)) nkWhy = 'Bu ad ayrılmış';
     else if (nick !== 'Oyuncu') { const cur = await this.g('nk:' + nick.toLocaleLowerCase('tr'), null); if (cur && cur !== pk && !(await nickOwned(m.tok, nick, uid))) nkWhy = 'Bu ad başka bir hesaba ait'; }
     if (nkWhy) { this.snd(ws, { t: 'sys', m: nkWhy + ' (“' + nick + '”). Diğer oyuncular seni şimdilik “Oyuncu ' + pk.slice(-4) + '” olarak görüyor. Adını Hesap sayfasından değiştirebilirsin.' }); nick = 'Oyuncu ' + pk.slice(-4); }
     let ap = ''; try { ap = JSON.stringify(m.ap) || ''; } catch (e) {} if (ap.length > 500) ap = '';
-    const p = await this.prof(pk); p.n = nick; let cg = '';
+    p.n = nick; if (!nkWhy && nick !== 'Oyuncu' && adGecerli(nick)) p.nk = nick; let cg = '';
     if (p.cl) { const C = await this.g('c:' + p.cl, null); if (C && C.mem[pk]) { cg = p.cl; C.mem[pk].n = nick; await this.s('c:' + p.cl, C); } else p.cl = null; }
     await this.saveP(pk, p); if (!nkWhy && nick !== 'Oyuncu') await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
-    const a = { ip: prev.ip || '', id: rid(8), pk, nick, ap: ap ? pakTemizle(JSON.parse(ap), isAdm) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
+    /* unvan: istemcinin seçtiği kimlik sunucuda çözülür; kurucu hesabı seçim yapmamışsa Kurucu unvanını taşır */
+    const un = unvanCoz(m.ti == null && isAdm ? 'kurucu' : m.ti, { adm: isAdm, ut: p.ut });
+    const a = { ip: prev.ip || '', id: rid(8), pk, nick, un: unvanPub(un), ti: un ? un.i : '', ap: ap ? pakTemizle(JSON.parse(ap), isAdm) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
     ws.serializeAttachment(a);
     const roster = this.all().map(w => this.A(w)).filter(x => x.id && x.id !== a.id).map(pub);
-    this.snd(ws, { t: 'hi', id: a.id, k: pk, roster });
+    this.snd(ws, { t: 'hi', id: a.id, k: pk, roster, me: { n: nick, nf: nkFix, nh: adHakki(p, isAdm), ut: p.ut || [], ti: a.ti, un: a.un, kur: isAdm ? 1 : 0 } });
     this.bc({ t: 'join', p: pub(a) }, ws);
     await this.fl(ws); await this.notifyFriends(pk);
     if (cg) await this.clanPush(cg);
@@ -343,6 +357,8 @@ export class World {
       case 'sn': return this.snap(ws, a, m, now);
       case 'om': return this.olc(ws, a, m, now);
       case 'aa': return this.admAck(ws, a, m);
+      case 'ti': return this.unvanSec(ws, a, m, now);
+      case 'nkc': return this.adDegis(ws, a, m, now);
       case 'em': { if (now - (a.et || 0) < 800) return; const e = int(m.e, 0, 11); this.setA(ws, x => { x.et = now; }); const o = { t: 'em', id: a.id, e }; this.snd(ws, o); this.bc(o, ws); return; }
       case 'sb': { if (now - (a.sbt || 0) < 300) return; const x = int(m.x, 0, 20000), y = int(m.y, 0, 20000), vx = int(m.vx, -700, 700), vy = int(m.vy, -700, 700); this.setA(ws, q => { q.sbt = now; }); this.bc({ t: 'sb', id: a.id, x, y, vx, vy }, ws); return; }
       case 'sh': { if (now - (a.sht || 0) < 150) return; this.setA(ws, q => { q.sht = now; }); const to = this.byId(String(m.to || '')); if (to && to !== ws) this.snd(to, { t: 'sh', id: a.id, n: a.nick }); return; }
@@ -684,6 +700,32 @@ export class World {
     await this.alog({ op: '🤝 davet ödülü', pk: r.by, d: nick + ' sv15' });
   }
   async susp(pk) { if (!pk) return null; const v = await this.g('sus:' + pk, null); return v && !v.ok ? v : null; }
+  /* unvan seçimi: oyuncu yalnız kazandığı/verilen unvanı taşır, Kurucu yalnız kurucu hesabında; değişiklik dünyadaki herkese gider */
+  async unvanSec(ws, a, m, now) {
+    if (now - (a.tit || 0) < 800) return; this.setA(ws, x => { x.tit = now; });
+    const ti = String(m.ti || '').slice(0, 40), p = ti.startsWith('g:') ? await this.prof(a.pk) : null;
+    const u = unvanCoz(ti, { adm: a.adm, ut: p && p.ut }), un = unvanPub(u);
+    if (ti && !u) this.snd(ws, { t: 'sys', m: 'Bu unvanı taşıyamazsın.' });
+    this.setA(ws, x => { x.un = un; x.ti = u ? u.i : ''; });
+    this.snd(ws, { t: 'ti', id: a.id, un, ti: u ? u.i : '' }); this.bc({ t: 'ti', id: a.id, un }, ws);
+  }
+  /* takma ad değişikliği: her hesaba bir kez (kurucu sınırsız). Ad zorla "Oyuncu xxxx" yapıldıysa düzeltmek hak harcamaz. */
+  async adDegis(ws, a, m, now) {
+    const R = (ok, e) => this.snd(ws, { t: 'nkc', ok: 0, e: e || '', n: a.nick });
+    if (now - (a.nkt || 0) < 3000) return R(0, 'Çok hızlı, biraz bekle.'); this.setA(ws, x => { x.nkt = now; });
+    const n = clean(m.n, 16), p = await this.prof(a.pk), zorla = /^Oyuncu( [0-9a-f]{4})?$/.test(a.nick), hak = adHakki(p, a.adm);
+    if (!adGecerli(n)) return R(0, 'Takma ad 3-16 harf/rakam olmalı (boşluk yok).');
+    if (n === a.nick) return R(0, 'Bu zaten senin adın.');
+    if (!zorla && hak < 1) return R(0, 'Takma ad değiştirme hakkını kullandın.');
+    if (bad(n) || (!a.adm && reserved(n))) return R(0, 'Bu ad ayrılmış ya da uygun değil.');
+    const key = n.toLocaleLowerCase('tr'), cur = await this.g('nk:' + key, null);
+    if (cur && cur !== a.pk && !(m.tok && (await nickOwned(m.tok, n, await verify(m.tok))))) return R(0, 'Bu takma ad başka bir hesaba ait.');
+    const eski = a.nick; p.n = n; p.nk = n; if (!zorla && !a.adm) p.nc = (p.nc | 0) + 1; await this.saveP(a.pk, p);
+    await this.s('nk:' + key, a.pk); if (eski && eski.toLocaleLowerCase('tr') !== key && (await this.g('nk:' + eski.toLocaleLowerCase('tr'), null)) === a.pk) await this.del('nk:' + eski.toLocaleLowerCase('tr'));
+    if (a.cg) { const C = await this.g('c:' + a.cg, null); if (C && C.mem[a.pk]) { C.mem[a.pk].n = n; await this.s('c:' + a.cg, C); } }
+    this.setA(ws, x => { x.nick = n; }); await this.alog({ op: 'takma ad değişti', pk: a.pk, n, d: eski + ' → ' + n });
+    this.snd(ws, { t: 'nkc', ok: 1, n, eski, nh: adHakki(p, a.adm) }); this.bc({ t: 'nkn', id: a.id, n }, ws);
+  }
   async admAck(ws, a, m) {
     const id = clean(m.id, 12); if (!id) return;
     const q = await this.g('adm:' + a.pk, []), r = q.filter(x => x.id !== id);
@@ -718,7 +760,7 @@ export class World {
     if (op === 'ann') { const m = clean(b.m, 140); if (!m) return this.js({ err: 'Boş duyuru' }); await this.alog({ by, op: 'duyuru', d: m }); return this.js({ live: { all: true, send: { t: 'sys', m: '📢 ' + m } } }); }
     const pk = await this.resolvePk(b.q); if (!pk) return this.js({ err: 'Oyuncu bulunamadı' });
     const prof = await this.g('u:' + pk, null), nick = (prof && prof.n) || clean(b.q, 16);
-    if (op === 'find') return this.js({ pk, n: nick, cl: prof && prof.cl || null, w: prof && prof.w || 0, l: prof && prof.l || 0, sn: await this.g('sn:' + pk, null), ban: await this.g('ban:' + pk, null), mt: await this.g('mt:' + pk, 0), sus: await this.g('sus:' + pk, null), q: await this.g('adm:' + pk, []) });
+    if (op === 'find') return this.js({ pk, n: nick, cl: prof && prof.cl || null, w: prof && prof.w || 0, l: prof && prof.l || 0, sn: await this.g('sn:' + pk, null), ban: await this.g('ban:' + pk, null), mt: await this.g('mt:' + pk, 0), sus: await this.g('sus:' + pk, null), q: await this.g('adm:' + pk, []), ut: prof && prof.ut || [], nk: prof && prof.nk || '', nc: prof && prof.nc || 0 });
     if (op === 'ban') { const mins = int(b.mins, 0, 525600), reason = clean(b.reason, 120), until = mins ? now + mins * 60000 : 0; await this.s('ban:' + pk, { until, reason, at: now, by });
       const ix = await this.g('bidx', {}); ix[pk] = { n: nick, until, reason, at: now }; await this.s('bidx', ix); await this.alog({ by, op: 'ban', pk, n: nick, d: (mins ? mins + ' dk' : 'kalıcı') + ' ' + reason });
       return this.js({ pk, live: { pk, kick: 1, send: { t: 'ban', m: reason, until } } }); }
@@ -728,6 +770,19 @@ export class World {
     if (op === 'unmute') { await this.del('mt:' + pk); await this.alog({ by, op: 'susturma kalktı', pk, n: nick }); return this.js({ pk, live: { pk, mu: 0, send: { t: 'sys', m: 'Susturman kaldırıldı.' } } }); }
     if (op === 'kick') { await this.alog({ by, op: 'at', pk, n: nick }); return this.js({ pk, live: { pk, kick: 1, send: { t: 'sys', m: 'Yönetici seni sunucudan attı.' } } }); }
     if (op === 'msg') { const m = clean(b.m, 140); if (!m) return this.js({ err: 'Boş mesaj' }); await this.alog({ by, op: 'mesaj', pk, n: nick, d: m }); return this.js({ pk, live: { pk, send: { t: 'sys', m: '📩 Yönetici: ' + m } } }); }
+    if (op === 'unvan' || op === 'unvansil') {
+      const p = await this.prof(pk); p.ut = Array.isArray(p.ut) ? p.ut : [];
+      if (op === 'unvan') {
+        const t = unvanMetni(b.t), r = int(b.r, 1, NADIR_MAX_VERILEN); if (!t) return this.js({ err: 'Unvan 2-24 harf olmalı ("Kurucu" tek kişiye ait, verilemez)' });
+        if (p.ut.some(x => x.t.toLocaleLowerCase('tr') === t.toLocaleLowerCase('tr'))) return this.js({ err: 'Bu oyuncuda bu unvan zaten var' });
+        if (p.ut.length >= 20) return this.js({ err: 'Bir oyuncuda en fazla 20 verilmiş unvan olabilir' });
+        const g = { i: 'g:' + rid(6), t, r, at: now }; p.ut.push(g); await this.saveP(pk, p); await this.alog({ by, op: 'unvan verildi', pk, n: nick, d: t + ' (' + r + ')' });
+        return this.js({ pk, ut: p.ut, live: { pk, ut: p.ut, send: { t: 'unv', ut: p.ut, yeni: g, giy: b.giy ? 1 : 0 } } });
+      }
+      const i = String(b.i || ''), x = p.ut.find(u => u.i === i); if (!x) return this.js({ err: 'Unvan bulunamadı' });
+      p.ut = p.ut.filter(u => u.i !== i); await this.saveP(pk, p); await this.alog({ by, op: 'unvan geri alındı', pk, n: nick, d: x.t });
+      return this.js({ pk, ut: p.ut, live: { pk, ut: p.ut, send: { t: 'unv', ut: p.ut } } });
+    }
     if (op === 'give' || op === 'take' || op === 'setlv') {
       const q = { id: rid(8), k: op === 'setlv' ? 'lv' : op, at: now };
       if (op === 'setlv') q.v = int(b.v, 1, 150); else { q.g = int(b.g, 0, 1e9); q.it = {}; let n = 0; if (b.it && typeof b.it === 'object') for (const k of Object.keys(b.it)) { if (n >= 20) break; if (!/^(m|r|w|z|e):[\w:]{1,24}$/.test(k) && !/^cos\.\w+\.\w+$/.test(k) && !/^pet\.\w{1,16}$/.test(k) && k !== 'jeton' && k !== 'gem') continue; const v = int(b.it[k], 0, 1e6); if (v > 0) { q.it[k] = v; n++; } } if (!q.g && !n) return this.js({ err: 'Boş içerik' }); }
