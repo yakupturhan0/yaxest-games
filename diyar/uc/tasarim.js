@@ -429,28 +429,45 @@ export function tasarimKur(T) {
       { k: 'hips', g: G.halka(.36, .035, A * 2, 30), c: '#2a1418', p: [0, .62, 0], r: [A / 2, 0, 0] }] },
     /* KURUCU: yalnız kurucu hesabına açık (ozel). Uzun koyu palto, beyaz gömlek önü, yüksek yaka, altın yıldırım rozeti ve omuzlarda süzülen mavi şimşekler.
        Sunucu (server/worker.js) kurucu olmayan hesabın görünümünden bu paketi siler. */
-    kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .12, .3], sac: '#241711', y: () => {
+    kurucu: { n: 'Yaxest · Kurucu', ozel: 'kurucu', kiy: [.66, .1, .22], sac: '#2a1a12', y: () => {
+      /* Kurucunun kendisi: hacimli koyu kıvırcık saç, ince bıyık ve keçi sakal, siyah uzun yün palto + beyaz balıkçı yaka kazak, yakada küçük altın yıldırım iğnesi */
+      const SAC = '#2a1a12', SAC2 = '#3b2618', PAL = '#18171c', PAL2 = '#232129', KAZ = '#f1ece2';
       const simsek = [[0, .22], [.08, .22], [.035, .05], [.1, .05], [-.05, -.22], [-.005, -.02], [-.065, -.02]];
+      /* kıvırcıklar: başın üstünü ve arkasını saran yarım küre üzerinde fibonacci dağılımı; alın önünde gözlere inmez */
+      const bukle = [], n = 74;
+      for (let i = 0; i < n; i++) {
+        const y0 = 1 - i / (n - 1) * 1.25, r = Math.sqrt(Math.max(0, 1 - y0 * y0)), f = i * 2.39996, x = Math.cos(f) * r, z = Math.sin(f) * r;
+        const px = x * .5, py = 1.88 + y0 * .5, pz = z * .55 - .04;
+        if (pz > .14 && py < 1.98) continue; if (py < 1.82 && pz > -.2) continue; if (py < 1.55) continue;
+        const k = .085 + ((i * 37) % 7) * .008;
+        bukle.push({ g: G.top(k, 9), c: i % 3 ? SAC : SAC2, p: [px * 1.08, py, pz * 1.06], s: [1, .9, 1], lo: .62, hi: 1.12 });
+      }
       return [
-        /* palto eteği: önü açık, dizlere iner */
-        { k: 'hips', g: G.sil(.375, .47, .62, 30, true, .32, A * 2 - .64), c: '#1b1b24', p: [0, .36, -.01], iki: 1, lo: .62, hi: 1.05 },
-        { k: 'hips', g: G.halka(.47, .016, A * 2 - .64, 30), c: '#ffd23f', p: [0, .06, -.01], r: [A / 2, 0, A / 2 + .32] },
-        { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: '#121218', p: [0, .66, 0], r: [A / 2, 0, 0] },
-        { k: 'hips', g: G.kutu(.1, .08, .03), c: '#ffd23f', p: [0, .66, .4], parla: 2 },
-        /* gövde: beyaz gömlek önü, iki düğme, palto yakaları */
-        { k: 'chest', g: G.levha([[-.1, .22], [.1, .22], [.07, -.26], [-.07, -.26]], .02, .006), c: '#f4f1ea', p: [0, 1.06, .355], r: [-.05, 0, 0] },
-        ...[0, 1].map(j => ({ k: 'chest', g: G.top(.025, 10), c: '#121218', p: [0, 1.06 - j * .13, .38] })),
-        ...cift({ k: 'chest', g: G.levha([[0, .28], [.1, .24], [.16, -.28], [.06, -.3]], .025, .008), c: '#1b1b24', p: [-.12, 1.08, .34], r: [-.05, -.18, -.05] }),
-        /* yüksek yaka (ensede) */
-        { k: 'chest', g: G.sil(.2, .27, .2, 24, true, A * .3, A * 1.4), c: '#1b1b24', p: [0, 1.48, -.02], iki: 1, lo: .7, hi: 1.1 },
-        /* altın yıldırım rozeti */
-        { k: 'chest', g: G.levha(simsek.map(q => [q[0] * .45, q[1] * .45]), .02, .006), c: '#ffd23f', p: [.2, 1.22, .35], parla: 1 },
-        /* omuzlar: palto vatkası, altın şerit */
-        ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: '#1b1b24', p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.05, .55, 1.1] }, { k: 'upperarmr', g: G.halka(.2, .012, A, 20), c: '#ffd23f', p: [-.36, 1.27, 0], r: [0, A / 2, .4] },
-          { k: 'lowerarmr', g: G.halka(.135, .022, A * 2, 20), c: '#ffd23f', p: [-.78, 1.18, 0], r: [0, A / 2, 0] }),
-        /* yıldırım aurası: omuzların ve sırtın çevresinde süzülen şimşekler */
-        ...halkaDiz(8, (i, a) => Math.cos(a) > .2 ? null : ({ k: 'chest', g: G.levha(simsek, .02, .006), c: i % 2 ? '#9fe0ff' : '#e8f8ff', p: [Math.sin(a) * .7, 1.25 + (i % 3) * .2, Math.cos(a) * .55 - .1], r: [0, a, (i % 2 ? .35 : -.3)], s: [.95 - (i % 3) * .12, .95 - (i % 3) * .12, 1], parla: 1 })),
-        ...halkaDiz(12, (i, a) => Math.cos(a) > .3 ? null : ({ k: 'chest', g: G.kristal(.03), c: '#c8f0ff', p: [Math.sin(a) * .62, 1.0 + ((i * 7) % 5) * .16, Math.cos(a) * .48 - .1], parla: 1 })),
+        /* saç: koyu kubbe + kıvırcık yığını + alnına düşen birkaç bukle + favoriler */
+        { g: G.kubbe(.53, .5, 28), c: SAC, p: [0, 1.85, -.03], s: [1.04, .9, 1.08], lo: .6, hi: 1 },
+        { g: G.kubbe(.5, .5, 24), c: SAC, p: [0, 1.82, -.12], r: [-A / 2 - .35, 0, 0], s: [1.04, 1, .8], lo: .6, hi: 1 },
+        ...bukle,
+        ...[[-.22, 1.94, .38, .085], [-.06, 1.97, .42, .095], [.11, 1.95, .4, .09], [.26, 1.92, .32, .08], [-.34, 1.9, .27, .08]].map(q => ({ g: G.top(q[3], 9), c: SAC2, p: [q[0], q[1], q[2]], lo: .62, hi: 1.12 })),
+        ...cift({ g: G.kapsul(.04, .12, 8), c: SAC, p: [-.44, 1.72, .1], r: [0, -.25, 0] }),
+        /* ince bıyık ve keçi sakal */
+        { g: G.boru([[-.08, 1.492, .355], [-.04, 1.503, .372], [0, 1.506, .377], [.04, 1.503, .372], [.08, 1.492, .355]], .011, .008, 8), c: SAC, p: [0, 0, 0] },
+        { g: G.kutu(.03, .035, .016), c: SAC, p: [0, 1.428, .368], bk: 1.9 },
+        { g: G.top(.05, 10), c: SAC, p: [0, 1.372, .345], s: [1.25, 1.05, .6] },
+        /* palto eteği: önü açık, dizlerin altına iner */
+        { k: 'hips', g: G.sil(.375, .49, .7, 30, true, .36, A * 2 - .72), c: PAL, p: [0, .32, -.01], iki: 1, lo: .6, hi: 1.02 },
+        { k: 'hips', g: G.halka(.375, .04, A * 2, 30), c: PAL2, p: [0, .66, 0], r: [A / 2, 0, 0] },
+        /* beyaz balıkçı yaka kazak: göğüs önü ve boynu saran yüksek yaka */
+        { k: 'chest', g: G.levha([[-.1, .28], [.1, .28], [.08, -.3], [-.08, -.3]], .02, .006), c: KAZ, p: [0, 1.05, .378], r: [-.05, 0, 0], lo: .8, hi: 1.08 },
+        ...[0, 1, 2, 3, 4].map(j => ({ k: 'chest', g: G.kutu(.008, .5, .01), c: '#d9d2c4', p: [-.06 + j * .03, 1.03, .394], r: [-.05, 0, 0] })),
+        { k: 'chest', g: G.sil(.25, .3, .22, 24), c: KAZ, p: [0, 1.47, 0], lo: .78, hi: 1.08 },
+        { k: 'chest', g: G.halka(.255, .035, A * 2, 24), c: KAZ, p: [0, 1.58, 0], r: [A / 2, 0, 0], lo: .8, hi: 1.08 },
+        /* geniş palto yakaları */
+        ...cift({ k: 'chest', g: G.levha([[0, .3], [-.12, .26], [-.18, .1], [-.12, .08], [-.16, -.3], [-.04, -.32]], .03, .01), c: PAL2, p: [-.1, 1.07, .385], r: [-.05, -.2, -.04] }),
+        /* yakada küçük altın yıldırım iğnesi (kurucu dokunuşu) */
+        { k: 'chest', g: G.levha(simsek.map(q => [q[0] * .32, q[1] * .32]), .018, .005), c: '#ffd23f', p: [.21, 1.2, .43], r: [0, -.2, 0], parla: 2 },
+        /* omuzlar: yün paltonun düşük vatkası ve kol ağızları */
+        ...cift({ k: 'upperarmr', g: G.kubbe(.2, .5), c: PAL, p: [-.36, 1.26, 0], r: [0, 0, .4], s: [1.08, .55, 1.12] },
+          { k: 'lowerarmr', g: G.sil(.15, .14, .14, 18, true), c: PAL2, p: [-.8, 1.18, 0], r: [0, 0, A / 2], iki: 1 }),
       ];
     } },
   };
