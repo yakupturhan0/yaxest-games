@@ -7,7 +7,7 @@
 var LBL=['','Yaygın','Nadir','Epik','Efsanevi','Mitik','Kurucu'];
 var COL=['#fff','#cfcbe0','#6fc3ff','#c07cff','#ffc94a','#ff5c9a','#ffd700'];
 /* başarım unvanlarının nadirliği (sunucudaki server/unvan.js BASARIM ile aynı) */
-var ACHR={ilk:1,avci:1,kasap:3,madenci:1,mkral:2,gezgin:1,olu:1,gece:2,kirmizi:2,yumurta:2,zoo:3,zengin:2,sayfa:4,foto:1,pazar:1,yagmur:2,hayalet:4,kidem:2,efsane:4};
+var ACHR={ilk:1,avci:1,kasap:3,madenci:1,mkral:2,gezgin:1,olu:1,gece:2,kirmizi:2,yumurta:2,zoo:3,zengin:2,sayfa:4,foto:1,pazar:1,yagmur:2,hayalet:4,kidem:2,efsane:4,yolcu:2,ayisigi:2,objektif:2,bekci:2,dev:2,gozde:2,kanfirtina:3,patron:3,kazici:3,kasif:3,kizillord:3,kulucka:3,hazine:3,bekcikabus:3,bela:4,titan:4,kanliay:4,yoldaskral:4,yaritanri:4,milyoner:4};
 var S={ut:[],kur:0,nh:0,un:null,got:0,cb:null};
 var FONT='"Chakra Petch",sans-serif';
 

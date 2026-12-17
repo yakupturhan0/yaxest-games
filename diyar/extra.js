@@ -65,7 +65,27 @@ var ACH=[
  {id:'yagmur',n:'Altın Avcısı',d:'Altın Yağmuru\'nda 40 sikke topla.',t:'Altın Avcısı',f:function(c){return c.co>=40}},
  {id:'hayalet',n:'Kurucunun Dostu',d:'Gece yarısı kasabada beliren Yaxest\'in hayaletiyle konuş.',t:'Kurucunun Dostu',f:function(c,x){return !!x.gf}},
  {id:'kidem',n:'Kıdemli',d:'Seviye 20\'ye ulaş.',t:'Kıdemli',f:function(){return P.lv>=20}},
- {id:'efsane',n:'Efsane',d:'Seviye 50\'ye ulaş.',t:'Efsane',f:function(){return P.lv>=50}}
+ {id:'efsane',n:'Efsane',d:'Seviye 50\'ye ulaş.',t:'Efsane',f:function(){return P.lv>=50}},
+ {id:'yolcu',n:'Uzun Yolcu',d:'20.000 kare yürü.',t:'Uzun Yolcu',f:function(c){return c.w>=20000}},
+ {id:'ayisigi',n:'Ay Işığı',d:'15 geceyi oyunda geçir.',t:'Ay Işığı',f:function(c){return c.n>=15}},
+ {id:'objektif',n:'Objektif Ustası',d:'25 fotoğraf çek.',t:'Objektif Ustası',f:function(c){return c.ph>=25}},
+ {id:'bekci',n:'Bekçi Avcısı',d:'10 bekçi yen.',t:'Bekçi Avcısı',f:function(){return (P.gk||0)>=10}},
+ {id:'dev',n:'Dev Avcısı',d:'İlk patronunu yen.',t:'Dev Avcısı',f:function(c){return c.b>=1}},
+ {id:'gozde',n:'Tüccarın Gözdesi',d:'Gezgin Tüccar\'dan 15 kez alışveriş yap.',t:'Tüccarın Gözdesi',f:function(c){return c.tr>=15}},
+ {id:'kanfirtina',n:'Kan Fırtınası',d:'5000 canavar yen.',t:'Kan Fırtınası',f:function(c){return c.k>=5000}},
+ {id:'patron',n:'Patron Avcısı',d:'10 patron yen.',t:'Patron Avcısı',f:function(c){return c.b>=10}},
+ {id:'kazici',n:'Derin Kazıcı',d:'2000 kez maden/odun topla.',t:'Derin Kazıcı',f:function(c){return c.g>=2000}},
+ {id:'kasif',n:'Diyar Kâşifi',d:'100.000 kare yürü.',t:'Diyar Kâşifi',f:function(c){return c.w>=100000}},
+ {id:'kizillord',n:'Kızıl Ay Lordu',d:'5 Kızıl Ay olayını tamamla.',t:'Kızıl Ay Lordu',f:function(c){return c.r>=5}},
+ {id:'kulucka',n:'Kuluçka Ustası',d:'10 yoldaş çatlat.',t:'Kuluçka Ustası',f:function(c){return c.h>=10}},
+ {id:'hazine',n:'Hazine Lordu',d:'100.000 altına ulaş.',t:'Hazine Lordu',f:function(){return P.gold>=100000}},
+ {id:'bekcikabus',n:'Bekçi Kâbusu',d:'50 bekçi yen.',t:'Bekçi Kâbusu',f:function(){return (P.gk||0)>=50}},
+ {id:'bela',n:'Diyarın Belası',d:'10.000 canavar yen.',t:'Diyarın Belası',f:function(c){return c.k>=10000}},
+ {id:'titan',n:'Titan Katili',d:'50 patron yen.',t:'Titan Katili',f:function(c){return c.b>=50}},
+ {id:'kanliay',n:'Kanlı Ayın Efendisi',d:'20 Kızıl Ay olayını tamamla.',t:'Kanlı Ayın Efendisi',f:function(c){return c.r>=20}},
+ {id:'yoldaskral',n:'Yoldaşlar Kralı',d:'10 farklı yoldaşa sahip ol.',t:'Yoldaşlar Kralı',f:function(c,x){return Object.keys(x.pt).length>=10}},
+ {id:'yaritanri',n:'Yarı Tanrı',d:'Seviye 100\'e ulaş.',t:'Yarı Tanrı',f:function(){return P.lv>=100}},
+ {id:'milyoner',n:'Milyoner',d:'1.000.000 altına ulaş.',t:'Milyoner',f:function(){return P.gold>=1000000}}
 ];
 
 /* ---------- Yaxest'in günlük sayfaları ---------- */
