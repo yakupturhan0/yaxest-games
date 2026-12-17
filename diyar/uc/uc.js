@@ -260,12 +260,13 @@ function onizleCiz(dt) {
   for (const [c, q] of onM) if (!API.onizlemeler.has(c) || !c.isConnected) { q.k.sil(); onM.delete(c); }
   for (const [c, o] of API.onizlemeler) {
     if (!c.isConnected) { API.onizlemeler.delete(c); continue; } if (!c.getClientRects().length) continue;
-    const gm = gorMetin(o.gor), s = SINIF[o.cls] || SINIF.savasci, mb = govde(o.cls, gm) || s.m, im = o.cls + (o.poz || '') + gm + '|' + mb; let q = onM.get(c); if (!q || q.im !== im) { const k = new Kisi(mb, Object.assign({ el: s.el, ton: s.ton, v: s.v, dur: s.dur, sinif: o.cls }, gm ? { gor: gm } : null)); if (q) { /* aynı tuvalde görünüm değişti: animasyon kaldığı yerden sürer, karakter sıçramaz */ k.oynat(o.an || k.dur, 0); try { k.mx.setTime(q.k.mx.time); } catch (e) {} q.k.sil(); } k.g.rotation.y = 0; q = { im, k }; onM.set(c, q); }
+    const gm = gorMetin(o.gor), s = SINIF[o.cls] || SINIF.savasci, mb = govde(o.cls, gm) || s.m, im = o.cls + (o.poz || '') + gm + '|' + mb; let q = onM.get(c); if (!q || q.im !== im) { const k = new Kisi(mb, Object.assign({ el: s.el, ton: s.ton, v: s.v, dur: s.dur, sinif: o.cls }, gm ? { gor: gm } : null)); if (q) { /* aynı tuvalde görünüm değişti: animasyon kaldığı yerden sürer, karakter sıçramaz */ k.oynat(o.an || k.dur, 0); try { k.mx.setTime(q.k.mx.time); } catch (e) {} q.k.sil(); } k.g.rotation.y = 0; q = { im, k, n: 0 }; onM.set(c, q); }
+    if (o.sabit && q.n > 2) continue; /* mağaza kartları: birkaç karede çizilir, sonra dokunulmaz */
     onG = q.k; for (const [, r] of onM) r.k.g.visible = r === q; if (!onG.g.parent) onS.add(onG.g);
     if (o.vur) { o.vur = 0; onG.saldir(.8); } if (onG.tek <= 0) onG.oynat(o.an || onG.dur, .15); onG.tik(dt); if (o.oto && !o.tut) o.yaw += dt * .5; onG.g.rotation.y = o.yaw || 0;
     const w = Math.min(c.clientWidth, es.x), h = Math.min(c.clientHeight, es.y); if (w < 8 || h < 8) continue; const pw = Math.round(w * pr), ph = Math.round(h * pr); if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
     const z = o.yakin || 1, ms = (o.kadraj || 4.6) / z; onK.aspect = w / h; onK.updateProjectionMatrix(); onK.position.set(0, mix(.95, 1.2, z - 1), ms * Math.max(1, .62 / onK.aspect)); onK.lookAt(0, mix(.78, 1.12, kis(z - 1)), 0); if (o.yuz) { /* yüze yaklaş: kafa kemiğinin gerçek yüksekliğine göre (cüce kısa, kurt adam uzun) */ let hy = 1.26; if (onG.kafa) { onG.g.updateMatrixWorld(true); hy = onG.kafa.getWorldPosition(new T.Vector3()).y + .2; } onK.position.set(0, hy + .02, 1.5); onK.lookAt(0, hy, 0); } onS.background = new T.Color(o.arka || '#14110f');
-    R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); const te = R.toneMappingExposure; R.render(onS, onK); R.toneMappingExposure = te; c.getContext('2d').drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, pw, ph);
+    R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); const te = R.toneMappingExposure; R.render(onS, onK); R.toneMappingExposure = te; c.getContext('2d').drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, pw, ph); q.n++;
     R.setScissorTest(false); R.setViewport(0, 0, es.x, es.y);
   }
 }

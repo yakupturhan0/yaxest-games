@@ -89,7 +89,7 @@ var CSS='#yshop{position:fixed;inset:0;z-index:55;display:none;flex-direction:co
 '#yshop .it{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px 10px;border-radius:16px;text-align:center;border:1.5px solid transparent;background:linear-gradient(180deg,rgba(58,40,26,.95),rgba(26,17,10,.95)) padding-box,linear-gradient(135deg,var(--c,#d9a441),#5a3a12 60%,var(--c,#d9a441)) border-box;box-shadow:0 6px 16px rgba(0,0,0,.4)}'+
 '#yshop .it .ic{font-size:2.3rem;line-height:1.1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}#yshop .it b{font-size:.92rem;color:#fff3d6}#yshop .it small{font-size:.72rem;color:#bfa987;min-height:2.2em}'+
 '#yshop .it .wic{display:flex;justify-content:center;width:100%;padding:6px 0 2px;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%)}'+
-'#yshop .it canvas{width:80px;height:100px;image-rendering:pixelated}'+
+'#yshop .it canvas{width:80px;height:100px;image-rendering:pixelated}.it canvas.u3{width:96px;height:120px;image-rendering:auto;border-radius:12px}'+
 '#yshop .ysh-btn{margin-top:4px;width:100%;padding:9px 8px;border-radius:12px;border:1.5px solid #6b4314;background:linear-gradient(180deg,#ffe08a,#d39a32 55%,#a8701e);color:#2a1608;font:900 .9rem "Chakra Petch",sans-serif;cursor:pointer;box-shadow:0 3px 0 #5a3a12}'+
 '#yshop .ysh-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #5a3a12}#yshop .ysh-btn[disabled]{filter:grayscale(.7) brightness(.7);cursor:default}'+
 '#yshop .ysh-btn.alt{background:linear-gradient(180deg,#4a3422,#2a1c12);color:#f3e2bd;border-color:#8a5a1c}'+
@@ -133,7 +133,9 @@ function draw(){build();var p=P();if(!p){close();return}if(p.gem==null)p.gem=0;v
   E.querySelector('#yshx').onclick=close;E.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){tab=b.dataset.t;draw()}});
   pv();setTimeout(pv,500);setTimeout(pv,1500);
   E.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){act(b.dataset.b)}})}
-function pv(){if(!E)return;var p=P();E.querySelectorAll('canvas[data-pv]').forEach(function(cv){var c=cv.getContext('2d'),ap=YL.PRESETS[cv.dataset.pv].ap;c.clearRect(0,0,cv.width,cv.height);try{if(window.YPX&&YPX.want()){c.save();c.imageSmoothingEnabled=false;c.scale(.8,.8);YPX.hero(c,60,140,{ap:ap,cls:p.cls,mv:false,t:0,fy:1});c.restore()}else YL.hero(c,48,114,ap,0,false,.95)}catch(e){}})}
+function pv(){if(!E)return;var p=P();if(pv3(p))return;E.querySelectorAll('canvas[data-pv]').forEach(function(cv){var c=cv.getContext('2d'),ap=YL.PRESETS[cv.dataset.pv].ap;c.clearRect(0,0,cv.width,cv.height);try{if(window.YPX&&YPX.want()){c.save();c.imageSmoothingEnabled=false;c.scale(.8,.8);YPX.hero(c,60,140,{ap:ap,cls:p.cls,mv:false,t:0,fy:1});c.restore()}else YL.hero(c,48,114,ap,0,false,.95)}catch(e){}})}
+/* 3B açıkken karakter kartları 3B kostüm paketiyle çizilir: oyuncunun kendi görünümü + paket. Kart başına bir kez çizilir (sabit). */
+function pv3(p){if(!(window.Y3D&&Y3D.on&&Y3D.onizlemeler&&window.YIRK))return false;var g0={};try{g0=YIRK.gecerli(p.g3||{})}catch(e){}E.querySelectorAll('canvas[data-pv]').forEach(function(cv){if(Y3D.onizlemeler.has(cv))return;cv.classList.add('u3');var g=Object.assign({},g0,{pak:cv.dataset.pv});Y3D.onizlemeler.set(cv,{cls:p.cls,gor:YIRK.yaz(g),yaw:.45,arka:'#24182c',kadraj:4.4,sabit:1})});return true}
 addEventListener('yl-img',function(){if(E&&E.classList.contains('on')&&tab==='char')pv()});
 function act(a){var p=P(),k=a.split(':');
   if(a==='free'){if(p.gemD===today())return;p.gemD=today();gems(5);save();toast('💎 5 elmas eklendi!');draw();return}
