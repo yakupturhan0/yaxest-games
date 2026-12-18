@@ -179,6 +179,24 @@ async function gpVerify(env, sku, tok) {
   const j = await r.json();
   return { ok: j.purchaseState === 0, e: j.purchaseState === 1 ? 'iptal' : j.purchaseState === 2 ? 'bekliyor' : '', oid: String(j.orderId || ''), test: j.purchaseType === 0 ? 1 : 0 };
 }
+/* Google Play iadeleri. Voided Purchases API saatte bir taranır (wrangler.toml'daki cron).
+   İade edilen ya da geri çekilen her alım için o alımla verilen elmas (Başlangıç Paketi'nde altın da)
+   yönetici kuyruğuna 'take' olarak yazılır; oyuncu bağlıysa hemen, değilse bir sonraki girişinde düşülür.
+   Elmas bakiyesi sıfırın altına inmez; o arada harcanmış elmas için eksi bakiye tutulmaz.
+   Her iade yönetim günlüğüne "💳 iade" olarak yazılır, iade edilen jeton bir daha kabul edilmez.
+   Servis hesabının Play Console'da "Finansal verileri görüntüleme" izni olmalı, yoksa tarama 403 alır ve günlüğe yazar. */
+const IAP_GRANT = { gem_80: { gem: 80 }, gem_450: { gem: 504 }, gem_1000: { gem: 1250 }, gem_2600: { gem: 3640 }, starter_pack: { gem: 300, g: 10000 } };
+async function gpVoided(env, start) {
+  const at = await gpAccess(env), out = []; let pt = '';
+  for (let i = 0; i < 20; i++) {
+    const u = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/' + encodeURIComponent(env.GP_PKG) + '/purchases/voidedpurchases?maxResults=1000&startTime=' + Math.floor(start) + (pt ? '&token=' + encodeURIComponent(pt) : '');
+    const r = await fetch(u, { headers: { authorization: 'Bearer ' + at } });
+    if (!r.ok) throw new Error('gp-iade ' + r.status);
+    const j = await r.json(); out.push(...(j.voidedPurchases || []));
+    pt = j.tokenPagination && j.tokenPagination.nextPageToken; if (!pt) break;
+  }
+  return out;
+}
 async function sha(s) { return b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 32); }
 
 export class World {
@@ -211,6 +229,7 @@ export class World {
     }
     if (pn === '/who') return new Response(JSON.stringify(this.all().map(w => this.A(w)).filter(a => a.id).map(a => ({ w: this.me(), id: a.id, pk: a.pk, n: a.nick, lv: a.lv, x: Math.round(a.x), y: Math.round(a.y), cg: a.cg || '', ip: a.ip || '', mu: a.mu || 0 }))));
     if (pn === '/live') { const b = await req.json(); let n = 0; for (const w of this.all()) { const a = this.A(w); if (!a.id || (!b.all && a.pk !== b.pk)) continue; n++; if (b.mu !== undefined) this.setA(w, x => { x.mu = b.mu; }); if (b.ut) { const u = unvanCoz(a.ti, { adm: a.adm, ut: b.ut }), un = unvanPub(u); if (JSON.stringify(un) !== JSON.stringify(a.un || null)) { this.setA(w, x => { x.un = un; x.ti = u ? u.i : ''; }); this.bc({ t: 'ti', id: a.id, un }, w); this.snd(w, { t: 'ti', id: a.id, un, ti: u ? u.i : '' }); } } if (b.send) this.snd(w, b.send); if (b.kick) { try { w.close(1008, 'adm'); } catch (e) {} } } return new Response(String(n)); }
+    if (pn === '/iade') return new Response(JSON.stringify(await this.iadeTara(Date.now())));
     if (pn === '/admop') return this.admop(await req.json());
     if (pn === '/a2f') return this.a2f(await req.json());
     if (pn === '/count') return new Response(String(this.all().filter(w => this.A(w).id).length));
@@ -649,12 +668,36 @@ export class World {
     if (!(this.env.GP_SA && this.env.GP_PKG)) return R({ ok: false, e: 'cfg' });
     if (now - (a.iapt || 0) < 1500) return R({ ok: false, e: 'hizli' }); this.setA(ws, x => { x.iapt = now; });
     const k = 'iap:' + await sha(tok), prev = await this.g(k, null);
+    if (prev && prev.v) return R({ ok: false, e: 'iptal' }); /* Google Play iadesi yapılmış alım bir daha verilmez */
     if (prev) return prev.pk === a.pk ? R({ ok: true, first: 0 }) : R({ ok: false, e: 'baska' });
     let v; try { v = await gpVerify(this.env, sku, tok); } catch (e) { return R({ ok: false, e: 'gecici' }); }
     if (!v.ok) { await this.alog({ op: '💳 red', pk: a.pk, n: a.nick, d: sku + ' ' + v.e }); return R({ ok: false, e: v.e || 'gecersiz' }); }
     await this.s(k, { pk: a.pk, sku, t: now, oid: v.oid });
     await this.alog({ op: v.test ? '💳 test alımı' : '💳 satın alma', pk: a.pk, n: a.nick, d: sku + ' · ' + v.oid });
     return R({ ok: true, first: 1 });
+  }
+  async iadeTara(now) {
+    if (!(this.env.GP_SA && this.env.GP_PKG)) return { ok: false, e: 'cfg' };
+    const son = (await this.state.storage.get('vdT')) || 0, start = Math.max(now - 29 * 864e5, son - 6 * 36e5);
+    let L; try { L = await gpVoided(this.env, start); } catch (e) {
+      const gun = Math.floor(now / 864e5), ek = String(e && e.message || e).slice(0, 80);
+      if ((await this.state.storage.get('vdE')) !== gun) { await this.state.storage.put('vdE', gun); await this.alog({ op: '💳 iade taraması başarısız', d: ek }); }
+      return { ok: false, e: ek }; }
+    let n = 0;
+    for (const v of L) {
+      const tok = String(v && v.purchaseToken || ''); if (tok.length < 20) continue;
+      const k = 'iap:' + await sha(tok), rec = await this.g(k, null);
+      if (!rec || rec.v) continue;
+      rec.v = now; rec.vr = int(v.voidedReason, 0, 99); await this.s(k, rec);
+      const gr = IAP_GRANT[rec.sku]; if (!gr) continue;
+      const q = { id: rid(8), k: 'take', at: now, g: gr.g || 0, it: { gem: gr.gem }, msg: '💳 Google Play iadesi' };
+      const AQ = await this.g('adm:' + rec.pk, []); AQ.push(q); await this.s('adm:' + rec.pk, AQ.slice(-30));
+      const w = this.byPk(rec.pk); if (w) this.snd(w, { t: 'adm', q });
+      await this.alog({ op: '💳 iade', pk: rec.pk, d: rec.sku + ' · ' + (rec.oid || '') + ' · −' + gr.gem + ' 💎' + (gr.g ? ' −' + gr.g + ' 🪙' : '') });
+      n++;
+    }
+    await this.state.storage.put('vdT', now);
+    return { ok: true, n, bak: L.length };
   }
   /* ---- Arkadaş daveti ----
      Kod hesaba bağlı (6 harf). Yeni oyuncu (sv ≤ 10) kodu bir kez girer → hoş geldin hediyesi.
@@ -1180,6 +1223,11 @@ export class Oda {
   }
 }
 export default {
+  /* saatlik cron: Google Play iadelerini tara (yalnızca dunya-1 yapar, kayıtlar ortak) */
+  async scheduled(ev, env, ctx) {
+    if (!(env.GP_SA && env.GP_PKG)) return;
+    ctx.waitUntil(env.WORLD.get(env.WORLD.idFromName('dunya-1')).fetch('https://w/iade', { method: 'POST' }).catch(() => {}));
+  },
   async fetch(req, env) {
     const u = new URL(req.url);
     const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };

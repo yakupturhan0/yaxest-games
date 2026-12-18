@@ -4,6 +4,10 @@ compatibility_date = "2025-04-01"
 # Panelden girilen değişkenler (TS_KEY vb.) her otomatik yayında silinmesin
 keep_vars = true
 
+# Saatte bir Google Play iadelerini tara (iade edilen alımın elmasları geri alınır)
+[triggers]
+crons = ["17 * * * *"]
+
 # Workers Logs: hata ve kötüye kullanım izleri kalsın (panelden açınca push ile kapanmasın)
 [observability]
 enabled = true
