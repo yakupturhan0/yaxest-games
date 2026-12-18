@@ -16,7 +16,12 @@ function fmt(n){n=Math.round(n||0);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?M
 function gem(){var p=P();return p?(p.gem|0):0}
 function jet(){try{return YX.coins()}catch(e){return 0}}
 function today(){var d=new Date((window.YRT?YRT.now():Date.now()));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function seed(n){var d=new Date((window.YRT?YRT.now():Date.now())),x=Math.sin((d.getFullYear()*372+d.getMonth()*31+d.getDate())*97+n*131)*10000;return x-Math.floor(x)}
+/* günün fırsatları sunucudaki server/elmas.js karma() ile aynı tamsayı karmasından: Türkiye günü, her cihazda aynı */
+function gunNo(){return window.YRT&&YRT.day?YRT.day():Math.floor((Date.now()+108e5)/864e5)}
+function seed(n){var g=gunNo(),a=(g*2654435761+n*40503)>>>0;a=Math.imul(a^(a>>>15),2246822507)>>>0;a=Math.imul(a^(a>>>13),3266489909)>>>0;return((a^(a>>>16))>>>0)/4294967296}
+/* hesaplı oyuncu: elmas sunucuda (elmas.js, YGM) */
+function SV(){return !!(window.YGM&&YGM.on())}
+function svHata(r){toast(YGM.msg(r.e));if(r.e==='fiyat')YGM.req({t:'gq'}).then(function(){draw()});if(r.e==='az'){tab='gem';draw()}}
 function toast(t){var a=A();try{if(window.__yd&&__yd.say&&__yd.G)__yd.say(t,'sys')}catch(e){}var d=document.createElement('div');d.className='ysh-toast';d.textContent=t;(E||document.body).appendChild(d);setTimeout(function(){d.remove()},2400)}
 /* ---------- ödül üretimi ---------- */
 var RAR=['Sıradan','Seçkin','Nadir','Destansı','Efsanevi'],RCOL=['#c9ced9','#7be07b','#5cb0ff','#c07cff','#ffb02e'];
@@ -42,7 +47,11 @@ var IOS=(function(){try{if(/[?&]app=ios\b/.test(location.search))localStorage.se
 window.YD_IOS=IOS;
 function payReady(){return !IOS&&!!(window.YPAY&&YPAY.ready&&YPAY.ready())}
 /* Elmas yalnız sunucu Google'dan onay alınca verilir (pay.js). Satın alma kurtarma da bu fonksiyonu kullanır. */
-function grantSku(sku){var p=P();if(!p)return'';if(sku==='starter_pack'){p.spk=1;gems(300);gold(10000);var e=CHESTS.efsane.roll().filter(Boolean);return'Başlangıç Paketi (300 💎, 10.000 🪙, Efsanevi Sandık: '+e.map(function(g){return g.n}).join(', ')+')'}
+function grantSku(sku,r){var p=P();if(!p)return'';
+  /* sunucu cüzdanı: elmas sunucuda eklendi; Başlangıç Paketi'nin altını ve sunucunun açtığı sandık burada bir kez uygulanır */
+  if(r&&r.sv){if(typeof r.g==='number')p.gem=r.g;if(sku==='starter_pack'){p.spk=1;var e2=YGM.uygula([{k:'g',n:10000}].concat(r.rw||[]),'i'+sku+(r.rq||''));return'Başlangıç Paketi (300 💎, 10.000 🪙, Efsanevi Sandık: '+e2.slice(1).map(function(g){return g.n}).join(', ')+')'}
+    var pk0=PACKS.filter(function(x){return x.id===sku})[0];return pk0?Math.round(pk0.g*(1+pk0.b/100))+' 💎':''}
+  if(sku==='starter_pack'){p.spk=1;gems(300);gold(10000);var e=CHESTS.efsane.roll().filter(Boolean);return'Başlangıç Paketi (300 💎, 10.000 🪙, Efsanevi Sandık: '+e.map(function(g){return g.n}).join(', ')+')'}
   var pk=PACKS.filter(function(x){return x.id===sku})[0];if(!pk)return'';var n=Math.round(pk.g*(1+pk.b/100));gems(n);return n+' 💎'}
 if(window.YPAY&&YPAY.setGrant)YPAY.setGrant(grantSku);
 /* ---------- olasılıklar (Google Play: rastgele ödüllü ürünlerde açıklama zorunlu). CHESTS.roll ile birebir aynı tutulmalı. ---------- */
@@ -77,11 +86,14 @@ function pay(cur,p){var pl=P();if(!canPay(cur,p)){toast(cur==='gem'?'💎 Yeterl
   if(cur==='gold')pl.gold-=p;else if(cur==='gem')pl.gem-=p;else{try{if(!YX.spend(p))return false}catch(e){return false}}return true}
 function curIc(c){return c==='gold'?'🪙':c==='gem'?'💎':'🎫'}
 /* ---------- sandık açma gösterisi ---------- */
-function openChest(k){var c=CHESTS[k],d=deal(k);var price=d?d.p:c.p;if(!pay(c.cur,price))return;var got=c.roll().filter(Boolean);save();
+function openChest(k){var c=CHESTS[k],d=deal(k);var price=d?d.p:c.p;
+  if(c.cur==='gem'&&SV()){if(gem()<price){svHata({e:'az'});return}YGM.buy('sandik:'+k,price).then(function(r){if(!r.ok)return svHata(r);showChest(c,r.got)});return}
+  if(!pay(c.cur,price))return;var got=c.roll().filter(Boolean);save();showChest(c,got)}
+function showChest(c,got){if(!E)return;
   var o=document.createElement('div');o.className='ysh-open';o.innerHTML='<div class="box" style="--c:'+c.col+'">'+c.ic+'</div><div class="rays"></div><div class="rw"></div><button class="ysh-btn" style="opacity:0">Harika!</button>';E.appendChild(o);
   setTimeout(function(){o.classList.add('pop');var rw=o.querySelector('.rw');got.forEach(function(g,i){var e=document.createElement('div');e.className='card';e.style.setProperty('--rc',RCOL[Math.min(4,g.r||0)]);e.style.animationDelay=(i*.18)+'s';e.innerHTML='<span>'+g.ic+'</span><b>'+esc(g.n)+'</b><small>'+RAR[Math.min(4,g.r||0)]+'</small>';rw.appendChild(e)});var b=o.querySelector('button');b.style.opacity=1;b.onclick=function(){o.remove();draw()};try{navigator.vibrate&&navigator.vibrate([20,30,60])}catch(e){}},900)}
 /* ---------- günün fırsatları (her gün değişir, herkes için aynı) ---------- */
-function deals(){var ks=['gumus','altin','efsane'],k=ks[Math.floor(seed(1)*3)],off=[20,30,40][Math.floor(seed(2)*3)],rr=2+Math.floor(seed(3)*2);
+function deals(){var sf=SV()&&YGM.st().fs;if(sf&&sf.length===3)return sf;var ks=['gumus','altin','efsane'],k=ks[Math.floor(seed(1)*3)],off=[20,30,40][Math.floor(seed(2)*3)],rr=2+Math.floor(seed(3)*2);
   return[{k:'chest',id:k,off:off,p:Math.round(CHESTS[k].p*(100-off)/100)},{k:'rune',r:rr,off:35,p:Math.round(RUNEP[rr].p*.65)},{k:'gold',g:25000+Math.floor(seed(4)*4)*5000,p:45}]}
 function deal(k){var d=deals()[0];return d.id===k?d:null}
 /* ---------- çizim ---------- */
@@ -126,7 +138,7 @@ var PAK3=['ninja','cadi','samuray','prenses','buz','kaya','sultan','kaan','arya'
 var TABS=[['hot','Öne Çıkan'],['chest','Sandıklar'],['rune','Rünler'],['weap','Silahlar'],['char','Karakterler'],['gem','Elmas']].filter(function(t){return !(IOS&&t[0]==='gem')});
 function btn(cur,p,id,old){return'<button class="ysh-btn" data-b="'+id+'"'+(canPay(cur,p)?'':' style="filter:saturate(.6)"')+'>'+(old?'<span class="old">'+fmt(old)+'</span>':'')+curIc(cur)+' '+fmt(p)+'</button>'}
 function draw(){build();var p=P();if(!p){close();return}if(p.gem==null)p.gem=0;var h='<div class="hd"><h2>Mağaza</h2><div class="bal"><span>🪙 '+fmt(p.gold)+'</span><span>💎 '+fmt(gem())+'</span><span>🎫 '+fmt(jet())+'</span></div><button class="x" id="yshx" aria-label="Kapat">✕</button></div><div class="tabs">'+TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div class="bd bd-'+tab+'">';
-  if(tab==='hot'){var free=p.gemD!==today(),ds=deals(),c0=CHESTS[ds[0].id];
+  if(tab==='hot'){var free=SV()?!YGM.st().gd:p.gemD!==today(),ds=deals(),c0=CHESTS[ds[0].id];
     h+='<div class="ban"><span class="ic">🎁</span><div><b>Günlük ücretsiz elmas</b><small>Her gün gel, 5 elmas senin. Seviye atladıkça da 2 elmas kazanırsın.</small></div><button class="ysh-btn" style="width:auto;padding:9px 16px" data-b="free"'+(free?'':' disabled')+'>'+(free?'💎 5 Al':'Yarın gel')+'</button></div>';
     if(!p.spk&&!IOS)h+='<div class="ban" style="--c:#ffb02e"><span class="ic">🚀</span><div><b>Başlangıç Paketi · bir kerelik</b><small>300 💎 + Efsanevi Sandık + 10.000 🪙. Mağazadaki en avantajlı paket. <u data-b="odds" style="cursor:pointer">Sandık olasılıkları</u></small></div><button class="ysh-btn" style="width:auto;padding:9px 14px" data-b="starter">'+(payReady()?priceOf('starter_pack','49,99'):'Yakında')+'</button></div>';
     h+='<div class="sec">Günün fırsatları <span>gece yarısı yenilenir</span></div><div class="grid">'+
@@ -138,7 +150,7 @@ function draw(){build();var p=P();if(!p){close();return}if(p.gem==null)p.gem=0;v
   else if(tab==='rune'){h+='<div class="grid">'+RUNEP.map(function(x,r){return'<div class="it" style="--c:'+RCOL[r]+'"><span class="ic">🔮</span><b style="color:'+RCOL[r]+'">'+RAR[r]+' Rün</b><small>Rastgele bir '+RAR[r].toLowerCase()+' rün (nadirlik kesin, tür eşit olasılıkla). Rün Ustası\'nda tak.</small>'+btn(x.cur,x.p,'rune:'+r)+'</div>'}).join('')+'</div>'}
   else if(tab==='weap'){var W=Y().WEAPONS[p.cls]||[],ow=p.ow||{};h+='<p style="margin:0 0 8px;font-size:.8rem;color:#bfa987">Silahı demircide malzemeyle dövebilir ya da buradan anında alabilirsin. Seviye şartı her iki yolda da aynı.</p><div class="grid">'+W.map(function(w,t){var own=t===0||ow[p.cls+':'+t],cur=p.wt===t,lock=p.lv<w.lv,col=['#c9ced9','#7be07b','#5cb0ff','#c07cff','#ffb02e','#ff5b6e','#7df9ff'][w.rar||0];
      return'<div class="it" style="--c:'+col+'"><span class="ic wic">'+(window.YWP?YWP.svg(p.cls,t,84):'⚔️')+'</span><b style="color:'+col+'">'+esc(w.n)+'</b><small>Sv '+w.lv+' · güç ×'+w.m.toFixed(2)+'</small>'+(cur?'<button class="ysh-btn alt" disabled>Kuşanılı</button>':own?'<button class="ysh-btn alt" data-b="wear:'+t+'">Kuşan</button>':lock?'<button class="ysh-btn alt" disabled>🔒 Sv '+w.lv+' gerekir</button>':btn('gem',wPrice(t),'weap:'+t))+'</div>'}).join('')+'</div>'}
-  else if(tab==='char'){var pr=YL.PRESETS,ks=Object.keys(pr).filter(function(k){return pr[k].shop&&!pr[k].founder&&PAK3.indexOf(k)>=0});h+='<p style="font-size:.8rem;color:#bfa987;margin:0 0 10px">Bu karakterler Diyar\'da 3B kostüm paketi olarak giyilir: Görünüm > Kostüm. Diğer karakterler Yaxest Games mağazasında.</p>';h+='<div class="grid">'+ks.map(function(k){var q=pr[k],id='sp:'+q.shop,it=YX.cat.ITEMS[id],jp=it?YX.price(it.price):0,own=false,lk=false;try{own=YX.owns(id);lk=YX.locked&&YX.locked(id)}catch(e){}var gp=Math.max(30,Math.ceil(jp/8));
+  else if(tab==='char'){var pr=YL.PRESETS,ks=Object.keys(pr).filter(function(k){return pr[k].shop&&!pr[k].founder&&PAK3.indexOf(k)>=0});h+='<p style="font-size:.8rem;color:#bfa987;margin:0 0 10px">Bu karakterler Diyar\'da 3B kostüm paketi olarak giyilir: Görünüm > Kostüm. Diğer karakterler Yaxest Games mağazasında.</p>';h+='<div class="grid">'+ks.map(function(k){var q=pr[k],id='sp:'+q.shop,it=YX.cat.ITEMS[id],jp=it?YX.price(it.price):0,own=false,lk=false;try{own=YX.owns(id);lk=YX.locked&&YX.locked(id)}catch(e){}var gp=Math.max(30,Math.ceil((SV()&&it?it.price:jp)/8));
      return'<div class="it"'+(jp>=20000?' style="--c:#ffb02e"':'')+'><canvas data-pv="'+k+'" width="96" height="120"></canvas><b>'+esc(q.n)+'</b>'+(own?'<button class="ysh-btn alt" disabled>Sahipsin</button>':lk?'<button class="ysh-btn alt" disabled>🔒 Kurucu izniyle</button>':'<div style="display:flex;gap:6px;width:100%">'+btn('jet',jp,'cj:'+k).replace('ysh-btn"','ysh-btn" style="flex:1;padding:8px 2px;font-size:.8rem"')+btn('gem',gp,'cg:'+k).replace('ysh-btn"','ysh-btn" style="flex:1;padding:8px 2px;font-size:.8rem"')+'</div>')+'</div>'}).join('')+'</div>'}
   else if(tab==='gem'){h+='<p style="margin:0 0 8px;font-size:.8rem;color:#bfa987">Elmasla sandık, rün, silah ve karakter alınır. Ücretsiz elmas: günlük 5 💎 ve her seviye atlayışta 2 💎.</p><div class="grid">'+PACKS.map(function(k){var tot=Math.round(k.g*(1+k.b/100));return'<div class="it" style="--c:#7df9ff">'+(k.tag?'<span class="rib" style="background:#3fbf6a">'+k.tag+'</span>':'')+'<span class="ic">💎</span><b>'+fmt(tot)+' Elmas</b><small>'+(k.b?'+%'+k.b+' bonus dahil':'Başlangıç')+'</small><button class="ysh-btn'+(payReady()?'':' alt')+'" data-b="pack:'+k.id+'">'+(payReady()?priceOf(k.id,k.tl):'Yakında')+'</button></div>'}).join('')+'</div>'+'<p style="font-size:.74rem;color:#bfa987;margin-top:10px">Fiyatlar vergiler dahildir. Elmas anında teslim edilen dijital içeriktir; satın almadan önce onayın istenir ve teslimden sonra cayma hakkı kullanılamaz. <a href="../kosullar.html" target="_blank" style="color:inherit">Satış koşulları</a></p>'+(payReady()?'':'<p style="font-size:.76rem;color:#bfa987;margin-top:10px">💳 Gerçek parayla alım yalnızca Google Play uygulamasında, Google Play üzerinden güvenle yapılacak ve çok yakında açılıyor. Şimdilik ücretsiz elmaslarla her şeyi deneyebilirsin.</p>')}
   h+='</div>';var ky=E.querySelector('.bd'),kt=ky&&ky.classList.contains('bd-'+tab)?ky.scrollTop:0;E.innerHTML=h;E.querySelector('.bd').scrollTop=kt;E.classList.add('on');
@@ -150,7 +162,9 @@ function pv(){if(!E)return;var p=P();if(pv3(p))return;E.querySelectorAll('canvas
 function pv3(p){if(!(window.Y3D&&Y3D.on&&Y3D.onizlemeler&&window.YIRK))return false;var g0={};try{g0=YIRK.gecerli(p.g3||{})}catch(e){}E.querySelectorAll('canvas[data-pv]').forEach(function(cv){if(Y3D.onizlemeler.has(cv))return;cv.classList.add('u3');var g=Object.assign({},g0,{pak:cv.dataset.pv});Y3D.onizlemeler.set(cv,{cls:p.cls,gor:YIRK.yaz(g),yaw:.45,arka:'#24182c',kadraj:4.4,sabit:1})});return true}
 addEventListener('yl-img',function(){if(E&&E.classList.contains('on')&&tab==='char')pv()});
 function act(a){var p=P(),k=a.split(':');
+  if(a==='free'&&SV()){YGM.req({t:'gd'}).then(function(r){if(r.ok)toast('💎 5 elmas eklendi!');else svHata(r);draw()});return}
   if(a==='free'){if(p.gemD===today())return;p.gemD=today();gems(5);save();toast('💎 5 elmas eklendi!');draw();return}
+  if(SV()&&(a==='drune'||a==='dgold'||(k[0]==='rune'&&+k[1]>=2)||k[0]==='weap'||k[0]==='cg')){svAl(a,k,p);return}
   if(a==='starter'){if(p.spk)return;realBuy('starter_pack');return}
   if(a==='pass'){if(!IOS)toast('🎟 Sezon Kartı Google Play sürümüyle geliyor.');return}
   if(k[0]==='pack'){realBuy(k[1]);return}
@@ -164,9 +178,19 @@ function act(a){var p=P(),k=a.split(':');
   if(k[0]==='cj'||k[0]==='cg'){var q=YL.PRESETS[k[1]],id='sp:'+q.shop;if(k[0]==='cj'){var r2=YX.buy(id);if(!r2.ok){toast(r2.r==='lock'?'🔒 Bu karakter yalnızca kurucunun izniyle alınır.':'🎫 Yeterli jeton yok. Jeton, Yaxest Games\'teki oyunlardan kazanılır.');return}}
     else{var it=YX.cat.ITEMS[id],gp=Math.max(30,Math.ceil(YX.price(it.price)/8));if(YX.locked&&YX.locked(id))return;if(!pay('gem',gp))return;YX.grant(id)}
     save();toast('🧍 '+q.n+' artık senin! Görünüm > Kostüm\'den giyebilirsin.');draw();return}}
+/* sunucu cüzdanıyla alım: fiyat ve ödülü sunucu hesaplar */
+function svAl(a,k,p){var sku,pr,ds=deals();
+  if(a==='drune'){sku='frun';pr=ds[1].p}else if(a==='dgold'){sku='fgold';pr=ds[2].p}else if(k[0]==='rune'){sku='run:'+k[1];pr=RUNEP[+k[1]].p}
+  else if(k[0]==='weap'){var w=Y().WEAPONS[p.cls][+k[1]];if(!w||p.lv<w.lv)return;sku='sil:'+k[1];pr=wPrice(+k[1])}
+  else{var q=YL.PRESETS[k[1]],it=q&&YX.cat.ITEMS['sp:'+q.shop];if(!it||(YX.locked&&YX.locked('sp:'+q.shop)))return;sku='kar:'+k[1];pr=Math.max(30,Math.ceil(it.price/8))}
+  if(gem()<pr){svHata({e:'az'});return}
+  YGM.buy(sku,pr).then(function(r){if(!r.ok)return svHata(r);
+    if(k[0]==='weap'){p.wt=+k[1];save();toast('⚔ '+Y().WEAPONS[p.cls][+k[1]].n+' senin, kuşanıldı!')}
+    else if(k[0]==='cg'){toast('🧍 '+YL.PRESETS[k[1]].n+' artık senin! Görünüm > Kostüm\'den giyebilirsin.')}
+    else toast((r.got[0]?r.got[0].ic+' '+r.got[0].n:'Ödül')+' eklendi!');draw()})}
 function open(t){if(!P())return;if(t)tab=t;if(IOS&&tab==='gem')tab='hot';var g=window.__yd&&__yd.G;if(g&&g.mode)g.paused=true;draw()}
 function close(){if(E)E.classList.remove('on');var g=window.__yd&&__yd.G;if(g&&g.mode&&!document.querySelector('.pan.on'))g.paused=false;try{if(window.YLB&&document.querySelector('#lobby.on'))YLB.open()}catch(e){}}
 /* seviye atlayınca 2 elmas */
-var lastLv=null,lastC=null;setInterval(function(){var p=P();if(!p||!window.__yd||!__yd.G)return;if(lastC===p.cls&&lastLv!=null&&p.lv>lastLv&&p.lv-lastLv<5){p.gem=(p.gem|0)+2*(p.lv-lastLv);toast('💎 Seviye ödülü: +'+2*(p.lv-lastLv)+' elmas')}lastLv=p.lv;lastC=p.cls},1500);
-window.YSH={open:open,close:close};
+var lastLv=null,lastC=null;setInterval(function(){var p=P();if(!p||!window.__yd||!__yd.G)return;if(SV()){lastLv=null;return}/* hesaplı oyuncuda seviye elmasını sunucu verir */if(lastC===p.cls&&lastLv!=null&&p.lv>lastLv&&p.lv-lastLv<5){p.gem=(p.gem|0)+2*(p.lv-lastLv);toast('💎 Seviye ödülü: +'+2*(p.lv-lastLv)+' elmas')}lastLv=p.lv;lastC=p.cls},1500);
+window.YSH={open:open,close:close,yenile:function(){if(E&&E.classList.contains('on'))draw()}};
 })();

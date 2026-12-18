@@ -23,7 +23,7 @@ function verify(sku,tok){return new Promise(function(res){var rq=seq++;wait[rq]=
 function finish(sku,tok,r){/* r: sunucu cevabı. Elmas verildiyse tüket. */
   if(!r.ok)return Promise.resolve({ok:false,e:r.e});
   var give=r.first||!granted(tok),desc='';
-  if(give){try{desc=grantFn?grantFn(sku)||'':''}catch(e){}markGranted(tok);try{window.__lb&&__lb.save&&__lb.save()}catch(e){}try{window.__yd&&__yd.saveNow&&__yd.saveNow()}catch(e){}}
+  if(give){try{desc=grantFn?grantFn(sku,r)||'':''}catch(e){}markGranted(tok);try{window.__lb&&__lb.save&&__lb.save()}catch(e){}try{window.__yd&&__yd.saveNow&&__yd.saveNow()}catch(e){}}
   return (svc&&svc.consume?svc.consume(tok):Promise.resolve()).catch(function(){}).then(function(){return{ok:true,given:give,desc:desc}})}
 var MSG={cfg:'Satın alma henüz açılmadı.',auth:'Satın almak için hesabınla giriş yapmalısın.',baska:'Bu satın alma başka bir hesaba ait.',iptal:'Ödeme iptal edilmiş.',bekliyor:'Ödeme beklemede: onaylanınca elmasların otomatik gelecek.',gecersiz:'Satın alma doğrulanamadı.',gecici:'Google\'a şu an ulaşılamadı. Elmasların bir sonraki açılışta otomatik gelecek.',zaman:'Sunucu yanıt vermedi. Elmasların bir sonraki açılışta otomatik gelecek.',hizli:'Biraz bekleyip tekrar dene.'};
 function buy(sku){if(!ok||!window.PaymentRequest)return Promise.reject(new Error('play-billing-yok'));if(!net())return Promise.reject(new Error('cevrimdisi'));if(live!==true)return Promise.reject(new Error('kapali'));

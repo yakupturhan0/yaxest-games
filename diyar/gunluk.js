@@ -9,13 +9,20 @@ function gtxt(r){return r.g?Math.round(r.g*mul()).toLocaleString('tr-TR')+' alt�
 function rt(){return window.YRT&&YRT.ok}
 function today(){return YRT.day()}
 function st(){var p=P();if(!p)return null;p.dl=p.dl||{d:0,s:0,n:0};return p.dl}
-function can(){var s=st();return !!(s&&rt()&&s.d!==today())}
+/* hesaplı oyuncu: takvimin adımını ve elmasını sunucu tutar (elmas.js, YGM) */
+function SV(){return !!(window.YGM&&YGM.on())}
+var bekle=0;
+function can(){var s=st();return !!(s&&rt()&&s.d!==today()&&!(SV()&&YGM.st().cd))}
 function give(r){var p=P(),out=[];if(r.g){var g=Math.round(r.g*mul());p.gold=(p.gold||0)+g;out.push('🪙 '+g.toLocaleString('tr-TR'))}
   if(r.m){var Y=D().Y,mt=Y&&Y.MATS[r.m[0]];p[r.m[0]]=(p[r.m[0]]||0)+r.m[1];out.push(r.m[1]+' × '+(mt?mt.n:r.m[0]))}
-  if(r.e){p.gem=(p.gem|0)+r.e;out.push('💎 '+r.e)}
+  if(r.e){if(!SV())p.gem=(p.gem|0)+r.e;out.push('💎 '+r.e)}
   if(r.b!=null&&window.YX3&&YX3.giveBox){YX3.giveBox(r.b,'Günlük Giriş');out.push(r.b===3?'Destansı Sandık':'Nadir Sandık')}
   return out.join(' · ')}
-function claim(){if(!can())return;var s=st(),r=R[s.s];var txt=give(r);s.d=today();s.n=(s.n||0)+1;var was=s.s;s.s=(s.s+1)%7;try{D().saveNow()}catch(e){}
+function claim(){if(!can()||bekle)return;
+  if(SV()){if(!YGM.net()){try{D().say('📅 Günlük ödül için çok oyunculu dünyaya bağlan.','sys')}catch(e){}return}bekle=1;
+    YGM.req({t:'gc'}).then(function(x){bekle=0;var s=st();if(!x.ok){if(x.e==='alindi'){s.d=today();if(x.s!=null)s.s=x.s;try{D().saveNow()}catch(e){}}try{D().say(YGM.msg(x.e),'sys')}catch(e){}draw();return}s.s=x.s;yerel()});return}
+  yerel()}
+function yerel(){var s=st(),r=R[s.s];var txt=give(r);s.d=today();s.n=(s.n||0)+1;var was=s.s;s.s=(s.s+1)%7;try{D().saveNow()}catch(e){}
   try{D().say('📅 Günlük giriş ödülü ('+(was+1)+'. gün): '+txt,'sys')}catch(e){}try{if(D().floatTxt&&G())D().floatTxt(G().px,G().py-60,'📅 '+(was+1)+'. gün ödülü!','#ffd77a')}catch(e){}
   draw()}
 var css='#ygt{position:fixed;inset:0;z-index:66;display:none;align-items:center;justify-content:center;background:rgba(5,3,15,.62);padding:12px;padding-top:max(12px,env(safe-area-inset-top))}#ygt.on{display:flex}'+
