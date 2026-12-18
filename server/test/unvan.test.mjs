@@ -15,6 +15,10 @@ async function gir(w, uid, nick, ek = {}) {
 }
 const yolla = async (w, s, m) => { s.a.la = 0; s.a.tit = 0; s.a.nkt = 0; await w.webSocketMessage(s, JSON.stringify(m)); };
 const cik = (s) => { s.kapali = true; s.a = {}; };
+/* istemci gibi: önce Firestore ad kilidini kendi hesabına alır, sonra kendi jetonuyla 'nkc' gönderir */
+const NKM = { 'ı': 'i', 'İ': 'i', 'ğ': 'g', 'Ğ': 'g', 'ü': 'u', 'Ü': 'u', 'ş': 's', 'Ş': 's', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c' };
+const anahtar = n => String(n).replace(/[ıİğĞüÜşŞöÖçÇ]/g, c => NKM[c]).toLowerCase().replace(/_/g, '');
+const adIste = async (w, s, uid, n, kilitAl = true) => { if (kilitAl && !adKilidi.has(anahtar(n))) adKilidi.set(anahtar(n), uid); await yolla(w, s, { t: 'nkc', n, tok: await jeton(uid) }); };
 async function adm(env, body) {
   const r = await W.fetch(new Request('https://dunya.yaxestgames.com/adm', { method: 'POST', headers: { origin: 'https://yaxestgames.com', 'content-type': 'application/json' }, body: JSON.stringify({ tok: await jeton(KURUCU), ...body }) }), env);
   return { s: r.status, j: await r.json() };
@@ -90,11 +94,11 @@ test('takma ad bir kez değişir, ikincisi reddedilir; eski adla giriş sunucuda
   const s = await gir(w, 'adUid00000001', 'Ilk');
   assert.equal(s.gelen.find(m => m.t === 'hi').me.nh, 1);
   const izle = await gir(w, 'adUid00000002', 'Izleyen');
-  await yolla(w, s, { t: 'nkc', n: 'Ikinci' });
+  await adIste(w, s, 'adUid00000001', 'Ikinci');
   const r1 = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r1.ok, 1, r1.e); assert.equal(r1.nh, 0);
   assert.equal(s.a.nick, 'Ikinci'); assert.equal(await w.resolvePk('Ikinci'), s.a.pk); assert.equal(await w.resolvePk('Ilk'), null);
   assert.deepEqual(izle.gelen.filter(m => m.t === 'nkn').pop(), { t: 'nkn', id: s.a.id, n: 'Ikinci' });
-  await yolla(w, s, { t: 'nkc', n: 'Ucuncu' });
+  await adIste(w, s, 'adUid00000001', 'Ucuncu');
   const r2 = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r2.ok, 0); assert.match(r2.e, /hakkını kullandın/); assert.equal(s.a.nick, 'Ikinci');
   /* istemcideki kaydı elle değiştirip girse de sunucudaki ad kalır */
   cik(s); const s2 = await gir(w, 'adUid00000001', 'Hileli');
@@ -105,21 +109,34 @@ test('takma ad değişikliği: alınmış ya da ayrılmış ada geçilemez, hak 
   const { dunya } = evren(), w = dunya('dunya-1');
   await gir(w, 'sahipUid00001', 'Dolu');
   const s = await gir(w, 'adUid00000003', 'Bos');
-  await yolla(w, s, { t: 'nkc', n: 'dolu' }); assert.match(s.gelen.filter(m => m.t === 'nkc').pop().e, /başka bir hesaba/);
-  await yolla(w, s, { t: 'nkc', n: 'Kurucu1' }); assert.match(s.gelen.filter(m => m.t === 'nkc').pop().e, /ayrılmış/);
-  await yolla(w, s, { t: 'nkc', n: 'a b' }); assert.equal(s.gelen.filter(m => m.t === 'nkc').pop().ok, 0);
-  await yolla(w, s, { t: 'nkc', n: 'Temiz' }); assert.equal(s.gelen.filter(m => m.t === 'nkc').pop().ok, 1);
+  await adIste(w, s, 'adUid00000003', 'dolu', false); assert.match(s.gelen.filter(m => m.t === 'nkc').pop().e, /başka bir hesaba/);
+  await adIste(w, s, 'adUid00000003', 'Kurucu1'); assert.match(s.gelen.filter(m => m.t === 'nkc').pop().e, /ayrılmış/);
+  await adIste(w, s, 'adUid00000003', 'a b', false); assert.equal(s.gelen.filter(m => m.t === 'nkc').pop().ok, 0);
+  await adIste(w, s, 'adUid00000003', 'Temiz'); assert.equal(s.gelen.filter(m => m.t === 'nkc').pop().ok, 1);
 });
 
 test('ad zorla "Oyuncu xxxx" yapıldıysa düzeltmek hak harcamaz; ad başkasının kilidine geçtiyse yeni ad kabul edilir', async () => {
   const { dunya } = evren(), w = dunya('dunya-1');
   await gir(w, 'asilUid000001', 'Kartal');
   const s = await gir(w, 'adUid00000004', 'kartal'); assert.match(s.a.nick, /^Oyuncu [0-9a-f]{4}$/);
-  await yolla(w, s, { t: 'nkc', n: 'Sahin' }); const r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 1); assert.equal(r.nh, 1);
+  await adIste(w, s, 'adUid00000004', 'Sahin'); const r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 1); assert.equal(r.nh, 1);
   /* Firestore ad kilidi başka hesaba geçmiş (eski oyuncu kaydında çakışma): istemcinin yeni adı ücretsiz kabul edilir */
   const e = await gir(w, 'eskiUid000009', 'Atmaca'); cik(e);
   adKilidi.set('atmaca', 'yeniSahip0009');
   const e2 = await gir(w, 'eskiUid000009', 'Doğan'); assert.equal(e2.a.nick, 'Doğan'); assert.equal(e2.gelen.find(m => m.t === 'hi').me.nh, 1);
+});
+
+test('takma ad: başka hesabın jetonuyla ya da kilidi başka hesapta olan adla değiştirilemez', async () => {
+  const { dunya } = evren(), w = dunya('dunya-1');
+  const s = await gir(w, 'adUid00000005', 'Birinci');
+  adKilidi.set('baskasinin', 'yabanciUid0001');
+  await adIste(w, s, 'adUid00000005', 'Baskasinin'); let r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 0); assert.match(r.e, /başka bir hesaba/);
+  /* B hesabının jetonu A'nın bağlantısından gönderilirse reddedilir */
+  adKilidi.set('ikincihesap', 'adUid00000006');
+  await yolla(w, s, { t: 'nkc', n: 'IkinciHesap', tok: await jeton('adUid00000006') }); r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 0); assert.match(r.e, /Oturum doğrulanamadı/);
+  /* jetonsuz istek reddedilir, hak harcanmaz */
+  await yolla(w, s, { t: 'nkc', n: 'Jetonsuz' }); r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 0); assert.equal(s.a.nick, 'Birinci');
+  await adIste(w, s, 'adUid00000005', 'Kendi'); r = s.gelen.filter(m => m.t === 'nkc').pop(); assert.equal(r.ok, 1, r.e); assert.equal(s.a.nick, 'Kendi');
 });
 
 test('mevcut oyuncu verisi bozulmaz: profil alanları korunur, ad aynı kalır', async () => {

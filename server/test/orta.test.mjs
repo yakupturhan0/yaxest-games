@@ -57,6 +57,15 @@ test('Turnstile: başka alan adından gelen doğrulama ya da alan adı olmayan y
   assert.ok(!(await baglan(w, 'uidHost654321', 'Dort', { ts: 'x' })).a.id);
 });
 
+test('Turnstile: bot sürüsünün başarısız denemeleri kapıyı açamaz; yalnız hatalı gizli anahtar sigortayı açar', async () => {
+  const { dunya } = evren({ TS_KEY: 'k', TS_SECRET: 's' }), w = dunya('dunya-1');
+  disari.turnstile = { success: false, 'error-codes': ['invalid-input-response'] };
+  for (let i = 0; i < 8; i++) assert.ok(!(await baglan(w, 'botHesapUid' + i, 'Bot' + i, { ts: 'sahte', ip: '10.9.0.' + i })).a.id, 'bot ' + i);
+  for (let i = 0; i < 4; i++) assert.ok(!(await baglan(w, 'botBosUid000' + i, 'Bos' + i, { ip: '10.8.0.' + i })).a.id, 'jetonsuz ' + i);
+  disari.turnstile = { success: false, 'error-codes': ['invalid-input-secret'] };
+  assert.ok((await baglan(w, 'gercekOyuncu01', 'Gercek', { ts: 'jeton' })).a.id, 'anahtar hatalıysa gerçek oyuncu dışarıda kalmaz');
+});
+
 let gecti = 0;
 for (const [ad, f] of testler) {
   try { await f(); gecti++; console.log('✓', ad); } catch (e) { console.log('✗', ad, '\n ', e.stack.split('\n').slice(0, 3).join('\n  ')); process.exitCode = 1; }

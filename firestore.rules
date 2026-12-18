@@ -5,9 +5,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
-    // Yönetici e-posta adresiyle değil Firebase hesap kimliğiyle (uid) tanınır ve e-postası doğrulanmış olmalıdır.
-    // YONETICI_UID_BURAYA yerine kendi uid'ini yaz: Firebase konsolu → Authentication → Users → "User UID" sütunu.
-    // Sunucudaki ADMIN_UIDS ile aynı liste olmalı. Yer tutucu değiştirilmezse kimse yönetici olmaz (güvenli taraf).
+    // Yönetici: kurucunun e-posta adresi ve bu adresin doğrulanmış olması şartı.
     function isAdmin() { return signedIn() && request.auth.token.email == 'yakupt196@gmail.com' && request.auth.token.email_verified == true; }
 
     // Oyuncunun bulut yedeği: yalnızca sahibi okur, yazar ve siler.
@@ -21,7 +19,11 @@ service cloud.firestore {
     // Takma ad kilidi: herkes "bu ad alınmış mı" diye bakabilir, adı yalnızca kendine alır ve yalnızca kendi adını bırakır.
     match /nicks/{n} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      // Kilit yalnızca uid, nick ve t alanlarını taşır; ad 3-16 karakter, belge adı en çok 16 karakter (çöp ya da dev belge açılamaz).
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','nick','t'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() >= 3 && request.resource.data.nick.size() <= 16
+        && n.size() >= 1 && n.size() <= 16;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 

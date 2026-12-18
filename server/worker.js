@@ -304,14 +304,16 @@ export class World {
     const k = 'tv:' + pk, v = await this.g(k, 0); if (v && now - v < 864e5) return true;
     /* sigorta: anahtar yanlış girilirse herkes dışarıda kalmasın. Son 30 dk'da hiç başarılı doğrulama yokken 3+ farklı oyuncu
        başarısız olduysa ayar bozuk sayılır ve kapı açılır (gerçek oyuncular doğrulanabiliyorsa bot sel'i bunu tetikleyemez). */
-    const red = () => { const W = 18e5; this.tsH = (this.tsH || []).filter(x => now - x.t < W && x.pk !== pk); this.tsH.push({ t: now, pk }); if (this.tsH.length > 200) this.tsH.shift();
-      const bozuk = (!this.tsOk || now - this.tsOk > W) && this.tsH.length >= 3; if (bozuk && !this.tsUy) { this.tsUy = now; console.log('TURNSTILE: başarılı doğrulama yok, sigorta açıldı (TS_KEY/TS_SECRET kontrol edin)'); } return bozuk; };
+    /* Başarısız doğrulama artık kapıyı hiçbir zaman açmaz (eskiden 3 başarısız hesap sigortayı açabiliyordu; bot sürüsü bunu tetikleyebilirdi).
+       Sigorta yalnızca Cloudflare gizli anahtarın hatalı olduğunu söylediğinde açılır: bunu yalnızca ayarı yapan kişi bozabilir. */
+    const red = () => false;
+    const ayarBozuk = () => { if (!this.tsUy) { this.tsUy = now; console.log('TURNSTILE: TS_SECRET hatalı, sigorta açıldı (anahtarı kontrol edin)'); } return true; };
     tok = String(tok || ''); if (!tok || tok.length > 4096) return red();
     let j; try { const f = new FormData(); f.append('secret', this.env.TS_SECRET); f.append('response', tok); if (ip) f.append('remoteip', ip);
       j = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })).json(); }
     /* Cloudflare'e ulaşılamazsa artık herkes geçmiyor: yalnızca daha önce doğrulanmış hesap geçer, yeni hesap kapıda kalır */
     catch (e) { return !!v; }
-    if (j && Array.isArray(j['error-codes']) && j['error-codes'].includes('invalid-input-secret')) { console.log('TURNSTILE: TS_SECRET geçersiz'); return red(); }
+    if (j && Array.isArray(j['error-codes']) && (j['error-codes'].includes('invalid-input-secret') || j['error-codes'].includes('missing-input-secret'))) return ayarBozuk();
     const hostOk = typeof j.hostname === 'string' && /(^|\.)yaxestgames\.com$|^localhost$/.test(j.hostname);
     if (j && j.success && hostOk) { this.tsOk = now; this.tsUy = 0; await this.state.storage.put(k, now); return true; }
     console.log('TURNSTILE: doğrulanmadı', JSON.stringify({ hata: j && j['error-codes'], host: j && j.hostname, basari: !!(j && j.success) }));
@@ -694,6 +696,8 @@ export class World {
       const AQ = await this.g('adm:' + rec.pk, []); AQ.push(q); await this.s('adm:' + rec.pk, AQ.slice(-30));
       const w = this.byPk(rec.pk); if (w) this.snd(w, { t: 'adm', q });
       await this.alog({ op: '💳 iade', pk: rec.pk, d: rec.sku + ' · ' + (rec.oid || '') + ' · −' + gr.gem + ' 💎' + (gr.g ? ' −' + gr.g + ' 🪙' : '') });
+      /* elmas/altın oyuncunun cihazında tutulduğu için düşme isteği yok sayılabilir; iade edenin değer aktarması inceleme bitene dek kapalı */
+      if (!(await this.g('sus:' + rec.pk, null))) { const why = '💳 Google Play iadesi: ' + rec.sku; await this.s('sus:' + rec.pk, { t: now, n: '', why }); const sx = await this.g('susx', {}); sx[rec.pk] = { n: '', t: now, why }; const ks = Object.keys(sx); if (ks.length > 200) delete sx[ks[0]]; await this.s('susx', sx); await this.alog({ op: '🛡 karantina', pk: rec.pk, d: why }); }
       n++;
     }
     await this.state.storage.put('vdT', now);
@@ -761,8 +765,14 @@ export class World {
     if (n === a.nick) return R(0, 'Bu zaten senin adın.');
     if (!zorla && hak < 1) return R(0, 'Takma ad değiştirme hakkını kullandın.');
     if (bad(n) || (!a.adm && reserved(n))) return R(0, 'Bu ad ayrılmış ya da uygun değil.');
-    const key = n.toLocaleLowerCase('tr'), cur = await this.g('nk:' + key, null);
-    if (cur && cur !== a.pk && !(m.tok && (await nickOwned(m.tok, n, await verify(m.tok))))) return R(0, 'Bu takma ad başka bir hesaba ait.');
+    /* jeton bu bağlantının hesabına ait olmalı ve istemcinin önce aldığı Firestore ad kilidi bu hesapta olmalı
+       (başka hesabın jetonuyla ya da kilidi başkasındaki adla değişiklik yapılamaz) */
+    const tu = m.tok ? await verify(m.tok) : null;
+    if (!tu || (await pkOf(tu)) !== a.pk) return R(0, 'Oturum doğrulanamadı, sayfayı yenileyip tekrar dene.');
+    const sahip = await nickOwner(m.tok, n);
+    if (sahip === null) return R(0, 'Ad kaydına şu an ulaşılamıyor, biraz sonra tekrar dene.');
+    if (sahip !== tu) return R(0, 'Bu takma ad başka bir hesaba ait.');
+    const key = n.toLocaleLowerCase('tr');
     const eski = a.nick; p.n = n; p.nk = n; if (!zorla && !a.adm) p.nc = (p.nc | 0) + 1; await this.saveP(a.pk, p);
     await this.s('nk:' + key, a.pk); if (eski && eski.toLocaleLowerCase('tr') !== key && (await this.g('nk:' + eski.toLocaleLowerCase('tr'), null)) === a.pk) await this.del('nk:' + eski.toLocaleLowerCase('tr'));
     if (a.cg) { const C = await this.g('c:' + a.cg, null); if (C && C.mem[a.pk]) { C.mem[a.pk].n = n; await this.s('c:' + a.cg, C); } }

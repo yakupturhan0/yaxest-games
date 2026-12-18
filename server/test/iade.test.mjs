@@ -34,6 +34,8 @@ test('iade edilen elmas paketi geri alınır, oyuncuya hemen gider, günlüğe y
   assert.equal(q.k, 'take'); assert.deepEqual(q.it, { gem: 504 }); assert.equal(q.g, 0);
   assert.equal(A.son('adm').q.id, q.id, 'bağlı oyuncuya hemen gönderilmeli');
   assert.ok((await w.g('alog', [])).some(e => e.op === '💳 iade' && e.pk === PK && /504/.test(e.d)));
+  /* iade eden oyuncu karantinada: takas, pazar ve hediye inceleme bitene dek kapalı */
+  assert.ok(await w.susp(PK), 'iade eden hesap karantinaya alınmalı'); assert.match((await w.g('susx', {}))[PK].why, /iadesi/);
 });
 test('aynı iade ikinci taramada bir daha düşülmez', async () => {
   const { w, A } = await kur();
