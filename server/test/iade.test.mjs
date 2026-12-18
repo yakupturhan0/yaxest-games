@@ -31,7 +31,9 @@ test('iade edilen elmas paketi geri alınır, oyuncuya hemen gider, günlüğe y
   iadeler = [{ purchaseToken: TOK, orderId: 'GPA.1234', voidedReason: 1 }];
   const r = await tara(w); assert.deepEqual([r.ok, r.n], [true, 1]);
   const q = (await w.g('adm:' + PK, []))[0];
-  assert.equal(q.k, 'take'); assert.deepEqual(q.it, { gem: 504 }); assert.equal(q.g, 0);
+  assert.equal(q.k, 'take'); assert.deepEqual(q.it, {}); assert.equal(q.g, 0); assert.deepEqual([q.gm, q.gs], [504, 1]);
+  /* elmas sunucudaki cüzdandan düşülür (satın almada eklenen 504 geri alınır) */
+  const W = await w.g('wl:' + PK, null); assert.equal(W.g, 0); assert.ok(W.j.some(x => x.d === -504 && /iade/.test(x.n)));
   assert.equal(A.son('adm').q.id, q.id, 'bağlı oyuncuya hemen gönderilmeli');
   assert.ok((await w.g('alog', [])).some(e => e.op === '💳 iade' && e.pk === PK && /504/.test(e.d)));
   /* iade eden oyuncu karantinada: takas, pazar ve hediye inceleme bitene dek kapalı */
@@ -51,7 +53,8 @@ test('iade edilen alımın jetonu tekrar gönderilirse elmas verilmez', async ()
 test('Başlangıç Paketi iadesinde 300 elmas ve 10.000 altın geri alınır', async () => {
   const { w, A } = await kur();
   await satinAl(w, A, 'starter_pack', TOK2); iadeler = [{ purchaseToken: TOK2 }]; await tara(w);
-  const q = (await w.g('adm:' + PK, []))[0]; assert.deepEqual([q.g, q.it.gem], [10000, 300]);
+  const q = (await w.g('adm:' + PK, []))[0]; assert.deepEqual([q.g, q.gm], [10000, 300]);
+  const W = await w.g('wl:' + PK, null); assert.ok(W.j.some(x => x.d === -300)); assert.ok(W.g >= 0 && W.g <= 120, 'yalnız sandıktan gelen elmas iadesi kalabilir');
 });
 test('bilinmeyen jeton yok sayılır, başka oyuncuya dokunulmaz', async () => {
   const { w, A } = await kur();

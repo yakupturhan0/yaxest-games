@@ -35,6 +35,21 @@ export function unvanCoz(ti, o) {
   if (ti.startsWith('g:')) { const g = (Array.isArray(o.ut) ? o.ut : []).find(x => x && x.i === ti); return g ? { i: g.i, t: g.t, r: Math.max(1, Math.min(NADIR_MAX_VERILEN, g.r | 0)) } : null; }
   return null;
 }
+/* Başarım unvanının sunucuda doğrulanabilen kısmı. Seviye unvanları sunucu defterindeki seviyeyle kesin denetlenir;
+   cihazda sayılan başarımlar (canavar, yürüyüş, fotoğraf…) sunucuda kanıtlanamaz, bu yüzden nadirliğe göre en az seviye ve
+   sunucuda ölçülen çevrimiçi süre istenir. Karantinadaki hesap en çok "nadir" (2) unvan taşıyabilir.
+   c: { lv: defterdeki seviye, pm: sunucuda ölçülen çevrimiçi ms, sus: karantinada mı } */
+export const SEVIYE_UNVAN = { kidem: 20, efsane: 50, yaritanri: 100 };
+export function basarimIzin(ti, c) {
+  c = c || {}; const id = String(ti || '').slice(2), b = BASARIM[id]; if (!b) return false;
+  const lv = c.lv | 0, pm = +c.pm || 0, r = b[1];
+  if (SEVIYE_UNVAN[id]) return lv >= SEVIYE_UNVAN[id] && !(c.sus && r > 2);
+  if (c.sus && r > 2) return false;
+  if (r >= 4) return lv >= 30 && pm >= 36e5;
+  if (r === 3) return lv >= 15;
+  if (r === 2) return lv >= 5;
+  return true;
+}
 /* herkese gönderilen kısa biçim (kimlik gitmez) */
 export const unvanPub = u => u ? { t: u.t, r: u.r } : null;
 /* takma ad: 3-16 harf/rakam/alt çizgi (istemcideki nickOk ile aynı) */

@@ -4,7 +4,8 @@
    Sosyal katman: arkadaş, DM, parti, takas, düello, klan, emote, dünya çanı. Kalıcı veri DO depolamasında (SQLite). */
 import { DEGER } from './degerler.js';
 import { pakTemizle, pakTemizleHam } from './kurucu.js';
-import { unvanCoz, unvanPub, unvanMetni, adGecerli, adHakki, NADIR_MAX_VERILEN } from './unvan.js';
+import { unvanCoz, unvanPub, unvanMetni, adGecerli, adHakki, NADIR_MAX_VERILEN, basarimIzin } from './unvan.js';
+import { wlOp, urun, defterPayi, butce, seviyeler, sandikAc, rastgele, ozet, gun } from './elmas.js';
 const PROJECT = 'yaxest-games';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAXP = 150, WORLDS = 5, NEAR = 1800, WORLD_PX = 520 * 48, MAX_SPEED = 900;
@@ -13,7 +14,7 @@ const TTL = { pt: 60e3, tr: 60e3, du: 60e3 }, WEEK = 7 * 864e5;
 /* Ortak veri (profil, klan, takma ad, DM, sıralama) merkezsizdir: her anahtar, adının özetine göre 5 dünyadan birinde tutulur
    (shard). Herhangi bir dünya, sahibi olan dünyaya /kv ile sorar; tek hata noktası ve tek yük merkezi yoktur.
    Eski veri Dünya 1'de duruyorsa okuma bulamayınca oraya da bakar (taşıma gerekmez). Canlı olanlar dünyaya özel kalır. */
-const SHARED = k => /^(u:|c:|nk:|d:|ban:|mt:|adm:|sn:|ak:|sus:|iap:|rc:|rf:|rfn:|lg:|rip:)/.test(k) || k === 'cidx' || k === 'lb' || k === 'rp' || k === 'bugs' || k === 'bell' || k === 'bidx' || k === 'susx' || k === 'alog' || k === 'mkx' || k === 'evx';
+const SHARED = k => /^(u:|c:|nk:|d:|ban:|mt:|adm:|sn:|ak:|sus:|iap:|rc:|rf:|rfn:|lg:|rip:|wl:)/.test(k) || k === 'cidx' || k === 'lb' || k === 'rp' || k === 'bugs' || k === 'bell' || k === 'bidx' || k === 'susx' || k === 'alog' || k === 'mkx' || k === 'evx' || k === 'gmhx';
 const shardOf = k => { let h = 2166136261; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return (h % WORLDS) + 1; };
 const KINDS = ['fr', 'pt', 'tr', 'du', 'cl', 'gf'];
 const WAGERS = [0, 100, 500, 1000, 5000];
@@ -44,6 +45,12 @@ async function nickOwner(tok, nick) {
     if (r.status === 404) return ''; if (r.status !== 200) return null; const j = await r.json(); return (j.fields && j.fields.uid && j.fields.uid.stringValue) || ''; } catch (e) { return null; }
 }
 async function verify(tok) { const pl = await verifyPl(tok); return pl ? pl.sub : null; }
+/* hesabın açılış zamanı (ms): Firebase Auth, oyuncunun kendi kimlik jetonuyla; alınamazsa 0. Anahtar istemcide de açık duran web anahtarıdır (gizli değil). */
+const FB_KEY = 'AIzaSyAquEUdjIx1NJabzsdQETMD6rLlZe5n4a0';
+async function hesapAcilis(tok) {
+  try { const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: String(tok || '') }) });
+    if (!r.ok) return 0; const j = await r.json(); return +(j.users && j.users[0] && j.users[0].createdAt) || 0; } catch (e) { return 0; }
+}
 /* Yönetici yetkisi e-posta adresine değil Firebase hesap kimliğine (uid) bağlıdır: liste sunucu ortamındaki ADMIN_UIDS değişkenindedir
    (virgülle ayrılmış). Değişken boşsa kimse yönetici değildir (kapalı başarısızlık). E-postası doğrulanmamış hesap hiçbir zaman yönetici sayılmaz. */
 const admUids = env => String((env && env.ADMIN_UIDS) || '').split(',').map(x => x.trim()).filter(x => /^[\w-]{6,128}$/.test(x));
@@ -210,7 +217,7 @@ export class World {
   async rd(w, k) { if (w === this.me()) { const v = await this.state.storage.get(k); return v === undefined ? null : v; } return (await (await this.kv(w, { op: 'g', k })).json()).v; }
   async fetch(req) {
     const pn = new URL(req.url).pathname;
-    if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); if (b.op === 'lg' && /^lg:p[0-9a-f]{14}$/.test(b.k)) return new Response(JSON.stringify(await lgOp(this.state.storage, b))); return new Response('bad', { status: 400 }); }
+    if (pn === '/kv') { const b = await req.json(); if (!SHARED(String(b.k))) return new Response('no', { status: 400 }); if (b.op === 'g') { const v = await this.state.storage.get(b.k); return new Response(JSON.stringify({ v: v === undefined ? null : v })); } if (b.op === 's') { await this.state.storage.put(b.k, b.v); return new Response('{}'); } if (b.op === 'd') { await this.state.storage.delete(b.k); return new Response('{}'); } if (b.op === 'mk' && b.k === 'mkx') return new Response(JSON.stringify(await this.mkApply(b))); if (b.op === 'ev' && b.k === 'evx') return new Response(JSON.stringify(await this.evApply(b))); if (b.op === 'lg' && /^lg:p[0-9a-f]{14}$/.test(b.k)) return new Response(JSON.stringify(await lgOp(this.state.storage, b))); if (b.op === 'wl' && /^wl:p[0-9a-f]{14}$/.test(b.k)) return new Response(JSON.stringify(await wlOp(this.state.storage, b))); return new Response('bad', { status: 400 }); }
     const wh = +req.headers.get('x-world') || 0; if (wh && wh !== this.wn) { this.wn = wh; await this.state.storage.put('_wn', wh); }
     if (pn === '/olcum') { try { await this.omFlush(); } catch (e) {} const day = Math.floor((Date.now() + 3 * 36e5) / 864e5), o = {}; for (let d = day - 40; d <= day; d++) { const v = await this.state.storage.get('oy:' + d); if (v) o[d] = v; } return new Response(JSON.stringify(o)); }
     if (pn === '/mh') { /* misafir hunisi (yalnızca dunya-1): mh:<gün> = {b:{id:1}, 3:{..}, c:{..}, k:{..}}; kimlik cihazda üretilen rastgele kısa koddur, kişisel veri değildir */
@@ -277,6 +284,8 @@ export class World {
   setA(w, f) { const a = this.A(w); f(a); try { w.serializeAttachment(a); } catch (e) {} return a; }
   /* ---- defter ---- */
   async lg(pk, body) { const k = 'lg:' + pk, w = shardOf(k), b = { ...body, op: 'lg', k }; return w === this.me() ? await lgOp(this.state.storage, b) : await (await this.kv(w, b)).json(); }
+  /* elmas cüzdanı (server/elmas.js): tek yazıcı, cüzdanın dünyası */
+  async wl(pk, body) { const k = 'wl:' + pk, w = shardOf(k), b = { ...body, op: 'wl', k }; return w === this.me() ? await wlOp(this.state.storage, b) : await (await this.kv(w, b)).json(); }
   /* Devretmeden önce sahiplik kontrolü. Defter eskiyse ya da yetmiyorsa istemciden hemen yeni anlık görüntü istenir ve
      istek (m verilmişse) bir kez otomatik yeniden gönderilir; yeniden gönderilen istek yine yetmezse reddedilir ve yöneticiye kaydedilir. */
   /* o: { m: yeniden gönderilecek istek, take: kontrol edip düş, quiet: oyuncuya mesaj yok, late: snq'yu çağıran gönderecek } */
@@ -347,7 +356,8 @@ export class World {
     if (p.cl) { const C = await this.g('c:' + p.cl, null); if (C && C.mem[pk]) { cg = p.cl; C.mem[pk].n = nick; await this.s('c:' + p.cl, C); } else p.cl = null; }
     await this.saveP(pk, p); if (!nkWhy && nick !== 'Oyuncu') await this.s('nk:' + nick.toLocaleLowerCase('tr'), pk);
     /* unvan: istemcinin seçtiği kimlik sunucuda çözülür; kurucu hesabı seçim yapmamışsa Kurucu unvanını taşır */
-    const un = unvanCoz(m.ti == null && isAdm ? 'kurucu' : m.ti, { adm: isAdm, ut: p.ut });
+    let un = unvanCoz(m.ti == null && isAdm ? 'kurucu' : m.ti, { adm: isAdm, ut: p.ut });
+    if (un && un.i.startsWith('a:') && !(await this.unvanIzin(pk, un.i))) un = null;
     const a = { ip: prev.ip || '', id: rid(8), pk, nick, un: unvanPub(un), ti: un ? un.i : '', ap: ap ? pakTemizle(JSON.parse(ap), isAdm) : null, lv: int(m.lv, 1, 150), adm: isAdm ? 1 : 0, ev: vpl.email_verified === true ? 1 : 0, x: num(m.x, 0, WORLD_PX), y: num(m.y, 0, WORLD_PX), pt: now, ct: 0, cg, w: p.w, l: p.l, mu: mtv > now ? mtv : 0 };
     ws.serializeAttachment(a);
     const roster = this.all().map(w => this.A(w)).filter(x => x.id && x.id !== a.id).map(pub);
@@ -355,7 +365,9 @@ export class World {
     this.bc({ t: 'join', p: pub(a) }, ws);
     await this.fl(ws); await this.notifyFriends(pk);
     if (cg) await this.clanPush(cg);
-    const aq = await this.g('adm:' + pk, []); for (const q of aq.slice(0, 20)) this.snd(ws, { t: 'adm', q });
+    let aq = await this.g('adm:' + pk, []);
+    try { aq = await this.elmasGiris(ws, a, m, vpl, aq, now); } catch (e) {}
+    for (const q of aq.slice(0, 20)) this.snd(ws, { t: 'adm', q });
   }
   async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > 5000) return;
@@ -386,6 +398,7 @@ export class World {
       /* Kayıp Kent Esthar: günde 1 fetih, sunucu saatiyle (Türkiye günü). Kayıt hesaba bağlı, tüm dünyalarda ortak (ak:<pk>) */
       case 'iapc': return this.snd(ws, { t: 'iapc', live: !!(this.env.GP_SA && this.env.GP_PKG) });
       case 'iap': return this.iap(ws, a, m, now);
+      case 'gq': case 'gd': case 'gc': case 'gb': case 'gf': return this.elmas(ws, a, m, now);
       case 'akq': case 'akc': {
         if (now - (a.akt || 0) < 800) return; this.setA(ws, q => { q.akt = now; });
         const today = Math.floor((now + 3 * 3600e3) / 864e5), rq = int(m.rq, 0, 1e9);
@@ -661,6 +674,7 @@ export class World {
       if (Math.min(lr.dupe || 0, lr.gain) > 2000 + rate) why.push('devredilen değer geri geldi: ' + Math.round(lr.dupe));
     }
     if (why.length && !(await this.g('sus:' + a.pk, null))) { await this.s('sus:' + a.pk, { t: now, n: a.nick, why: why.join(', ') }); const sx = await this.g('susx', {}); sx[a.pk] = { n: a.nick, t: now, why: why.join(', ').slice(0, 120) }; const ks = Object.keys(sx); if (ks.length > 200) delete sx[ks[0]]; await this.s('susx', sx); await this.alog({ op: '🛡 karantina', pk: a.pk, n: a.nick, d: why.join(', ') }); }
+    try { await this.elmasSeviye(ws, a, o, why.length); } catch (e) {}
   }
   /* Satın alma: Google'a sorulur, her jeton bir kez sayılır. first:1 ilk onayda; aynı jeton tekrar gelirse first:0 (istemci yalnız yerelde verilmemişse verir). */
   async iap(ws, a, m, now) {
@@ -671,12 +685,26 @@ export class World {
     if (now - (a.iapt || 0) < 1500) return R({ ok: false, e: 'hizli' }); this.setA(ws, x => { x.iapt = now; });
     const k = 'iap:' + await sha(tok), prev = await this.g(k, null);
     if (prev && prev.v) return R({ ok: false, e: 'iptal' }); /* Google Play iadesi yapılmış alım bir daha verilmez */
-    if (prev) return prev.pk === a.pk ? R({ ok: true, first: 0 }) : R({ ok: false, e: 'baska' });
+    if (prev) {
+      if (prev.pk !== a.pk) return R({ ok: false, e: 'baska' });
+      if (prev.w === undefined) return R({ ok: true, first: 0 }); /* eski kayıt: elmas o zaman cihazda verilmişti */
+      if (!prev.w) { await this.iapVer(a.pk, k, prev); }
+      const W = (await this.wl(a.pk, { a: 'get' })).W; return R({ ok: true, first: 0, sv: 1, rw: prev.rw || [], g: W ? W.g : 0 });
+    }
     let v; try { v = await gpVerify(this.env, sku, tok); } catch (e) { return R({ ok: false, e: 'gecici' }); }
     if (!v.ok) { await this.alog({ op: '💳 red', pk: a.pk, n: a.nick, d: sku + ' ' + v.e }); return R({ ok: false, e: v.e || 'gecersiz' }); }
-    await this.s(k, { pk: a.pk, sku, t: now, oid: v.oid });
+    const rec = { pk: a.pk, sku, t: now, oid: v.oid, w: 0, rw: sku === 'starter_pack' ? sandikAc('efsane', rastgele) : [] };
+    await this.s(k, rec);
     await this.alog({ op: v.test ? '💳 test alımı' : '💳 satın alma', pk: a.pk, n: a.nick, d: sku + ' · ' + v.oid });
-    return R({ ok: true, first: 1 });
+    const lsq = await this.iapVer(a.pk, k, rec), W = (await this.wl(a.pk, { a: 'get' })).W;
+    return R({ ok: true, first: 1, sv: 1, rw: rec.rw, g: W ? W.g : 0, lsq });
+  }
+  /* doğrulanan alımı cüzdana (elmas) ve deftere (Başlangıç Paketi'nin altını ve sandığı) işler; iki işlem de cc ile tekrar güvenlidir */
+  async iapVer(pk, k, rec) {
+    const gr = IAP_GRANT[rec.sku] || {}, dp = defterPayi(rec.rw || []);
+    const r = await this.wl(pk, { a: 'add', n: (gr.gem || 0) + dp.gem, cc: k, why: 'satın alma ' + rec.sku }); if (!r.ok) return 0;
+    let sq = 0; if (gr.g || dp.g || Object.keys(dp.it).length) { const c = await this.credit(pk, (gr.g || 0) + dp.g, dp.it, { cc: k }); sq = c.sq || 0; }
+    rec.w = 1; await this.s(k, rec); return sq;
   }
   async iadeTara(now) {
     if (!(this.env.GP_SA && this.env.GP_PKG)) return { ok: false, e: 'cfg' };
@@ -692,7 +720,9 @@ export class World {
       if (!rec || rec.v) continue;
       rec.v = now; rec.vr = int(v.voidedReason, 0, 99); await this.s(k, rec);
       const gr = IAP_GRANT[rec.sku]; if (!gr) continue;
-      const q = { id: rid(8), k: 'take', at: now, g: gr.g || 0, it: { gem: gr.gem }, msg: '💳 Google Play iadesi' };
+      /* elmas cüzdandan düşülür; bakiye yetmezse eksiye iner (borç), sonraki kazançlardan kapanır */
+      await this.elmasEkle(rec.pk, -gr.gem, 'Google Play iadesi ' + rec.sku, 'iade:' + k, 1);
+      const q = { id: rid(8), k: 'take', at: now, g: gr.g || 0, it: {}, gm: gr.gem, gs: 1, msg: '💳 Google Play iadesi' };
       const AQ = await this.g('adm:' + rec.pk, []); AQ.push(q); await this.s('adm:' + rec.pk, AQ.slice(-30));
       const w = this.byPk(rec.pk); if (w) this.snd(w, { t: 'adm', q });
       await this.alog({ op: '💳 iade', pk: rec.pk, d: rec.sku + ' · ' + (rec.oid || '') + ' · −' + gr.gem + ' 💎' + (gr.g ? ' −' + gr.g + ' 🪙' : '') });
@@ -731,7 +761,8 @@ export class World {
     const st = await this.g('rfn:' + by, { n: 0, d: 0, l: [] }); if (st.n >= REF_MAX) return R({ ok: false, e: 'dolu' });
     st.n++; st.l = (st.l || []).concat([{ n: clean(a.nick, 16), t: now, d: 0 }]).slice(-REF_MAX);
     await this.s('rfn:' + by, st); await this.s('rf:' + a.pk, { by, t: now, done: 0, n: clean(a.nick, 16) }); if (a.ip) await this.s(ipk, ipr.concat([now]).slice(-10));
-    const q = { id: rid(8), k: 'give', at: now, g: 5000, it: { gem: 50, 'm:pt_x': 3 }, msg: '🤝 Davetle geldin, hoş geldin hediyesi' };
+    await this.elmasEkle(a.pk, 50, 'davetle geldin', 'rf:' + a.pk);
+    const q = { id: rid(8), k: 'give', at: now, g: 5000, it: { 'm:pt_x': 3 }, gm: 50, gs: 1, msg: '🤝 Davetle geldin, hoş geldin hediyesi' };
     const L = await this.g('adm:' + a.pk, []); L.push(q); await this.s('adm:' + a.pk, L.slice(-30)); this.snd(ws, { t: 'adm', q });
     await this.alog({ op: '🤝 davet', pk: a.pk, n: a.nick, d: 'davet eden: ' + (st.nick || by) });
     return R({ ok: true, by: st.nick || '' });
@@ -741,18 +772,102 @@ export class World {
     if (lv < 15 || (pm || 0) < REF_MIN_PM) return; const r = await this.g('rf:' + pk, null); if (!r || r.done) return; if (await this.susp(pk)) return;
     r.done = 1; r.dt = now; await this.s('rf:' + pk, r);
     const st = await this.g('rfn:' + r.by, { n: 0, d: 0, l: [] }); st.d = (st.d || 0) + 1; (st.l || []).forEach(x => { if (x.n === r.n) x.d = 1; }); await this.s('rfn:' + r.by, st);
-    const q = { id: rid(8), k: 'give', at: now, g: 15000, it: { gem: 150 }, msg: '🤝 Davet ödülü: ' + clean(nick, 16) + ' 15. seviyeye ulaştı' };
+    await this.elmasEkle(r.by, 150, 'davet ödülü: ' + clean(nick, 16), 'rfd:' + pk);
+    const q = { id: rid(8), k: 'give', at: now, g: 15000, it: {}, gm: 150, gs: 1, msg: '🤝 Davet ödülü: ' + clean(nick, 16) + ' 15. seviyeye ulaştı' };
     const L = await this.g('adm:' + r.by, []); L.push(q); await this.s('adm:' + r.by, L.slice(-30));
     const w = this.byPk(r.by); if (w) this.snd(w, { t: 'adm', q });
     await this.alog({ op: '🤝 davet ödülü', pk: r.by, d: nick + ' sv15' });
+  }
+  /* ---- elmas (server/elmas.js) ----
+     Elmas bakiyesi yalnız sunucudaki cüzdandadır (wl:<pk>). İstemcideki P.gem yalnızca gösterim kopyasıdır. */
+  async unvanIzin(pk, ti) {
+    let L = null; try { L = (await this.lg(pk, { a: 'get' })).L; } catch (e) { return true; } /* kayda ulaşılamazsa unvan düşürülmez */
+    return basarimIzin(ti, { lv: L ? L.lv || 1 : 1, pm: L ? L.pm || 0 : 0, sus: !!(await this.susp(pk)) });
+  }
+  async elmasGor(ws, pk, ek) { try { const W = (await this.wl(pk, { a: 'get' })).W; if (ws) this.snd(ws, { ...ozet(W, gun(Date.now())), ...(ek || {}) }); return W; } catch (e) { return null; } }
+  /* sunucunun aracılık ettiği elmas girişi/çıkışı (davet, yönetici, iade); cc aynı olayın iki kez işlenmesini önler */
+  async elmasEkle(pk, n, why, cc, neg) {
+    try { const r = await this.wl(pk, { a: 'add', n, why, cc, neg: neg ? 1 : 0 }); const w = this.byPk(pk); if (w && r.ok) this.snd(w, ozet(r.W, gun(Date.now()))); return r; } catch (e) { return { ok: 0 }; }
+  }
+  /* girişte: cüzdan yoksa cihazdaki elmas bütçeye kadar taşınır (fazlası bekletilir), kuyrukta bekleyen eski elmas kalemleri cüzdana işlenir */
+  async elmasGiris(ws, a, m, vpl, aq, now) {
+    const pk = a.pk; let W = (await this.wl(pk, { a: 'get' })).W;
+    if (!W || !W.init) {
+      const cl = int(m.gem, 0, 1e9), lvs = seviyeler(m.gl);
+      let L = null; try { L = (await this.lg(pk, { a: 'get' })).L; } catch (e) {}
+      const tavan = L ? L.lv || 1 : 1, lvB = {}; for (const c in lvs) lvB[c] = Math.min(lvs[c], tavan);
+      const ac = await hesapAcilis(m.tok), rf = await this.g('rf:' + pk, null), rfn = await this.g('rfn:' + pk, null);
+      const ek = (rf ? 50 : 0) + int(rfn && rfn.d, 0, 1e3) * 150, bt = butce(ac, lvB, ek), dl = m.dl && typeof m.dl === 'object' ? m.dl : {};
+      const why = 'cihazda ' + cl + ', hesap ' + (ac ? new Date(ac).toISOString().slice(0, 10) : 'tarihi alınamadı') + ', bütçe ' + bt;
+      const r = await this.wl(pk, { a: 'init', client: cl, butce: bt, lvs, gd: m.gd ? gun(now) : -1, cd: int(dl.d, -1, 1e7), cs: int(dl.s, 0, 6), why });
+      if (r.ok && !r.zaten) {
+        await this.alog({ op: '💎 elmas geçişi', pk, n: a.nick, d: why + ' → ' + (r.al || 0) + ' kabul' + (r.bek ? ', ' + r.bek + ' bekletildi' : '') });
+        if (r.bek > 0) { const hx = await this.g('gmhx', {}); hx[pk] = { n: a.nick, t: now, bek: r.bek, why: why.slice(0, 120) }; const ks = Object.keys(hx); if (ks.length > 300) delete hx[ks[0]]; await this.s('gmhx', hx); }
+      }
+      W = r.W;
+    }
+    let ch = 0;
+    for (const q of aq) if (q && q.it && q.it.gem && !q.gs) { const n = int(q.it.gem, 0, 1e6); await this.wl(pk, { a: 'add', n: (q.k === 'take' ? -1 : 1) * n, cc: 'adm:' + q.id, why: q.msg || 'yönetici' }); q.gm = n; q.gs = 1; delete q.it.gem; ch = 1; }
+    if (ch) await this.s('adm:' + pk, aq);
+    await this.elmasGor(ws, pk);
+    return aq;
+  }
+  /* görüntüdeki seviye artışının elmas ödülü: şüpheli görüntüde ve karantinada verilmez */
+  async elmasSeviye(ws, a, o, bad) {
+    if (bad || !a.pk || await this.susp(a.pk)) return;
+    const r = await this.wl(a.pk, { a: 'lvl', cls: o.cls, lv: o.lv }); if (r.ok && r.d > 0) this.snd(ws, { ...ozet(r.W, gun(Date.now())), lvd: r.d });
+  }
+  async elmas(ws, a, m, now) {
+    const rq = String(m.rq || '').slice(0, 24), R = o => this.snd(ws, { t: 'gr', rq, k: m.t, ...o });
+    if (!a.pk) return R({ ok: 0, e: 'auth' });
+    if (now - (a.gmt || 0) < 250) return R({ ok: 0, e: 'hizli' }); this.setA(ws, x => { x.gmt = now; });
+    const g = gun(now), pk = a.pk;
+    if (m.t === 'gq') { const W = await this.elmasGor(ws, pk); return R({ ok: 1, g: W ? W.g : 0 }); }
+    if (m.t === 'gd') { const r = await this.wl(pk, { a: 'daily', gun: g }); this.snd(ws, ozet(r.W, g)); return R({ ok: r.ok, e: r.e, d: r.d || 0, g: r.W ? r.W.g : 0 }); }
+    if (m.t === 'gc') { const r = await this.wl(pk, { a: 'cal', gun: g }); this.snd(ws, ozet(r.W, g)); return R({ ok: r.ok, e: r.e, s: r.s, d: r.d || 0, g: r.W ? r.W.g : 0 }); }
+    if (m.t === 'gb') {
+      if (!/^[a-z0-9]{6,20}$/.test(rq)) return R({ ok: 0, e: 'rq' });
+      const sku = String(m.sku || '').slice(0, 30);
+      const W0 = (await this.wl(pk, { a: 'get' })).W, eski = W0 && (W0.rq || []).find(x => x.i === rq);
+      let r, u = null, dp;
+      if (eski) { r = await this.wl(pk, { a: 'buy', rq }); dp = defterPayi(r.rw); }
+      else {
+        let L = null; try { L = (await this.lg(pk, { a: 'get' })).L; } catch (e) { return R({ ok: 0, e: 'gecici' }); }
+        const sn = await this.g('sn:' + pk, null);
+        u = urun(sku, { gun: g, cls: sn && sn.d ? sn.d.cls : '', lv: L ? L.lv || 1 : 1, it: L ? L.it || {} : {}, kar: W0 ? W0.kar || [] : [] }, rastgele);
+        if (u.e) return R({ ok: 0, e: u.e, need: u.need });
+        if (int(m.p, 0, 1e9) !== u.p) return R({ ok: 0, e: 'fiyat', p: u.p });
+        dp = defterPayi(u.rw);
+        r = await this.wl(pk, { a: 'buy', rq, p: u.p, rw: u.rw, geri: dp.gem, kar: sku.startsWith('kar:') ? sku.slice(4) : '', why: u.ad });
+      }
+      if (!r.ok) return R({ ok: 0, e: r.e, g: r.W ? r.W.g : 0 });
+      /* alınanlar (altın, rün, iksir, silah) sunucu defterine de yazılır; tekrar gelen istekte en çok 2 dk içinde (yarıda kalmış yazımı tamamlamak için) */
+      let lsq = 0; if (!eski || now - eski.t < 120e3) { const c = await this.credit(pk, dp.g, dp.it, { cc: 'gb:' + rq }); lsq = c.sq || 0; }
+      return R({ ok: 1, rw: r.rw, p: r.p, g: r.W.g, lsq, dup: eski ? 1 : 0 });
+    }
+    if (m.t === 'gf') {
+      const id = String(m.id || ''); if (!/^[A-Za-z0-9_-]{4,64}$/.test(id)) return R({ ok: 0, e: 'id' });
+      const pl = await verifyPl(m.tok); if (!pl || (await pkOf(pl.sub)) !== pk) return R({ ok: 0, e: 'auth' });
+      let f; try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/gifts/' + encodeURIComponent(id), { headers: { authorization: 'Bearer ' + m.tok } });
+        if (r.status !== 200) return R({ ok: 0, e: 'yok' }); f = (await r.json()).fields || {}; } catch (e) { return R({ ok: 0, e: 'gecici' }); }
+      const sv = x => x ? x.stringValue ?? x.integerValue ?? x.doubleValue ?? x.booleanValue : undefined;
+      const owner = String(sv(f.uid) || ''), all = owner === '*', it = (f.items && f.items.mapValue && f.items.mapValue.fields) || {};
+      if (!all && owner !== pl.sub) return R({ ok: 0, e: 'baska' });
+      if (!all && sv(f.claimed) === true) return R({ ok: 0, e: 'alindi' });
+      const r = await this.wl(pk, { a: 'gift', id, n: int(sv(it.gem), 0, 1e6), all: all ? 1 : 0, t: int(sv(f.t), 0, 1e15) });
+      if (r.ok && r.d) await this.alog({ op: '💎 hediye', pk, n: a.nick, d: id + ' +' + r.d });
+      this.snd(ws, ozet(r.W, g)); return R({ ok: r.ok, e: r.e, id, d: r.d || 0, eski: r.eski || 0, g: r.W ? r.W.g : 0 });
+    }
   }
   async susp(pk) { if (!pk) return null; const v = await this.g('sus:' + pk, null); return v && !v.ok ? v : null; }
   /* unvan seçimi: oyuncu yalnız kazandığı/verilen unvanı taşır, Kurucu yalnız kurucu hesabında; değişiklik dünyadaki herkese gider */
   async unvanSec(ws, a, m, now) {
     if (now - (a.tit || 0) < 800) return; this.setA(ws, x => { x.tit = now; });
     const ti = String(m.ti || '').slice(0, 40), p = ti.startsWith('g:') ? await this.prof(a.pk) : null;
-    const u = unvanCoz(ti, { adm: a.adm, ut: p && p.ut }), un = unvanPub(u);
-    if (ti && !u) this.snd(ws, { t: 'sys', m: 'Bu unvanı taşıyamazsın.' });
+    let u = unvanCoz(ti, { adm: a.adm, ut: p && p.ut });
+    if (u && u.i.startsWith('a:') && !(await this.unvanIzin(a.pk, u.i))) { u = null; if (ti) this.snd(ws, { t: 'sys', m: 'Bu unvan için sunucu kaydındaki seviyen ya da çevrimiçi oyun süren henüz yetmiyor.' }); }
+    else if (ti && !u) this.snd(ws, { t: 'sys', m: 'Bu unvanı taşıyamazsın.' });
+    const un = unvanPub(u);
     this.setA(ws, x => { x.un = un; x.ti = u ? u.i : ''; });
     this.snd(ws, { t: 'ti', id: a.id, un, ti: u ? u.i : '' }); this.bc({ t: 'ti', id: a.id, un }, ws);
   }
@@ -809,11 +924,15 @@ export class World {
     if (op === 'bugs') return this.js({ bugs: (await this.g('bugs', [])).slice(-150).reverse(), rp: (await this.g('rp', [])).slice(-80).reverse() });
     if (op === 'bugclr') { await this.s('bugs', []); await this.alog({ by, op: 'hata raporları temizlendi' }); return this.js({ ok: 1 }); }
     if (op === 'sus') return this.js({ sus: await this.g('susx', {}) });
+    if (op === 'gmx') return this.js({ gmx: await this.g('gmhx', {}) });
     if (op === 'log') return this.js({ log: (await this.g('alog', [])).slice(-100).reverse() });
     if (op === 'ann') { const m = clean(b.m, 140); if (!m) return this.js({ err: 'Boş duyuru' }); await this.alog({ by, op: 'duyuru', d: m }); return this.js({ live: { all: true, send: { t: 'sys', m: '📢 ' + m } } }); }
     const pk = await this.resolvePk(b.q); if (!pk) return this.js({ err: 'Oyuncu bulunamadı' });
     const prof = await this.g('u:' + pk, null), nick = (prof && prof.n) || clean(b.q, 16);
-    if (op === 'find') return this.js({ pk, n: nick, cl: prof && prof.cl || null, w: prof && prof.w || 0, l: prof && prof.l || 0, sn: await this.g('sn:' + pk, null), ban: await this.g('ban:' + pk, null), mt: await this.g('mt:' + pk, 0), sus: await this.g('sus:' + pk, null), q: await this.g('adm:' + pk, []), ut: prof && prof.ut || [], nk: prof && prof.nk || '', nc: prof && prof.nc || 0 });
+    if (op === 'gmok' || op === 'gmno') { const r = await this.wl(pk, { a: 'hold', ok: op === 'gmok' ? 1 : 0 }); if (!r.ok) return this.js({ err: 'Bekleyen elmas yok' });
+      const hx = await this.g('gmhx', {}); delete hx[pk]; await this.s('gmhx', hx); await this.alog({ by, op: op === 'gmok' ? '💎 bekletilen elmas onaylandı' : '💎 bekletilen elmas reddedildi', pk, n: nick, d: String(r.n) });
+      return this.js({ pk, n: r.n, live: { pk, send: ozet(r.W, gun(now)) } }); }
+    if (op === 'find') { const W = (await this.wl(pk, { a: 'get' })).W; return this.js({ pk, n: nick, gm: W ? { g: W.g, h: W.hold, j: (W.j || []).slice(-15).reverse(), tin: W.tin, tout: W.tout } : null, cl: prof && prof.cl || null, w: prof && prof.w || 0, l: prof && prof.l || 0, sn: await this.g('sn:' + pk, null), ban: await this.g('ban:' + pk, null), mt: await this.g('mt:' + pk, 0), sus: await this.g('sus:' + pk, null), q: await this.g('adm:' + pk, []), ut: prof && prof.ut || [], nk: prof && prof.nk || '', nc: prof && prof.nc || 0 }); }
     if (op === 'ban') { const mins = int(b.mins, 0, 525600), reason = clean(b.reason, 120), until = mins ? now + mins * 60000 : 0; await this.s('ban:' + pk, { until, reason, at: now, by });
       const ix = await this.g('bidx', {}); ix[pk] = { n: nick, until, reason, at: now }; await this.s('bidx', ix); await this.alog({ by, op: 'ban', pk, n: nick, d: (mins ? mins + ' dk' : 'kalıcı') + ' ' + reason });
       return this.js({ pk, live: { pk, kick: 1, send: { t: 'ban', m: reason, until } } }); }
@@ -840,6 +959,7 @@ export class World {
       const q = { id: rid(8), k: op === 'setlv' ? 'lv' : op, at: now };
       if (op === 'setlv') q.v = int(b.v, 1, 150); else { q.g = int(b.g, 0, 1e9); q.it = {}; let n = 0; if (b.it && typeof b.it === 'object') for (const k of Object.keys(b.it)) { if (n >= 20) break; if (!/^(m|r|w|z|e):[\w:]{1,24}$/.test(k) && !/^cos\.\w+\.\w+$/.test(k) && !/^pet\.\w{1,16}$/.test(k) && k !== 'jeton' && k !== 'gem') continue; const v = int(b.it[k], 0, 1e6); if (v > 0) { q.it[k] = v; n++; } } if (!q.g && !n) return this.js({ err: 'Boş içerik' }); }
       q.msg = clean(b.msg, 100);
+      if (q.it && q.it.gem) { const n = q.it.gem; delete q.it.gem; q.gm = n; q.gs = 1; await this.elmasEkle(pk, op === 'take' ? -n : n, 'yönetici (' + by + ')' + (q.msg ? ': ' + q.msg : ''), 'adm:' + q.id); }
       const L = await this.g('adm:' + pk, []); L.push(q); await this.s('adm:' + pk, L.slice(-30)); await this.alog({ by, op, pk, n: nick, d: JSON.stringify(q.v ?? { g: q.g, it: q.it }).slice(0, 200) });
       return this.js({ pk, live: { pk, send: { t: 'adm', q } } });
     }

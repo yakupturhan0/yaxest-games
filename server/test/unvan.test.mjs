@@ -52,7 +52,7 @@ test('başka hesap Kurucu unvanını seçemez (girişte de, sonradan da)', async
   assert.equal(s.a.un, null); assert.equal(s.gelen.find(m => m.t === 'hi').me.kur, 0);
   await yolla(w, s, { t: 'ti', ti: 'kurucu' }); assert.equal(s.a.un, null);
   await yolla(w, s, { t: 'ti', ti: 'g:uydurma' }); assert.equal(s.a.un, null);
-  await yolla(w, s, { t: 'ti', ti: 'a:gece' }); assert.deepEqual(s.a.un, { t: 'Gece Kuşu', r: 2 });
+  await yolla(w, s, { t: 'ti', ti: 'a:avci' }); assert.deepEqual(s.a.un, { t: 'Avcı', r: 1 });
 });
 
 test('unvan değişince dünyadaki herkese gider; kurucu isterse unvansız da gezebilir', async () => {
