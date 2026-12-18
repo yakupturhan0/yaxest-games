@@ -59,7 +59,7 @@ function odds(){if(!E)return;var o=document.createElement('div');o.className='ys
 function priceOf(id,tl){var x=window.YPAY&&YPAY.price&&YPAY.price(id);return x||('₺'+tl)}
 /* Ödeme öncesi bilgilendirme (Mesafeli Sözleşmeler Yönetmeliği md.5 ve md.15/ğ): ürün, toplam fiyat, satıcı,
    anında teslim ve cayma hakkının istisnası gösterilir; oyuncu açıkça onaylamadan Google Play ödemesi açılmaz. */
-var SATICI='[[SATICI_BILGISI]]';
+var SATICI='Yaxest Studio';
 function skuInfo(sku){if(sku==='starter_pack')return{n:'Başlangıç Paketi',d:'300 💎 + Efsanevi Sandık + 10.000 🪙 (bir kerelik)',tl:'49,99'};
   var k=PACKS.filter(function(x){return x.id===sku})[0];if(!k)return null;var tot=Math.round(k.g*(1+k.b/100));return{n:fmt(tot)+' Elmas',d:tot+' 💎'+(k.b?' (+%'+k.b+' bonus dahil)':''),tl:k.tl}}
 function preBuy(sku,go){var i=skuInfo(sku);if(!E||!i)return;var o=document.createElement('div');o.className='ysh-odds';
