@@ -46,7 +46,7 @@ function hand0(m){
   else if(m.t==='dup'){live=0;clearTimeout(timer);D.say('🌐 Hesabınla başka bir yerden girildi, bu bağlantı kapatıldı.','sys')}
   else if(m.t==='ct'){if(others[m.id])others[m.id].cg=m.cg;if(window.YSoc)YSoc.hand(m)}
   else if(m.t==='adm'){applyAdm(m.q)}
-  else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yakupt196@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
+  else if(m.t==='ban'){live=0;clearTimeout(timer);var bu=m.until?' ('+new Date(m.until).toLocaleString('tr-TR')+' tarihine kadar)':' (süresiz)';D.say('⛔ Hesabın yasaklandı'+bu+(m.m?': '+m.m:'')+'. İtiraz için: yaxeststudio@gmail.com','sys');try{alert('⛔ Hesabın yasaklandı'+bu+(m.m?'\nSebep: '+m.m:''))}catch(e){}}
   else if(m.t==='snq'){/* sunucu bir devretmeden önce güncel envanter istiyor; istek varsa bir kez yeniden gönderilir */snT=0;try{sendSn()}catch(e){}if(m.re)setTimeout(function(){send(m.re)},1200)}
   else if(m.t==='sys'){D.say('⚠️ '+m.m,'sys')}
   else if(m.t==='err'&&m.m==='bot'){/* ilk ret: telefon 3B dünyayı kurarken kontrol yetişmemiş olabilir; bir kez kendiliğinden taze kontrolle yeniden dener */if(botR++<1){botSus=1;D.say('🛡️ Güvenlik kontrolü yeniden deneniyor…','sys');return}live=0;var hk=window.YBOT&&YBOT.hata?YBOT.hata():'';D.say('🛡️ Güvenlik kontrolü tamamlanamadı, dünyaya bağlanılmadı. /dunya yazarak yeniden dene; sorun sürerse sayfayı yenile.'+(hk?' (Hata: '+hk+')':''),'sys')}
